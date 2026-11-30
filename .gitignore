@@ -12,6 +12,13 @@ __pycache__/
 .env.*
 !.env.example
 
+# Claude Code personal settings (permission rules); MCP servers are registered at local scope
+# in ~/.claude.json, never in a tracked .mcp.json with keys
+.claude/settings.local.json
+
+# Raw eBay API responses saved while checking the API; only sanitized fixtures are committed
+ebay_raw/
+
 # Lokal database
 *.sqlite
 *.sqlite3
