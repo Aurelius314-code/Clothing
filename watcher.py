@@ -192,18 +192,28 @@ def get_item(item_id, access_token):
     return r.json()
 
 
+SEARCH_PAGE_MAX = 200  # most results the Browse search returns per request
+SEARCH_RESULTS_MAX = 10_000  # most results one Browse search can page through
+
+
 def fetch(query, access_token, limit=100, filters=None):
     country = _ship_to_country()
     headers = _ebay_headers(access_token)
-    for offset in range(0, limit, 200):
+    limit = min(limit, SEARCH_RESULTS_MAX)
+    if limit <= 0:
+        return
+    # eBay rejects an offset that is not 0 or a multiple of limit (error 12515), so every
+    # page asks for the same number of results and the last page is cut short here instead.
+    page = min(SEARCH_PAGE_MAX, limit)
+    for offset in range(0, limit, page):
         # deliveryCountry limits results to sellers who will ship to that country.
-        params = {'q': query, 'limit': min(200, limit - offset), 'offset': offset,
+        params = {'q': query, 'limit': page, 'offset': offset,
                   'filter': filters or f'deliveryCountry:{country}'}
         r = requests.get('https://api.ebay.com/buy/browse/v1/item_summary/search', headers=headers, params=params, timeout=45)
         r.raise_for_status()
         items = r.json().get('itemSummaries', [])
-        yield from items
-        if len(items) < params['limit']:
+        yield from items[:limit - offset]
+        if len(items) < page:
             break
 
 
