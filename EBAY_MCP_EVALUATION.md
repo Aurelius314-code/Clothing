@@ -32,4 +32,6 @@ Enable Claude Code to verify API assumptions against official specifications and
 Write findings to EBAY_MCP_AUDIT_RESULTS.md with date, branch/commit, upstream package version, documentation links, actual tool capabilities, endpoints tested, request count, sanitized observations, deprecation findings, recommended changes and blockers. Clearly separate documentation claims, mock tests and live observations. Add regression tests for confirmed bugs on a feature branch; preserve existing data and verified measurements. Do not merge main without explicit approval.
 
 ## Current status
-This is a handoff, not a completed installation. ChatGPT has not accessed the user's local PC or credentials, installed Node/MCP, or made live eBay requests. Claude must verify upstream setup details before execution. If local execution is unavailable, provide the exact remaining user steps and stop rather than claim success.
+2026-11-30: Claude reviewed the upstream package, audited the code and added a launcher and two search fixes on this branch, without live eBay access. Results, and the remaining steps on the PC, are in [EBAY_MCP_AUDIT_RESULTS.md](EBAY_MCP_AUDIT_RESULTS.md).
+
+Original handoff note: This is a handoff, not a completed installation. ChatGPT has not accessed the user's local PC or credentials, installed Node/MCP, or made live eBay requests. Claude must verify upstream setup details before execution. If local execution is unavailable, provide the exact remaining user steps and stop rather than claim success.
