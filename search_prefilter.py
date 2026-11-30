@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 CONFIG = Path(__file__).with_name("search_filters.json")
+ALL_BUYING_OPTIONS = "buyingOptions:{FIXED_PRICE|AUCTION}"
 
 
 def load_config(path=CONFIG):
@@ -33,6 +34,10 @@ def ebay_filters(options, country):
         filters.extend([f"price:[..{float(maximum):g}]", f"priceCurrency:{currency.upper()}"])
     if options.get("buying_options") in ("FIXED_PRICE", "AUCTION"):
         filters.append(f"buyingOptions:{{{options['buying_options']}}}")
+    else:
+        # Without this filter eBay's search returns only listings with Buy It Now, so auctions
+        # (and Buy It Now auctions that have received a bid) would never be found.
+        filters.append(ALL_BUYING_OPTIONS)
     return ",".join(filters)
 
 
