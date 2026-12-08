@@ -12,7 +12,9 @@ TARGET = {
     'target_quantity': 3, 'owned_quantity': 0, 'priority': 1, 'optional': True, 'enabled': True,
     'notes': 'Fine natural-fibre office knitwear. Check actual garment dimensions, label and condition.',
     'search_terms': [
-        'William Lockie jumper', 'William Lockie cardigan', 'Alan Paine jumper', 'Alan Paine cardigan',
+        'William Lockie jumper', 'William Lockie cardigan',
+        'William Lockie camelhair', 'William Lockie camel hair',
+        'Alan Paine jumper', 'Alan Paine cardigan',
         'John Smedley merino', 'Scott Charters jumper', 'Johnstons cashmere jumper',
         'Ballantyne cashmere jumper', 'Barrie cashmere jumper', 'Hawico cashmere jumper',
         'Pringle cashmere jumper', 'Lyle Scott lambswool jumper', 'Peter Scott cashmere jumper',
