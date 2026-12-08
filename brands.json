@@ -139,7 +139,8 @@
       "Loro Piana",
       "Vitale Barberis Canonico",
       "Ventile",
-      "Grenfell cloth"
+      "Grenfell cloth",
+      "Molloy & Sons"
     ]
   },
 
@@ -357,6 +358,21 @@
       "origin": "US",
       "categories": ["winter_boots_and_shoes"],
       "retailer": true
+    },
+    "ludwig_reiter": {
+      "names": ["Ludwig Reiter"],
+      "tier": "A",
+      "origin": "AT",
+      "categories": ["winter_boots_and_shoes"],
+      "note": "Østerriksk skomaker siden 1885. Dukker opp hos tyske og østerrikske selgere. Ikke bruk «Reiter» alene."
+    },
+    "carmina": {
+      "names": ["Carmina", "Carmina Shoemaker"],
+      "tier": "A",
+      "origin": "ES",
+      "categories": ["winter_boots_and_shoes"],
+      "boost_if_any": ["Goodyear welted", "made in Spain"],
+      "note": "Rammesydde sko fra Mallorca. Navnet er også et fornavn – stol på Brand-feltet ved tvil."
     },
 
     "dunn_co": {
@@ -920,6 +936,29 @@
       "categories": ["knitwear"],
       "suggested": true
     },
+    "saint_james": {
+      "names": ["Saint James", "Saint James Normandie"],
+      "tier": "A",
+      "origin": "FR",
+      "categories": ["knitwear"],
+      "require_any": ["made in France", "Normandie", "Normandy", "Breton", "marinière", "mariniere", "matelot", "fisherman"],
+      "note": "Fiskergensere i ren ull fra Normandie. «St James» er bevisst ikke alias – det treffer London-skredderier og gateadresser."
+    },
+    "sns_herning": {
+      "names": ["S.N.S. Herning", "SNS Herning"],
+      "tier": "A",
+      "origin": "DK",
+      "categories": ["knitwear"],
+      "note": "Dansk fiskerstrikk i ull, ventet mest på Tradera. Ikke bruk «Herning» alene – det er en by. Kan være tett skåret, så la pit to pit avgjøre."
+    },
+    "gran_sasso": {
+      "names": ["Gran Sasso"],
+      "tier": "B",
+      "origin": "IT",
+      "categories": ["knitwear"],
+      "boost_if_any": ["made in Italy", "100% wool", "lambswool"],
+      "note": "Solid italiensk strikk med mye utvalg brukt. Mye tynn merino – materialregelen og målene avgjør."
+    },
 
     "turnbull_asser": {
       "names": ["Turnbull & Asser", "Turnbull and Asser"],
@@ -980,6 +1019,20 @@
       "origin": "GB",
       "categories": ["shirts"],
       "suggested": true
+    },
+    "finamore": {
+      "names": ["Finamore", "Finamore 1925", "Finamore Napoli"],
+      "tier": "A",
+      "origin": "IT",
+      "categories": ["shirts"],
+      "note": "Napolitanske skjorter, ofte smalt skåret – la pit to pit avgjøre."
+    },
+    "luigi_borrelli": {
+      "names": ["Luigi Borrelli", "Borrelli"],
+      "tier": "A",
+      "origin": "IT",
+      "categories": ["shirts"],
+      "note": "Napolitanske skjorter, ofte smalt skåret – la pit to pit avgjøre."
     }
   },
 
