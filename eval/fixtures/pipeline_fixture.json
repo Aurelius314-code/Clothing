@@ -1,0 +1,5476 @@
+{
+ "about": "Synthetic benchmark listings. Not real listings, sellers or personal measurements.",
+ "seed": 20261208,
+ "wardrobe": [
+  {
+   "id": "HK001",
+   "category": "Knitwear",
+   "name": "Fine heritage knitwear (benchmark)",
+   "target_quantity": 3,
+   "owned_quantity": 0,
+   "priority": 1,
+   "optional": true,
+   "enabled": true,
+   "notes": "",
+   "search_terms": [
+    "lockie jumper",
+    "lambswool cardigan",
+    "cashmere jumper"
+   ]
+  },
+  {
+   "id": "KS01",
+   "category": "Knitwear",
+   "name": "Shetland crewnecks (benchmark)",
+   "target_quantity": 2,
+   "owned_quantity": 0,
+   "priority": 2,
+   "optional": false,
+   "enabled": true,
+   "notes": "",
+   "search_terms": [
+    "shetland crewneck"
+   ]
+  },
+  {
+   "id": "TJ01",
+   "category": "Tailoring",
+   "name": "Cord sport coat (benchmark)",
+   "target_quantity": 1,
+   "owned_quantity": 0,
+   "priority": 1,
+   "optional": false,
+   "enabled": true,
+   "notes": "",
+   "search_terms": [
+    "cord jacket"
+   ]
+  }
+ ],
+ "targets": {
+  "knitwear": {
+   "pit_to_pit": [
+    55,
+    58
+   ],
+   "length": [
+    66,
+    70
+   ]
+  },
+  "jacket": {
+   "pit_to_pit": [
+    54,
+    57
+   ],
+   "shoulders": [
+    45,
+    47
+   ]
+  }
+ },
+ "searches": {
+  "lockie jumper": [
+   "v1|900000001|0",
+   "v1|900000002|0",
+   "v1|900000003|0",
+   "v1|900000004|0",
+   "v1|900000005|0",
+   "v1|900000006|0",
+   "v1|900000007|0",
+   "v1|900000008|0",
+   "v1|900000009|0",
+   "v1|900000010|0",
+   "v1|900000011|0",
+   "v1|900000012|0",
+   "v1|900000013|0",
+   "v1|900000014|0",
+   "v1|900000015|0",
+   "v1|900000016|0"
+  ],
+  "lambswool cardigan": [
+   "v1|900000017|0",
+   "v1|900000018|0",
+   "v1|900000019|0",
+   "v1|900000020|0",
+   "v1|900000021|0",
+   "v1|900000022|0",
+   "v1|900000023|0",
+   "v1|900000024|0",
+   "v1|900000025|0",
+   "v1|900000026|0",
+   "v1|900000027|0",
+   "v1|900000028|0",
+   "v1|900000029|0",
+   "v1|900000030|0",
+   "v1|900000031|0",
+   "v1|900000032|0",
+   "v1|900000004|0",
+   "v1|900000005|0"
+  ],
+  "cashmere jumper": [
+   "v1|900000033|0",
+   "v1|900000034|0",
+   "v1|900000035|0",
+   "v1|900000036|0",
+   "v1|900000037|0",
+   "v1|900000038|0",
+   "v1|900000039|0",
+   "v1|900000040|0",
+   "v1|900000041|0",
+   "v1|900000042|0",
+   "v1|900000043|0",
+   "v1|900000044|0",
+   "v1|900000045|0",
+   "v1|900000046|0",
+   "v1|900000047|0",
+   "v1|900000048|0",
+   "v1|900000001|0",
+   "v1|900000002|0",
+   "v1|900000003|0"
+  ],
+  "shetland crewneck": [
+   "v1|900000049|0",
+   "v1|900000050|0",
+   "v1|900000051|0",
+   "v1|900000052|0",
+   "v1|900000053|0",
+   "v1|900000054|0",
+   "v1|900000055|0",
+   "v1|900000056|0",
+   "v1|900000057|0",
+   "v1|900000058|0"
+  ],
+  "cord jacket": [
+   "v1|900000059|0",
+   "v1|900000060|0",
+   "v1|900000061|0",
+   "v1|900000062|0",
+   "v1|900000063|0",
+   "v1|900000064|0",
+   "v1|900000065|0",
+   "v1|900000066|0",
+   "v1|900000067|0",
+   "v1|900000068|0",
+   "v1|900000069|0",
+   "v1|900000070|0",
+   "v1|900000071|0",
+   "v1|900000072|0",
+   "v1|900000073|0",
+   "v1|900000074|0",
+   "v1|900000075|0",
+   "v1|900000076|0",
+   "v1|900000077|0",
+   "v1|900000078|0",
+   "v1|900000079|0",
+   "v1|900000080|0",
+   "v1|900000081|0",
+   "v1|900000082|0"
+  ]
+ },
+ "items": {
+  "v1|900000001|0": {
+   "itemId": "v1|900000001|0",
+   "title": "William Lockie lambswool jumper #1",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000001",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0001p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0001p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0001p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0001p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0001p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0001p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0001p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "82",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": "pit to pit 25.0 in length 25.5 in"
+  },
+  "v1|900000002|0": {
+   "itemId": "v1|900000002|0",
+   "title": "John Smedley merino jumper #2",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000002",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0002p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "108",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 22.0 in length 27.0 in"
+  },
+  "v1|900000003|0": {
+   "itemId": "v1|900000003|0",
+   "title": "Lyle and Scott lambswool jumper made in Scotland #3",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000003",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0003p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0003p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0003p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "91",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": "pit to pit 25.0 in length 25.5 in"
+  },
+  "v1|900000004|0": {
+   "itemId": "v1|900000004|0",
+   "title": "Hawico cashmere crew neck #4",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000004",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p7/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0004p8/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "113",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": "pit to pit 22.0 in length 26.5 in"
+  },
+  "v1|900000005|0": {
+   "itemId": "v1|900000005|0",
+   "title": "Mens jumper size L #5",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000005",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0005p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "44",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 22.5 in length 27.0 in"
+  },
+  "v1|900000006|0": {
+   "itemId": "v1|900000006|0",
+   "title": "Alan Paine merino cardigan #6",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000006",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0006p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "44",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 22.0 in length 26.5 in"
+  },
+  "v1|900000007|0": {
+   "itemId": "v1|900000007|0",
+   "title": "Grey wool jumper #7",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000007",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0007p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0007p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0007p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "59",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Chest 48.5 inches"
+  },
+  "v1|900000008|0": {
+   "itemId": "v1|900000008|0",
+   "title": "Cardigan shawl collar #8",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000008",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0008p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0008p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0008p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0008p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0008p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "120",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Chest 49.0 inches"
+  },
+  "v1|900000009|0": {
+   "itemId": "v1|900000009|0",
+   "title": "Braemar lambswool jumper #9",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000009",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0009p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0009p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0009p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "132",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": "Pit to pit 61"
+  },
+  "v1|900000010|0": {
+   "itemId": "v1|900000010|0",
+   "title": "Vintage knitted sweater #10",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000010",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p7/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0010p8/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "86",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000011|0": {
+   "itemId": "v1|900000011|0",
+   "title": "Pringle cashmere jumper #11",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000011",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0011p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0011p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0011p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0011p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0011p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0011p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0011p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "133",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000012|0": {
+   "itemId": "v1|900000012|0",
+   "title": "Chunky knit cardigan #12",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000012",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0012p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0012p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0012p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0012p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "25",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000013|0": {
+   "itemId": "v1|900000013|0",
+   "title": "William Lockie lambswool jumper #13",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000013",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0013p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0013p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0013p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0013p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "65",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000014|0": {
+   "itemId": "v1|900000014|0",
+   "title": "John Smedley merino jumper #14",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000014",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0014p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0014p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0014p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0014p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "26",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000015|0": {
+   "itemId": "v1|900000015|0",
+   "title": "Lyle and Scott lambswool jumper made in Scotland #15",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000015",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0015p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0015p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0015p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0015p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0015p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0015p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0015p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "84",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000016|0": {
+   "itemId": "v1|900000016|0",
+   "title": "Hawico cashmere crew neck #16",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000016",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0016p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0016p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0016p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0016p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0016p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0016p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0016p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "101",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000017|0": {
+   "itemId": "v1|900000017|0",
+   "title": "Alan Paine merino cardigan #17",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000017",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0017p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0017p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0017p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "50",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 22.5 in length 26.5 in"
+  },
+  "v1|900000018|0": {
+   "itemId": "v1|900000018|0",
+   "title": "Grey wool jumper #18",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000018",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0018p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0018p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0018p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "55",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Chest 45.0 inches"
+  },
+  "v1|900000019|0": {
+   "itemId": "v1|900000019|0",
+   "title": "Cardigan shawl collar #19",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000019",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0019p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0019p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0019p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "46",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Chest 44.5 inches"
+  },
+  "v1|900000020|0": {
+   "itemId": "v1|900000020|0",
+   "title": "Braemar lambswool jumper #20",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000020",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0020p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "71",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": "Pit to pit 66"
+  },
+  "v1|900000021|0": {
+   "itemId": "v1|900000021|0",
+   "title": "Vintage knitted sweater #21",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000021",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0021p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0021p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0021p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0021p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0021p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0021p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "90",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000022|0": {
+   "itemId": "v1|900000022|0",
+   "title": "Pringle cashmere jumper #22",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000022",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0022p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "46",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000023|0": {
+   "itemId": "v1|900000023|0",
+   "title": "Chunky knit cardigan #23",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000023",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0023p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0023p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0023p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0023p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0023p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0023p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "133",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000024|0": {
+   "itemId": "v1|900000024|0",
+   "title": "William Lockie lambswool jumper #24",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000024",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0024p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0024p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0024p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0024p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "46",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000025|0": {
+   "itemId": "v1|900000025|0",
+   "title": "John Smedley merino jumper #25",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000025",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0025p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0025p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0025p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0025p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "47",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000026|0": {
+   "itemId": "v1|900000026|0",
+   "title": "Lyle and Scott lambswool jumper made in Scotland #26",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000026",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0026p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0026p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0026p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0026p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0026p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "112",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000027|0": {
+   "itemId": "v1|900000027|0",
+   "title": "Hawico cashmere crew neck #27",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000027",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0027p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0027p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0027p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "43",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000028|0": {
+   "itemId": "v1|900000028|0",
+   "title": "Mens jumper size L #28",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000028",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0028p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "133",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000029|0": {
+   "itemId": "v1|900000029|0",
+   "title": "Alan Paine merino cardigan #29",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000029",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0029p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0029p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0029p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0029p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0029p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "105",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000030|0": {
+   "itemId": "v1|900000030|0",
+   "title": "Grey wool jumper #30",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000030",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p7/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0030p8/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "64",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000031|0": {
+   "itemId": "v1|900000031|0",
+   "title": "Cardigan shawl collar #31",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000031",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0031p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0031p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0031p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0031p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0031p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "58",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000032|0": {
+   "itemId": "v1|900000032|0",
+   "title": "Braemar lambswool jumper #32",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000032",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0032p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0032p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0032p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0032p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0032p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0032p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "29",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": "pit to pit 20.5 in length 27.5 in"
+  },
+  "v1|900000033|0": {
+   "itemId": "v1|900000033|0",
+   "title": "Pringle cashmere jumper #33",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000033",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0033p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0033p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0033p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0033p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0033p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0033p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "30",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000034|0": {
+   "itemId": "v1|900000034|0",
+   "title": "Chunky knit cardigan #34",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000034",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0034p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "43",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000035|0": {
+   "itemId": "v1|900000035|0",
+   "title": "William Lockie lambswool jumper #35",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000035",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0035p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0035p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0035p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0035p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0035p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0035p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "91",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000036|0": {
+   "itemId": "v1|900000036|0",
+   "title": "John Smedley merino jumper #36",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000036",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0036p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0036p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0036p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "33",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000037|0": {
+   "itemId": "v1|900000037|0",
+   "title": "Lyle and Scott lambswool jumper made in Scotland #37",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000037",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0037p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "45",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000038|0": {
+   "itemId": "v1|900000038|0",
+   "title": "Hawico cashmere crew neck #38",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000038",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0038p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0038p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0038p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0038p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0038p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0038p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0038p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "101",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000039|0": {
+   "itemId": "v1|900000039|0",
+   "title": "Mens jumper size L #39",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000039",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0039p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0039p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0039p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0039p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0039p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "108",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000040|0": {
+   "itemId": "v1|900000040|0",
+   "title": "Alan Paine merino cardigan #40",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000040",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0040p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0040p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0040p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0040p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0040p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0040p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0040p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "131",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000041|0": {
+   "itemId": "v1|900000041|0",
+   "title": "Grey wool jumper #41",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000041",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0041p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0041p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0041p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0041p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0041p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "45",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000042|0": {
+   "itemId": "v1|900000042|0",
+   "title": "Cardigan shawl collar #42",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000042",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0042p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0042p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0042p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "79",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000043|0": {
+   "itemId": "v1|900000043|0",
+   "title": "Braemar lambswool jumper #43",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000043",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0043p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "84",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": "pit to pit 22.5 in length 27.0 in"
+  },
+  "v1|900000044|0": {
+   "itemId": "v1|900000044|0",
+   "title": "Vintage knitted sweater #44",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000044",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0044p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0044p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0044p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0044p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0044p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0044p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "132",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 26.0 in length 24.5 in"
+  },
+  "v1|900000045|0": {
+   "itemId": "v1|900000045|0",
+   "title": "Pringle cashmere jumper #45",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000045",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0045p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0045p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0045p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0045p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0045p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0045p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "94",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Cashmere"
+    }
+   ],
+   "description": "pit to pit 26.0 in length 29.0 in"
+  },
+  "v1|900000046|0": {
+   "itemId": "v1|900000046|0",
+   "title": "Chunky knit cardigan #46",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000046",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0046p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0046p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0046p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0046p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0046p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0046p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0046p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "122",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 20.5 in length 24.0 in"
+  },
+  "v1|900000047|0": {
+   "itemId": "v1|900000047|0",
+   "title": "William Lockie lambswool jumper #47",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000047",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0047p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0047p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0047p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "126",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Lambswool"
+    }
+   ],
+   "description": "pit to pit 24.0 in length 25.5 in"
+  },
+  "v1|900000048|0": {
+   "itemId": "v1|900000048|0",
+   "title": "John Smedley merino jumper #48",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000048",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0048p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "46",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 20.5 in length 28.0 in"
+  },
+  "v1|900000049|0": {
+   "itemId": "v1|900000049|0",
+   "title": "Shetland wool crewneck #49",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000049",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0049p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "38",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 19.5 in length 23.5 in"
+  },
+  "v1|900000050|0": {
+   "itemId": "v1|900000050|0",
+   "title": "Shetland wool crewneck #50",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000050",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0050p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0050p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0050p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "46",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 19.0 in length 29.0 in"
+  },
+  "v1|900000051|0": {
+   "itemId": "v1|900000051|0",
+   "title": "Shetland wool crewneck #51",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000051",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0051p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "59",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 20.5 in length 27.0 in"
+  },
+  "v1|900000052|0": {
+   "itemId": "v1|900000052|0",
+   "title": "Shetland wool crewneck #52",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000052",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0052p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "111",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 25.5 in length 28.0 in"
+  },
+  "v1|900000053|0": {
+   "itemId": "v1|900000053|0",
+   "title": "Shetland wool crewneck #53",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000053",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0053p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0053p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0053p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0053p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "91",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 19.0 in length 26.0 in"
+  },
+  "v1|900000054|0": {
+   "itemId": "v1|900000054|0",
+   "title": "Shetland wool crewneck #54",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000054",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0054p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0054p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0054p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0054p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0054p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "136",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 22.5 in length 27.0 in"
+  },
+  "v1|900000055|0": {
+   "itemId": "v1|900000055|0",
+   "title": "Shetland wool crewneck #55",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000055",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p7/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0055p8/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "129",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Chest 50.5 inches"
+  },
+  "v1|900000056|0": {
+   "itemId": "v1|900000056|0",
+   "title": "Shetland wool crewneck #56",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000056",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0056p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0056p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0056p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "87",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Chest 40.0 inches"
+  },
+  "v1|900000057|0": {
+   "itemId": "v1|900000057|0",
+   "title": "Shetland wool crewneck #57",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000057",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0057p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0057p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0057p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0057p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0057p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0057p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "31",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Pit to pit 63"
+  },
+  "v1|900000058|0": {
+   "itemId": "v1|900000058|0",
+   "title": "Shetland wool crewneck #58",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000058",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0058p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0058p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0058p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0058p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0058p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0058p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "100",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000059|0": {
+   "itemId": "v1|900000059|0",
+   "title": "Corduroy sport coat 42R #59",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000059",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0059p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0059p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0059p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "97",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 24.5 in shoulders 20.0 in"
+  },
+  "v1|900000060|0": {
+   "itemId": "v1|900000060|0",
+   "title": "Corduroy sport coat 42R #60",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000060",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0060p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0060p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0060p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0060p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0060p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0060p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "56",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000061|0": {
+   "itemId": "v1|900000061|0",
+   "title": "Corduroy sport coat 42R #61",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000061",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0061p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0061p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0061p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0061p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0061p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "120",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000062|0": {
+   "itemId": "v1|900000062|0",
+   "title": "Corduroy sport coat 42R #62",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000062",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0062p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "78",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 24.0 in shoulders 20.0 in"
+  },
+  "v1|900000063|0": {
+   "itemId": "v1|900000063|0",
+   "title": "Corduroy sport coat 42R #63",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000063",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0063p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "100",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000064|0": {
+   "itemId": "v1|900000064|0",
+   "title": "Corduroy sport coat 42R #64",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000064",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0064p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0064p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0064p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0064p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0064p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0064p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "92",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000065|0": {
+   "itemId": "v1|900000065|0",
+   "title": "Corduroy sport coat 42R #65",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000065",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0065p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "43",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 24.0 in shoulders 20.5 in"
+  },
+  "v1|900000066|0": {
+   "itemId": "v1|900000066|0",
+   "title": "Corduroy sport coat 42R #66",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000066",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0066p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0066p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0066p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "140",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000067|0": {
+   "itemId": "v1|900000067|0",
+   "title": "Corduroy sport coat 42R #67",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000067",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0067p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0067p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0067p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0067p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0067p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0067p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0067p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "61",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000068|0": {
+   "itemId": "v1|900000068|0",
+   "title": "Corduroy sport coat 42R #68",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000068",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p7/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0068p8/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "29",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 24.0 in shoulders 20.0 in"
+  },
+  "v1|900000069|0": {
+   "itemId": "v1|900000069|0",
+   "title": "Corduroy sport coat 42R #69",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000069",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0069p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0069p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0069p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0069p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0069p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "128",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000070|0": {
+   "itemId": "v1|900000070|0",
+   "title": "Corduroy sport coat 42R #70",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000070",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0070p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0070p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0070p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0070p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0070p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0070p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "80",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000071|0": {
+   "itemId": "v1|900000071|0",
+   "title": "Corduroy sport coat 42R #71",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000071",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0071p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "127",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 21.5 in shoulders 18.5 in"
+  },
+  "v1|900000072|0": {
+   "itemId": "v1|900000072|0",
+   "title": "Corduroy sport coat 42R #72",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000072",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p7/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0072p8/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "110",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000073|0": {
+   "itemId": "v1|900000073|0",
+   "title": "Corduroy sport coat 42R #73",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000073",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0073p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0073p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0073p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "62",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000074|0": {
+   "itemId": "v1|900000074|0",
+   "title": "Corduroy sport coat 42R #74",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000074",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0074p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0074p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0074p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0074p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "100",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 25.0 in shoulders 20.0 in"
+  },
+  "v1|900000075|0": {
+   "itemId": "v1|900000075|0",
+   "title": "Corduroy sport coat 42R #75",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000075",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0075p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0075p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0075p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0075p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "127",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000076|0": {
+   "itemId": "v1|900000076|0",
+   "title": "Corduroy sport coat 42R #76",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000076",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0076p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0076p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0076p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0076p3/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "27",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_6"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000077|0": {
+   "itemId": "v1|900000077|0",
+   "title": "Corduroy sport coat 42R #77",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000077",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0077p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0077p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0077p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0077p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0077p4/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "71",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_0"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 24.0 in shoulders 19.5 in"
+  },
+  "v1|900000078|0": {
+   "itemId": "v1|900000078|0",
+   "title": "Corduroy sport coat 42R #78",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000078",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0078p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0078p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0078p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0078p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0078p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0078p5/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "66",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_1"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000079|0": {
+   "itemId": "v1|900000079|0",
+   "title": "Corduroy sport coat 42R #79",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000079",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0079p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0079p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0079p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0079p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0079p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0079p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0079p6/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "51",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_2"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  },
+  "v1|900000080|0": {
+   "itemId": "v1|900000080|0",
+   "title": "Corduroy sport coat 42R #80",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000080",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0080p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0080p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0080p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "132",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_3"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "pit to pit 21.5 in shoulders 18.5 in"
+  },
+  "v1|900000081|0": {
+   "itemId": "v1|900000081|0",
+   "title": "Corduroy sport coat 42R #81",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000081",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0081p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0081p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0081p2/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "82",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_4"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": "Size L"
+  },
+  "v1|900000082|0": {
+   "itemId": "v1|900000082|0",
+   "title": "Corduroy sport coat 42R #82",
+   "itemWebUrl": "https://www.ebay.co.uk/itm/900000082",
+   "image": {
+    "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p0/s-l1600.jpg"
+   },
+   "additionalImages": [
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p1/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p2/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p3/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p4/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p5/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p6/s-l1600.jpg"
+    },
+    {
+     "imageUrl": "https://i.ebayimg.com/images/g/BENCH0082p7/s-l1600.jpg"
+    }
+   ],
+   "price": {
+    "value": "87",
+    "currency": "GBP"
+   },
+   "buyingOptions": [
+    "FIXED_PRICE"
+   ],
+   "itemLocation": {
+    "country": "GB"
+   },
+   "seller": {
+    "username": "bench_seller_5"
+   },
+   "shippingOptions": [
+    {
+     "shippingCost": {
+      "value": "18.00",
+      "currency": "GBP"
+     }
+    }
+   ],
+   "localizedAspects": [
+    {
+     "name": "Material",
+     "value": "Wool"
+    }
+   ],
+   "description": ""
+  }
+ },
+ "replies": {
+  "v1|900000001|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 25.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 25.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000002|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 22.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 27.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000003|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 25.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 25.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000004|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 22.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 26.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000005|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 22.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 27.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000006|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 22.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 26.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000007|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 48.5, \"unit\": \"in\", \"flat\": false, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"all the way round\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000008|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 49.0, \"unit\": \"in\", \"flat\": false, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"all the way round\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000009|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 61, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"no unit given\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000010|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 51.7, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 65.5, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000011|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 55.7, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 67.8, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000012|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 51.1, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 69.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000013|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 60.3, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 60.0, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000014|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 53.5, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 66.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000015|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 56.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 68.5, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000016|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 61.5, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 70.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000017|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 22.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 26.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000018|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 45.0, \"unit\": \"in\", \"flat\": false, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"all the way round\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000019|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 44.5, \"unit\": \"in\", \"flat\": false, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"all the way round\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000020|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 66, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"no unit given\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000021|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 62.0, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 70.8, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000022|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 55.5, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 68.7, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000023|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 55.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 68.6, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000024|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 63.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 73.8, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000025|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 53.0, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 70.0, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000026|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 61.3, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 74.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000027|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 60.1, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 66.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000028|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000029|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000030|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000031|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000032|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 20.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 27.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000033|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 48.7, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 66.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000034|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 56.1, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 69.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000035|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 48.9, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 63.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000036|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 59.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 65.7, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000037|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 54.9, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 66.0, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000038|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 67.1, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 65.9, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"low\", \"start_visible\": false, \"end_visible\": false, \"scale_legible\": true, \"evidence_status\": \"ambiguous\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000039|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000040|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000041|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000042|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000043|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 22.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 27.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000044|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 26.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 24.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000045|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 26.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 29.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"cashmere\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000046|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 20.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 24.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000047|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 24.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 25.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"lambswool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000048|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 20.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 28.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000049|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 19.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 23.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000050|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 19.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 29.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000051|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 20.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 27.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000052|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 25.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 28.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000053|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 19.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 26.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000054|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 22.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 27.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000055|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 50.5, \"unit\": \"in\", \"flat\": false, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"all the way round\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000056|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 40.0, \"unit\": \"in\", \"flat\": false, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"all the way round\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000057|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 63, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"medium\", \"note\": \"no unit given\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000058|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 62.1, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"length\", \"value\": 65.9, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000059|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 24.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 20.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000060|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000061|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 59.9, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 49.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000062|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 24.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 20.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000063|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000064|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 56.2, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 45.5, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000065|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 24.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 20.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000066|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000067|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 61.7, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 51.1, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000068|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 24.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 20.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000069|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000070|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 59.7, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 50.6, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000071|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 21.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 18.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000072|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000073|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 55.9, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 45.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000074|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 25.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 20.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000075|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000076|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 55.6, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 45.6, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000077|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 24.0, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 19.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000078|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000079|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 55.0, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 45.9, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000080|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 21.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 18.5, \"unit\": \"in\", \"flat\": true, \"source\": \"text\", \"confidence\": \"high\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000081|0": "{\"measurements\": [], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}",
+  "v1|900000082|0": "{\"measurements\": [{\"name\": \"pit_to_pit\", \"value\": 62.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 2\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}, {\"name\": \"shoulders\", \"value\": 51.4, \"unit\": \"cm\", \"flat\": true, \"source\": \"photo 3\", \"confidence\": \"high\", \"start_visible\": true, \"end_visible\": true, \"scale_legible\": true, \"evidence_status\": \"verified\", \"note\": \"\"}], \"materials\": [{\"part\": \"shell\", \"fibre\": \"wool\", \"percent\": 100, \"source\": \"text\", \"confidence\": \"high\"}]}"
+ },
+ "truth": {
+  "v1|900000001|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 63.4,
+    "length": 64.4
+   }
+  },
+  "v1|900000002|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 56.5,
+    "length": 68.3
+   }
+  },
+  "v1|900000003|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 62.9,
+    "length": 65.2
+   }
+  },
+  "v1|900000004|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 55.7,
+    "length": 67.5
+   }
+  },
+  "v1|900000005|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 57.1,
+    "length": 68.3
+   }
+  },
+  "v1|900000006|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 55.5,
+    "length": 67.5
+   }
+  },
+  "v1|900000007|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_round",
+   "measurements": {
+    "pit_to_pit": 61.4,
+    "length": 63.6
+   }
+  },
+  "v1|900000008|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_round",
+   "measurements": {
+    "pit_to_pit": 62.3,
+    "length": 62.0
+   }
+  },
+  "v1|900000009|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_no_unit",
+   "measurements": {
+    "pit_to_pit": 60.6,
+    "length": 63.6
+   }
+  },
+  "v1|900000010|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 51.4,
+    "length": 65.9
+   }
+  },
+  "v1|900000011|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 55.7,
+    "length": 67.9
+   }
+  },
+  "v1|900000012|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 50.6,
+    "length": 69.5
+   }
+  },
+  "v1|900000013|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 60.8,
+    "length": 60.3
+   }
+  },
+  "v1|900000014|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 56.4,
+    "length": 67.0
+   }
+  },
+  "v1|900000015|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 52.5,
+    "length": 70.1
+   }
+  },
+  "v1|900000016|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 64.2,
+    "length": 73.5
+   }
+  },
+  "v1|900000017|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 56.6,
+    "length": 67.4
+   }
+  },
+  "v1|900000018|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_round",
+   "measurements": {
+    "pit_to_pit": 57.0,
+    "length": 69.4
+   }
+  },
+  "v1|900000019|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_round",
+   "measurements": {
+    "pit_to_pit": 56.2,
+    "length": 67.8
+   }
+  },
+  "v1|900000020|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_no_unit",
+   "measurements": {
+    "pit_to_pit": 65.6,
+    "length": 68.9
+   }
+  },
+  "v1|900000021|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 61.5,
+    "length": 70.7
+   }
+  },
+  "v1|900000022|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 55.8,
+    "length": 68.9
+   }
+  },
+  "v1|900000023|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 55.4,
+    "length": 68.0
+   }
+  },
+  "v1|900000024|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 62.9,
+    "length": 73.2
+   }
+  },
+  "v1|900000025|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 55.6,
+    "length": 69.0
+   }
+  },
+  "v1|900000026|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 65.0,
+    "length": 73.0
+   }
+  },
+  "v1|900000027|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 61.5,
+    "length": 64.3
+   }
+  },
+  "v1|900000028|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 60.6,
+    "length": 66.5
+   }
+  },
+  "v1|900000029|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 51.4,
+    "length": 67.7
+   }
+  },
+  "v1|900000030|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 56.8,
+    "length": 68.2
+   }
+  },
+  "v1|900000031|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 56.1,
+    "length": 67.6
+   }
+  },
+  "v1|900000032|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 51.9,
+    "length": 70.3
+   }
+  },
+  "v1|900000033|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 48.3,
+    "length": 65.8
+   }
+  },
+  "v1|900000034|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 56.7,
+    "length": 69.2
+   }
+  },
+  "v1|900000035|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 48.3,
+    "length": 62.7
+   }
+  },
+  "v1|900000036|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 57.4,
+    "length": 66.8
+   }
+  },
+  "v1|900000037|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 56.9,
+    "length": 66.6
+   }
+  },
+  "v1|900000038|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_ambiguous",
+   "measurements": {
+    "pit_to_pit": 64.5,
+    "length": 64.6
+   }
+  },
+  "v1|900000039|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 50.4,
+    "length": 73.1
+   }
+  },
+  "v1|900000040|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 56.5,
+    "length": 69.2
+   }
+  },
+  "v1|900000041|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 49.6,
+    "length": 60.6
+   }
+  },
+  "v1|900000042|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 51.1,
+    "length": 61.1
+   }
+  },
+  "v1|900000043|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 56.9,
+    "length": 68.5
+   }
+  },
+  "v1|900000044|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 65.8,
+    "length": 62.7
+   }
+  },
+  "v1|900000045|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 65.5,
+    "length": 73.7
+   }
+  },
+  "v1|900000046|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 51.9,
+    "length": 61.1
+   }
+  },
+  "v1|900000047|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 61.0,
+    "length": 65.4
+   }
+  },
+  "v1|900000048|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 51.5,
+    "length": 71.4
+   }
+  },
+  "v1|900000049|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 50.1,
+    "length": 60.3
+   }
+  },
+  "v1|900000050|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 48.5,
+    "length": 73.3
+   }
+  },
+  "v1|900000051|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 52.3,
+    "length": 68.6
+   }
+  },
+  "v1|900000052|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 64.4,
+    "length": 70.9
+   }
+  },
+  "v1|900000053|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 48.7,
+    "length": 66.5
+   }
+  },
+  "v1|900000054|0": {
+   "garment_type": "knitwear",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 56.8,
+    "length": 68.6
+   }
+  },
+  "v1|900000055|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_round",
+   "measurements": {
+    "pit_to_pit": 64.3,
+    "length": 69.3
+   }
+  },
+  "v1|900000056|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_round",
+   "measurements": {
+    "pit_to_pit": 50.6,
+    "length": 73.6
+   }
+  },
+  "v1|900000057|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "text_no_unit",
+   "measurements": {
+    "pit_to_pit": 62.8,
+    "length": 60.2
+   }
+  },
+  "v1|900000058|0": {
+   "garment_type": "knitwear",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 62.7,
+    "length": 65.4
+   }
+  },
+  "v1|900000059|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 62.1,
+    "shoulders": 51.4
+   }
+  },
+  "v1|900000060|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 61.1,
+    "shoulders": 51.9
+   }
+  },
+  "v1|900000061|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 59.5,
+    "shoulders": 49.5
+   }
+  },
+  "v1|900000062|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 61.5,
+    "shoulders": 50.3
+   }
+  },
+  "v1|900000063|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 56.3,
+    "shoulders": 45.3
+   }
+  },
+  "v1|900000064|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 56.2,
+    "shoulders": 45.6
+   }
+  },
+  "v1|900000065|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 60.7,
+    "shoulders": 51.6
+   }
+  },
+  "v1|900000066|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 63.5,
+    "shoulders": 52.0
+   }
+  },
+  "v1|900000067|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 61.1,
+    "shoulders": 51.6
+   }
+  },
+  "v1|900000068|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 61.4,
+    "shoulders": 51.3
+   }
+  },
+  "v1|900000069|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 60.9,
+    "shoulders": 51.9
+   }
+  },
+  "v1|900000070|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 60.0,
+    "shoulders": 51.1
+   }
+  },
+  "v1|900000071|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 55.0,
+    "shoulders": 46.4
+   }
+  },
+  "v1|900000072|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 54.6,
+    "shoulders": 46.2
+   }
+  },
+  "v1|900000073|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 56.4,
+    "shoulders": 45.4
+   }
+  },
+  "v1|900000074|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 63.1,
+    "shoulders": 50.8
+   }
+  },
+  "v1|900000075|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 61.8,
+    "shoulders": 49.8
+   }
+  },
+  "v1|900000076|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 55.6,
+    "shoulders": 45.7
+   }
+  },
+  "v1|900000077|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 61.3,
+    "shoulders": 50.0
+   }
+  },
+  "v1|900000078|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 59.7,
+    "shoulders": 50.3
+   }
+  },
+  "v1|900000079|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 54.5,
+    "shoulders": 46.5
+   }
+  },
+  "v1|900000080|0": {
+   "garment_type": "jacket",
+   "fits": true,
+   "case": "text_flat",
+   "measurements": {
+    "pit_to_pit": 54.8,
+    "shoulders": 46.4
+   }
+  },
+  "v1|900000081|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "size_only",
+   "measurements": {
+    "pit_to_pit": 59.6,
+    "shoulders": 50.5
+   }
+  },
+  "v1|900000082|0": {
+   "garment_type": "jacket",
+   "fits": false,
+   "case": "photo_verified",
+   "measurements": {
+    "pit_to_pit": 62.7,
+    "shoulders": 51.9
+   }
+  }
+ },
+ "existing": {
+  "first_seen": {
+   "v1|900000001|0": "2026-12-01T08:00:00Z",
+   "v1|900000002|0": "2026-12-01T08:00:00Z",
+   "v1|900000003|0": "2026-12-01T08:00:00Z",
+   "v1|900000004|0": "2026-12-01T08:00:00Z",
+   "v1|900000005|0": "2026-12-01T08:00:00Z",
+   "v1|900000006|0": "2026-12-01T08:00:00Z",
+   "v1|900000007|0": "2026-12-01T08:00:00Z",
+   "v1|900000008|0": "2026-12-01T08:00:00Z",
+   "v1|900000009|0": "2026-12-01T08:00:00Z",
+   "v1|900000010|0": "2026-12-01T08:00:00Z",
+   "v1|900000011|0": "2026-12-01T08:00:00Z",
+   "v1|900000012|0": "2026-12-01T08:00:00Z",
+   "v1|900000013|0": "2026-12-01T08:00:00Z",
+   "v1|900000014|0": "2026-12-01T08:00:00Z",
+   "v1|900000015|0": "2026-12-01T08:00:00Z",
+   "v1|900000016|0": "2026-12-01T08:00:00Z",
+   "v1|900000017|0": "2026-12-01T08:00:00Z",
+   "v1|900000018|0": "2026-12-01T08:00:00Z",
+   "v1|900000019|0": "2026-12-01T08:00:00Z",
+   "v1|900000020|0": "2026-12-01T08:00:00Z",
+   "v1|900000021|0": "2026-12-01T08:00:00Z",
+   "v1|900000022|0": "2026-12-01T08:00:00Z",
+   "v1|900000023|0": "2026-12-01T08:00:00Z",
+   "v1|900000024|0": "2026-12-01T08:00:00Z",
+   "v1|900000025|0": "2026-12-01T08:00:00Z",
+   "v1|900000026|0": "2026-12-01T08:00:00Z",
+   "v1|900000027|0": "2026-12-01T08:00:00Z",
+   "v1|900000028|0": "2026-12-01T08:00:00Z",
+   "v1|900000029|0": "2026-12-01T08:00:00Z",
+   "v1|900000030|0": "2026-12-01T08:00:00Z",
+   "v1|900000031|0": "2026-12-01T08:00:00Z",
+   "v1|900000032|0": "2026-12-01T08:00:00Z",
+   "v1|900000033|0": "2026-12-01T08:00:00Z",
+   "v1|900000034|0": "2026-12-01T08:00:00Z",
+   "v1|900000035|0": "2026-12-01T08:00:00Z",
+   "v1|900000036|0": "2026-12-01T08:00:00Z",
+   "v1|900000037|0": "2026-12-01T08:00:00Z",
+   "v1|900000038|0": "2026-12-01T08:00:00Z",
+   "v1|900000039|0": "2026-12-01T08:00:00Z",
+   "v1|900000040|0": "2026-12-01T08:00:00Z",
+   "v1|900000041|0": "2026-12-01T08:00:00Z",
+   "v1|900000042|0": "2026-12-01T08:00:00Z",
+   "v1|900000043|0": "2026-12-01T08:00:00Z",
+   "v1|900000044|0": "2026-12-01T08:00:00Z",
+   "v1|900000045|0": "2026-12-01T08:00:00Z",
+   "v1|900000046|0": "2026-12-01T08:00:00Z",
+   "v1|900000047|0": "2026-12-01T08:00:00Z",
+   "v1|900000048|0": "2026-12-01T08:00:00Z",
+   "v1|900000059|0": "2026-12-07T08:00:00Z",
+   "v1|900000060|0": "2026-12-07T08:00:00Z",
+   "v1|900000061|0": "2026-12-07T08:00:00Z",
+   "v1|900000062|0": "2026-12-07T08:00:00Z",
+   "v1|900000063|0": "2026-12-07T08:00:00Z",
+   "v1|900000064|0": "2026-12-07T08:00:00Z",
+   "v1|900000065|0": "2026-12-07T08:00:00Z",
+   "v1|900000066|0": "2026-12-07T08:00:00Z",
+   "v1|900000067|0": "2026-12-07T08:00:00Z",
+   "v1|900000068|0": "2026-12-07T08:00:00Z",
+   "v1|900000069|0": "2026-12-07T08:00:00Z",
+   "v1|900000070|0": "2026-12-07T08:00:00Z",
+   "v1|900000071|0": "2026-12-07T08:00:00Z",
+   "v1|900000072|0": "2026-12-07T08:00:00Z",
+   "v1|900000073|0": "2026-12-07T08:00:00Z",
+   "v1|900000074|0": "2026-12-07T08:00:00Z",
+   "v1|900000075|0": "2026-12-07T08:00:00Z",
+   "v1|900000076|0": "2026-12-07T08:00:00Z",
+   "v1|900000077|0": "2026-12-07T08:00:00Z",
+   "v1|900000078|0": "2026-12-07T08:00:00Z",
+   "v1|900000079|0": "2026-12-07T08:00:00Z",
+   "v1|900000080|0": "2026-12-07T08:00:00Z",
+   "v1|900000081|0": "2026-12-07T08:00:00Z",
+   "v1|900000082|0": "2026-12-07T08:00:00Z",
+   "v1|900000049|0": "2026-11-20T08:00:00Z",
+   "v1|900000050|0": "2026-11-20T08:00:00Z",
+   "v1|900000051|0": "2026-11-20T08:00:00Z",
+   "v1|900000052|0": "2026-11-20T08:00:00Z",
+   "v1|900000053|0": "2026-11-20T08:00:00Z",
+   "v1|900000054|0": "2026-11-20T08:00:00Z",
+   "v1|900000055|0": "2026-11-20T08:00:00Z",
+   "v1|900000056|0": "2026-11-20T08:00:00Z",
+   "v1|900000057|0": "2026-11-20T08:00:00Z",
+   "v1|900000058|0": "2026-11-20T08:00:00Z"
+  },
+  "matches": {
+   "v1|900000001|0": "HK001",
+   "v1|900000002|0": "HK001",
+   "v1|900000003|0": "HK001",
+   "v1|900000004|0": "HK001",
+   "v1|900000005|0": "HK001",
+   "v1|900000006|0": "HK001",
+   "v1|900000007|0": "HK001",
+   "v1|900000008|0": "HK001",
+   "v1|900000009|0": "HK001",
+   "v1|900000010|0": "HK001",
+   "v1|900000011|0": "HK001",
+   "v1|900000012|0": "HK001",
+   "v1|900000013|0": "HK001",
+   "v1|900000014|0": "HK001",
+   "v1|900000015|0": "HK001",
+   "v1|900000016|0": "HK001",
+   "v1|900000017|0": "HK001",
+   "v1|900000018|0": "HK001",
+   "v1|900000019|0": "HK001",
+   "v1|900000020|0": "HK001",
+   "v1|900000021|0": "HK001",
+   "v1|900000022|0": "HK001",
+   "v1|900000023|0": "HK001",
+   "v1|900000024|0": "HK001",
+   "v1|900000025|0": "HK001",
+   "v1|900000026|0": "HK001",
+   "v1|900000027|0": "HK001",
+   "v1|900000028|0": "HK001",
+   "v1|900000029|0": "HK001",
+   "v1|900000030|0": "HK001",
+   "v1|900000031|0": "HK001",
+   "v1|900000032|0": "HK001",
+   "v1|900000033|0": "HK001",
+   "v1|900000034|0": "HK001",
+   "v1|900000035|0": "HK001",
+   "v1|900000036|0": "HK001",
+   "v1|900000037|0": "HK001",
+   "v1|900000038|0": "HK001",
+   "v1|900000039|0": "HK001",
+   "v1|900000040|0": "HK001",
+   "v1|900000041|0": "HK001",
+   "v1|900000042|0": "HK001",
+   "v1|900000043|0": "HK001",
+   "v1|900000044|0": "HK001",
+   "v1|900000045|0": "HK001",
+   "v1|900000046|0": "HK001",
+   "v1|900000047|0": "HK001",
+   "v1|900000048|0": "HK001",
+   "v1|900000059|0": "TJ01",
+   "v1|900000060|0": "TJ01",
+   "v1|900000061|0": "TJ01",
+   "v1|900000062|0": "TJ01",
+   "v1|900000063|0": "TJ01",
+   "v1|900000064|0": "TJ01",
+   "v1|900000065|0": "TJ01",
+   "v1|900000066|0": "TJ01",
+   "v1|900000067|0": "TJ01",
+   "v1|900000068|0": "TJ01",
+   "v1|900000069|0": "TJ01",
+   "v1|900000070|0": "TJ01",
+   "v1|900000071|0": "TJ01",
+   "v1|900000072|0": "TJ01",
+   "v1|900000073|0": "TJ01",
+   "v1|900000074|0": "TJ01",
+   "v1|900000075|0": "TJ01",
+   "v1|900000076|0": "TJ01",
+   "v1|900000077|0": "TJ01",
+   "v1|900000078|0": "TJ01",
+   "v1|900000079|0": "TJ01",
+   "v1|900000080|0": "TJ01",
+   "v1|900000081|0": "TJ01",
+   "v1|900000082|0": "TJ01",
+   "v1|900000049|0": "KS01",
+   "v1|900000050|0": "KS01",
+   "v1|900000051|0": "KS01",
+   "v1|900000052|0": "KS01",
+   "v1|900000053|0": "KS01",
+   "v1|900000054|0": "KS01",
+   "v1|900000055|0": "KS01",
+   "v1|900000056|0": "KS01",
+   "v1|900000057|0": "KS01",
+   "v1|900000058|0": "KS01"
+  },
+  "reviews": {
+   "v1|900000002|0": "purchased",
+   "v1|900000008|0": "purchased",
+   "v1|900000013|0": "rejected",
+   "v1|900000021|0": "rejected"
+  },
+  "legacy_analysed": [
+   "v1|900000002|0",
+   "v1|900000008|0",
+   "v1|900000031|0"
+  ]
+ }
+}

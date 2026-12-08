@@ -51,6 +51,31 @@ python eval/evaluate_measurements.py --lenient --output eval/results_lenient.jso
 python eval/evaluate_measurements.py --strict --output eval/results_strict.json
 ```
 
+## Offline pipeline benchmark
+
+`python eval/pipeline_benchmark.py` runs the search, the analysis queue and the shortlist ranking on frozen synthetic listings in `eval/fixtures/pipeline_fixture.json`. A fake network answers eBay, photo and DeepSeek calls from the fixture, so it costs nothing and never touches `.env`, `wardrobe.json`, the search filters or your database (it uses a temporary one).
+
+```powershell
+python eval/pipeline_benchmark.py                        # this checkout
+python eval/pipeline_benchmark.py --compare ..\other     # the same fixture on another checkout, e.g. main
+python eval/pipeline_benchmark.py --latency model=14 photo=0.2   # calibrate with times from a live run
+```
+
+It counts search, item-detail, photo and model calls, images and prompt characters sent, elapsed time (modelled from per-call latencies that are assumptions until calibrated), how the analysis budget is spent, truly fitting listings in the top 10 of the "Beste" ordering, fitting listings pushed below unknown ones, and stored measurement errors (split into flagged-uncertain and unflagged).
+
+It does **not** measure DeepSeek's accuracy: the model replies are part of the fixture. Tokens need a live run. The fixture deliberately includes seller sizes without measurements, circumference measurements, uncertain tape photos and a measurement given without a unit.
+
+First results (8 December 2026, `--analyze-limit 12`, default latencies):
+
+| Scenario | Version | Model calls | Photos | Modelled time | Spent on HK001 | Fitting in top 10 | Unflagged errors |
+|---|---|---|---|---|---|---|---|
+| search, then analyse | main | 12 | 74 | ~38 s | 12 | 4 of 19 | 1 |
+| search, then analyse | PR #15 | 12 | 70 | ~38 s | 12 | 6 of 19 | 1 |
+| analysis-only catch-up | main | 12 | 74 | ~36 s | 0 | 4 of 18 | 0 |
+| analysis-only catch-up | PR #15 | 12 | 74 | ~36 s | 12 | 7 of 18 | 2 |
+
+PR #15 does not make a run cheaper or faster per listing; it spends the same budget on the target you asked for and ranks seller-stated fits higher. Every unflagged error comes from a measurement given without a unit and read as inches, which step 2 in CLAUDE.md (escalate unknown units) should catch. About 87 % of the modelled worker time is the model call itself; the photos are downloaded one after another inside each worker.
+
 ## Other diagnostics
 
 - `python eval/inspect_photo_evidence.py --limit 2` shows which readings the evidence gate would accept or reject, without scoring.
