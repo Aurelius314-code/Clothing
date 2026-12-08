@@ -8,6 +8,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -268,7 +269,7 @@ def get_item(item_id, access_token):
     return r.json()
 
 
-def fetch(query, access_token, limit=100, filters=None, country=None, marketplace=None):
+def fetch(query, access_token, limit=100, filters=None, country=None, marketplace=None, sort=None):
     """Search results for sellers who ship to `country` (default EBAY_SHIP_TO_COUNTRY), with shipping quoted there."""
     country = country or _ship_to_country()
     headers = _ebay_headers(access_token, country, marketplace)
@@ -276,6 +277,8 @@ def fetch(query, access_token, limit=100, filters=None, country=None, marketplac
         # deliveryCountry limits results to sellers who will ship to that country.
         params = {'q': query, 'limit': min(200, limit - offset), 'offset': offset,
                   'filter': filters or f'deliveryCountry:{country}'}
+        if sort:
+            params['sort'] = sort
         r = requests.get('https://api.ebay.com/buy/browse/v1/item_summary/search', headers=headers, params=params, timeout=45)
         r.raise_for_status()
         items = r.json().get('itemSummaries', [])
@@ -567,8 +570,9 @@ def save_checked_measurements(conn, item_id, garment_type, entries):
 
 def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None):
     """Read measurements for up to `limit` listings that have not been analysed yet. Prints progress."""
+    started = time.perf_counter()
     key, model = measure.api_key(), measure.model_name()
-    stats = {'analyzed': 0, 'with_measurements': 0, 'failed': 0}
+    stats = {'analyzed': 0, 'with_measurements': 0, 'failed': 0, 'queued': 0, 'elapsed_seconds': 0.0}
     if not key:
         print('Photo analysis skipped: add DEEPSEEK_API_KEY to .env')
         return stats
@@ -576,6 +580,7 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None)
     if not jobs:
         print('Photo analysis: nothing new to analyse')
         return stats
+    stats['queued'] = len(jobs)
     print(f'Analysing {len(jobs)} listing(s) with {model}...')
     stopped = None
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -606,6 +611,7 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None)
     conn.commit()
     if stopped:
         print(f'Photo analysis stopped: {stopped}')
+    stats['elapsed_seconds'] = round(time.perf_counter() - started, 2)
     return stats
 
 
@@ -674,7 +680,7 @@ def ebay_configured():
 
 
 def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0,
-                country=None, marketplace=None):
+                country=None, marketplace=None, sort=None):
     """Search eBay for every wardrobe target still wanted, for sellers who ship to `country`.
 
     Without a country this is the normal search (EBAY_SHIP_TO_COUNTRY, usually Norway). With 'SE' it
@@ -694,7 +700,10 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
         server_options = options if marketplace is None else {**options, 'max_item_price': None}
         filters = search_prefilter.ebay_filters(server_options, country)  # a GBP price limit can't go to another eBay site
         try:
-            for item in fetch(query, access_token, limit_per_query, filters=filters, country=country, marketplace=marketplace):
+            search_options = {'filters': filters, 'country': country, 'marketplace': marketplace}
+            if sort:
+                search_options['sort'] = sort
+            for item in fetch(query, access_token, limit_per_query, **search_options):
                 prefilter_stats['returned'] += 1
                 if not search_prefilter.accept_item(item, options)[0]:
                     prefilter_stats['rejected'] += 1
@@ -789,6 +798,7 @@ def main():
                         help='Where to search (default: every source with keys in .env)')
     parser.add_argument('--limit-per-query', type=int, default=40)
     parser.add_argument('--max-queries', type=int, default=0, help='0 means all enabled queries')
+    parser.add_argument('--newly-listed', action='store_true', help='eBay: search newest listings first instead of Best Match')
     parser.add_argument('--only', metavar='IDS_OR_CATEGORIES',
                         help='Search only these wardrobe targets or categories, comma-separated (for example W044 '
                              'or Knitwear). A target named by ID is searched even if you already own enough of it.')
@@ -824,12 +834,14 @@ def main():
         use_ebay = args.source == 'ebay' or (args.source == 'all' and ebay_configured())
         if not args.report_only and use_ebay:
             access_token = token()
-            stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config, args.max_queries)
+            sort = 'newlyListed' if args.newly_listed else None
+            stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
+                                                 args.max_queries, sort=sort)
             print('Search prefilter:', prefilter_stats)
             print(stats)
             if swedish_pickup() and _ship_to_country() != 'SE':
                 stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
-                                                     args.max_queries, country='SE', marketplace=_sweden_marketplace())
+                                                     args.max_queries, country='SE', marketplace=_sweden_marketplace(), sort=sort)
                 print(f'eBay for your Swedish address ({_sweden_marketplace()}):', prefilter_stats, stats)
         elif not args.report_only and args.source == 'all':
             print('eBay skipped: add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to .env')
