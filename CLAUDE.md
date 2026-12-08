@@ -12,6 +12,18 @@ Turn Vintage Wardrobe Watcher into a useful persistent sourcing assistant. Optim
 - `app.py`: useful shortlist defaults, with full archive available. Last seen is not proof of current availability. Avoid showing purchased/rejected as candidates.
 - Run `python -m pytest -q tests eval/tests` and `python -m compileall -q watcher.py app.py shortlist.py heritage_knitwear.py`. Fix failures before merge. Review fit keys and UI behaviour, test against a copy of the database, not the user's only copy. Use a mocked API first. Do not claim results from tests that have not been run.
 
+## Fit calibration from owned garments (before tailor appointment)
+
+Use the existing owned_garments register and fit_targets table, not a separate app or a new set of hardcoded personal dimensions. Initially the user can enter manually measured ranges under Mine mål; the next fit-profile improvement should make reference garments first-class.
+
+- Add an additive, local-only relation for owned garment measurements linked to garment_id. Store measurement name, value in cm, method (flat/circumference; shoulder-seam, centre-neck or underarm sleeve; relaxed or stretched), source, verification, measurement date and optional notes. Do not copy unverified listing/model numbers into verified owned-garment measurements. Missing measurements remain unknown.
+- Record category/subtype (fine pullover, thick cardigan, sport coat, overcoat, high-rise trousers, etc.), intended layer and comfort preference. Compare like with like; a heavy shawl cardigan is only a provisional reference for a fine pullover.
+- Record fit feedback per dimension (good, too tight, too loose, too long/short; sitting versus standing for trousers). Use partially fitting garments only for dimensions that actually fit; an uncomfortable waistband is not an ideal reference. Preserve feedback after alterations and remeasure.
+- Generate suggested target ranges from comparable user-confirmed good measurements using conservative configurable tolerances. One reference gives a provisional range, not a statistical distribution. Show the source garment and delta, and ask the user to accept/edit before replacing saved fit targets. Multiple references should be kept separately if cut, stretch or layering differs; do not average blindly. Manual target settings override derived suggestions.
+- Body measurements taken by a tailor are complementary: keep them separate from garment dimensions, and use ease and intended silhouette explicitly. Do not compare a flat width directly to a body circumference or derive exact garment sizes from body dimensions alone.
+- Never commit the user's actual body or garment measurements or private wardrobe file to this public repository. New fixtures must be synthetic. Add offline tests covering single/partial references, conflicting methods, subtype separation, unit conversion, waist fit feedback, manual overrides, and non-destructive migration. No additional AI/API calls required for this feature.
+- In the listing UI, show a concise comparison with the selected comparable reference garment (e.g. width delta, length delta) alongside existing fit status and evidence. A reference match is not proof that a seller's measurements are correct.
+
 ## Next improvements (in this order)
 
 1. **Benchmark** existing and new pipeline on identical frozen listing fixtures. Track search calls, full-detail calls, photos downloaded, model calls/tokens, elapsed seconds, eligible listings, true shortlist yield, false rejects and measurement errors. Keep evidence from text and photos separate; missing values stay unknown. No fabricated values or model-measured dimensions from photos without a scale.
