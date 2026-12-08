@@ -7,7 +7,7 @@ from pathlib import Path
 
 import fit
 
-FIBRES = ('cashmere', 'merino', 'geelong', 'lambswool', 'lambs wool', 'pure new wool')
+FIBRES = ('cashmere', 'merino', 'geelong', 'lambswool', 'lambs wool', 'pure new wool', 'camelhair', 'camel hair')
 
 
 def _normalise(text):
