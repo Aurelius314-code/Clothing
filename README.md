@@ -39,6 +39,22 @@ Blazer and sport coat searches also bring back coats. Before a result is stored 
 
 Each listing also stores the seller's country (eBay's item location; Tradera is Sweden). **Annonser** shows it on every listing (✈️ marks countries outside Europe, where shipping to Norway is dearest) and can show only listings sent from Europe, the UK included, or only those from outside it. eBay listings stored before this get their country the next time a search finds them.
 
+## Heritage knitwear discovery (optional)
+
+Close the app before adding the local target:
+
+```powershell
+python heritage_knitwear.py                   # preview the new search target
+python heritage_knitwear.py --apply           # append HK001; existing plan and settings unchanged
+python watcher.py --only HK001 --source ebay --limit-per-query 20 --analyze-images --analyze-limit 30
+```
+
+The installer creates a local `wardrobe.json.before-heritage.bak` and does not replace any existing targets. Adjust the wanted quantity or disable the new target under **Garderobe**. The 18 brand/garment queries deliberately omit unreliable size and vintage filters; they do not prove the garment is fine-gauge or British-made. For Tradera, add Swedish terms in your local `tradera.json` if desired. The new target is broad and may overlap existing knitwear targets; avoid counting the same garment twice in the plan.
+
+With `--only`, the analysis queue is now restricted to matching wardrobe targets (including report-only runs), and skips purchased/rejected listings. Knitwear-only runs prioritise heritage brand/fibre title hints; full runs keep the normal newest-first order. `--source` selects the search provider, not the analysis provider. The analysis limit still caps the number of attempted listings, not individual image requests.
+
+**Annonser** defaults to candidates not yet purchased/rejected and sorts promising seller-stated dimensions ahead of unknown listings, with heritage title hints as a tiebreaker for knitwear. This ranking is NOT a verified fit verdict or proof of origin, material or quality; the existing traffic lights are unchanged. Low-confidence and AI-only readings do not downrank a listing. Old listings remain in the archive; check availability on the marketplace before buying.
+
 ## Tradera
 
 Tradera is searched as well when `TRADERA_APP_ID` and `TRADERA_APP_KEY` are in `.env`. Both are free: make a developer account at https://api.tradera.com/register and create an application there. Tradera allows 10,000 calls a day per method, which is far more than one run uses.
