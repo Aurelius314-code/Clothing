@@ -1,24 +1,61 @@
 """Discovery ranking, deliberately separate from the human-verified fit traffic light."""
+import json
 import re
+import unicodedata
+from functools import lru_cache
+from pathlib import Path
+
 import fit
 
-BRANDS = (
-    'william lockie', 'alan paine', 'john smedley', 'scott & charters',
-    'johnstons of elgin', 'johnstons', 'ballantyne', 'barrie', 'hawico',
-    'pringle', 'lyle & scott', 'peter scott', 'braemar', 'the scotch house', 'dunn & co',
-)
 FIBRES = ('cashmere', 'merino', 'geelong', 'lambswool', 'lambs wool', 'pure new wool')
 
 
 def _normalise(text):
-    return re.sub(r'[^a-z0-9]+', ' ', (text or '').casefold().replace('&', ' and ')).strip()
+    text = unicodedata.normalize('NFKD', (text or '').casefold().replace('&', ' and '))
+    text = ''.join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9]+', ' ', text).strip()
+
+
+def _contains(words, term):
+    norm = _normalise(term)
+    return bool(norm and ' ' + norm + ' ' in words)
+
+
+@lru_cache(maxsize=1)
+def _brand_config():
+    """Use the existing catalogue, not a second brand database. Restart after editing it."""
+    path = Path(__file__).with_name('brands.json')
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}  # a discovery hint is optional, never break fit verification
 
 
 def heritage_hint(title):
     """Title-only discovery hints, NOT proof of origin, age, composition or quality."""
     words = ' ' + _normalise(title) + ' '
-    brand = any(' ' + _normalise(b) + ' ' in words for b in BRANDS)
-    fibre = any(' ' + _normalise(f) + ' ' in words for f in FIBRES)
+    config = _brand_config()
+    matching = config.get('matching', {})
+    brand = False
+    for entry in config.get('brands', {}).values():
+        if 'knitwear' not in entry.get('categories', []):
+            continue
+        required = entry.get('require_any', [])
+        if required and not any(_contains(words, t) for t in required):
+            continue
+        for name in entry.get('names', []):
+            if not _contains(words, name):
+                continue
+            if any(_contains(words, p.replace('{brand}', name)) for p in matching.get('style_patterns', [])):
+                continue
+            brand = True
+            break
+        if brand:
+            break
+    traps = config.get('materials', {}).get('composition_traps', [])
+    fibre = (not any(_contains(words, t) for t in traps)
+             and any(_contains(words, f) and not any(_contains(words, n + ' ' + f)
+                     for n in matching.get('negation_words', [])) for f in FIBRES))
     return int(brand) + int(fibre)
 
 
