@@ -40,6 +40,10 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(shortlist.heritage_hint('Lyle and Scott wool jumper'), 0)
         self.assertEqual(shortlist.heritage_hint('Lyle and Scott wool jumper made in Scotland'), 1)
         self.assertEqual(shortlist.heritage_hint('William Lockie style jumper'), 0)
+        self.assertEqual(shortlist.heritage_hint('William Lockie camelhair cardigan'), 2)
+        self.assertEqual(shortlist.heritage_hint('William Lockie camel hair jumper'), 2)
+        self.assertIn('William Lockie camelhair', heritage_knitwear.TARGET['search_terms'])
+        self.assertIn('William Lockie camel hair', heritage_knitwear.TARGET['search_terms'])
         self.assertEqual(shortlist.heritage_hint('cashmere feel jumper'), 0)
         self.assertEqual(shortlist.heritage_hint('unbranded jumper'), 0)
 
