@@ -380,7 +380,7 @@
       "names": ["Dunn & Co", "Dunn and Co", "Dunn & Company", "Dunn and Company", "Dunn Co"],
       "tier": "B",
       "origin": "GB",
-      "categories": ["overcoats_and_raincoats", "casual_and_country_jackets", "suits", "blazers_and_sports_jackets"]
+      "categories": ["overcoats_and_raincoats", "casual_and_country_jackets", "suits", "blazers_and_sports_jackets", "knitwear"]
     },
     "burberry": {
       "names": ["Burberrys", "Burberry", "Burbery", "Burberrys of London"],
@@ -898,6 +898,29 @@
       "tier": "B",
       "origin": "GB",
       "categories": ["knitwear"],
+      "suggested": true
+    },
+    "scott_charters": {
+      "names": ["Scott & Charters", "Scott and Charters", "Scott Charters"],
+      "tier": "A",
+      "origin": "GB",
+      "categories": ["knitwear"],
+      "suggested": true
+    },
+    "hawico": {
+      "names": ["Hawico", "Hawick Cashmere Company", "Hawick Cashmere Co"],
+      "tier": "A",
+      "origin": "GB",
+      "categories": ["knitwear"],
+      "note": "Sold as Hawick Cashmere in Japan and the US. «Hawick cashmere» alone is not an alias: it also describes other Hawick mills.",
+      "suggested": true
+    },
+    "scotch_house": {
+      "names": ["The Scotch House", "Scotch House"],
+      "tier": "B",
+      "origin": "GB",
+      "categories": ["knitwear"],
+      "boost_if_any": ["made in Scotland"],
       "suggested": true
     },
     "le_tricoteur": {

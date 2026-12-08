@@ -49,6 +49,24 @@ Each listing also stores the seller's country (eBay's item location; Tradera is 
 
 Brands are matched as whole words, with case, accents, punctuation and *&*/*and* ignored. A brand named only as a comparison (*Zara style*, *not Primark*, *like Zara*; the patterns are under `matching.style_patterns`) doesn't count. Brands whose name is an ordinary word (`brand_field_only`, such as *New Look*) are matched only against the Brand field. Edit the list in `brands.json`; a missing file stops nothing. Tiers, penalties and keywords in the file are not used yet.
 
+## Heritage knitwear discovery (optional)
+
+Close the app before adding the local target:
+
+```powershell
+python heritage_knitwear.py                   # preview the new search target
+python heritage_knitwear.py --apply           # append HK001; existing plan and settings unchanged
+python watcher.py --only HK001 --source ebay --limit-per-query 20 --analyze-images --analyze-limit 30
+```
+
+For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's Browse API sorts by item origin date). The HK001 defaults include William Lockie camelhair and camel hair searches. If HK001 was installed before those terms were added, append both terms to its existing local search_terms rather than replacing the target. Initial searches retain Best Match; periodically repeat a Best Match search for older unsold stock. Analysis now also reports elapsed seconds and queued listings.
+
+The installer creates a local `wardrobe.json.before-heritage.bak` (a later reinstall gets `-2`, `-3` and so on; no backup is overwritten) and does not replace any existing targets. Adjust the wanted quantity or disable the new target under **Garderobe**. The 20 brand/garment queries deliberately omit unreliable size and vintage filters; they do not prove the garment is fine-gauge or British-made. For Tradera, add Swedish terms in your local `tradera.json` if desired. The new target is broad and may overlap existing knitwear targets; avoid counting the same garment twice in the plan.
+
+With `--only`, the analysis queue is now restricted to matching wardrobe targets (including report-only runs), and skips purchased/rejected listings. Knitwear-only runs prioritise heritage brand/fibre title hints from the existing brands.json (cashmere, merino, Geelong, lambswool and camel hair count; "pure new wool" does not, since it says nothing about fineness; an edited brands.json is picked up without a restart); full runs keep the normal newest-first order. `--source` selects the search provider, not the analysis provider. The analysis limit still caps the number of attempted listings, not individual image requests.
+
+**Annonser** defaults to candidates not yet purchased/rejected and sorts promising seller-stated dimensions ahead of unknown listings, with heritage title hints as a tiebreaker for knitwear. This ranking is NOT a verified fit verdict or proof of origin, material or quality; the existing traffic lights are unchanged. Low-confidence and AI-only readings do not downrank a listing. Old listings remain in the archive; check availability on the marketplace before buying.
+
 ## Tradera
 
 Tradera is searched as well when `TRADERA_APP_ID` and `TRADERA_APP_KEY` are in `.env`. Both are free: make a developer account at https://api.tradera.com/register and create an application there. Tradera allows 10,000 calls a day per method, which is far more than one run uses.
