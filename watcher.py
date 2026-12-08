@@ -18,6 +18,7 @@ from dotenv import load_dotenv
 
 import measure
 import search_prefilter
+import shortlist
 import ship_from
 import garment_route
 import group_priority
@@ -424,20 +425,30 @@ def garment_types(conn, items=None):
     return types
 
 
-def pending_analysis(conn, limit):
+def pending_analysis(conn, limit, wardrobe_ids=None):
     """Listings still to analyse, newest first: never analysed, failed fewer than MAX_ATTEMPTS times,
     or analysed before the fabric composition was read (analysed once more for that).
 
-    Rejected listings and garments sold by size (accessories, shoes, basics) are left out.
+    Rejected/purchased listings and garments sold by size are left out. When wardrobe_ids is supplied,
+    only matching targets are analysed; heritage hints break discovery priority for knitwear.
     """
-    types = garment_types(conn)
+    if limit <= 0:
+        return []
+    items = catalog()
+    if wardrobe_ids is not None:
+        wanted = set(wardrobe_ids)
+        items = [item for item in items if item['id'] in wanted]
+    types = garment_types(conn, items)
     rows = conn.execute("""SELECT l.item_id, l.title, l.image_url FROM listings l
         LEFT JOIN listing_analysis a ON a.item_id=l.item_id
         LEFT JOIN listing_reviews r ON r.item_id=l.item_id
         WHERE (a.item_id IS NULL OR (a.status='error' AND a.attempts < ?)
                OR (a.status='ok' AND a.materials_read=0))
-          AND COALESCE(r.status,'unreviewed') != 'rejected'
-        ORDER BY l.first_seen DESC""", (MAX_ATTEMPTS,)).fetchall()
+          AND COALESCE(r.status,'unreviewed') NOT IN ('rejected','purchased')
+        ORDER BY l.first_seen DESC, l.item_id""", (MAX_ATTEMPTS,)).fetchall()
+    # Only rank targeted knitwear runs by brand/fibre hints. Global runs retain chronological order.
+    if wardrobe_ids is not None and types and set(types.values()) == {'knitwear'}:
+        rows.sort(key=lambda row: -shortlist.heritage_hint(row[1]) if row[0] in types else 0)
     jobs = []
     for item_id, title, image_url in rows:
         if item_id in types:
@@ -554,14 +565,14 @@ def save_checked_measurements(conn, item_id, garment_type, entries):
     return changed
 
 
-def analyze_pending(conn, access_token, limit=100, workers=4):
+def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None):
     """Read measurements for up to `limit` listings that have not been analysed yet. Prints progress."""
     key, model = measure.api_key(), measure.model_name()
     stats = {'analyzed': 0, 'with_measurements': 0, 'failed': 0}
     if not key:
         print('Photo analysis skipped: add DEEPSEEK_API_KEY to .env')
         return stats
-    jobs = pending_analysis(conn, limit)
+    jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids)
     if not jobs:
         print('Photo analysis: nothing new to analyse')
         return stats
@@ -837,7 +848,8 @@ def main():
                     access_token = token()
                 except (RuntimeError, requests.RequestException) as exc:
                     print(f'No eBay access ({exc}); eBay listings are analysed from stored photos only, without descriptions')
-            print(analyze_pending(conn, access_token, args.analyze_limit))
+            scope = {item['id'] for item in wardrobe} if args.only else None
+            print(analyze_pending(conn, access_token, args.analyze_limit, wardrobe_ids=scope))
         print('Report:', report(conn))
 
 
