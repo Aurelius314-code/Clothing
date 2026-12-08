@@ -337,6 +337,35 @@ def strict_photo_evidence():
 
 UNVERIFIED_NOTE = 'DeepSeek kunne ikke bekrefte begge ender av målebåndet og skalaen'
 
+# Generous bounds (cm, widths flat) for adult menswear. A reading outside them is almost always a unit
+# mix-up (a number without a unit read as inches, or the other way round) or a round measurement taken
+# as flat. Such readings are kept but marked uncertain, so a person checks them; no value is guessed.
+_JACKET_BOUNDS = {'pit_to_pit': (38, 85), 'shoulders': (33, 65), 'sleeve': (40, 85), 'back_length': (55, 115),
+                  'waist': (35, 80)}
+PLAUSIBLE_CM = {
+    'jacket': _JACKET_BOUNDS,
+    'coat': {**_JACKET_BOUNDS, 'back_length': (60, 140)},
+    'waistcoat': {'pit_to_pit': (38, 80), 'back_length': (45, 80), 'waist': (35, 75)},
+    'trousers': {'waist': (28, 80), 'seat': (35, 90), 'front_rise': (18, 48), 'back_rise': (25, 60), 'thigh': (20, 50),
+                 'inseam': (45, 100), 'leg_opening': (12, 40)},
+    'knitwear': {'pit_to_pit': (38, 85), 'length': (48, 100), 'sleeve': (40, 100), 'shoulders': (30, 70)},
+    'shirt': {'collar': (33, 53), 'pit_to_pit': (38, 85), 'sleeve': (50, 100), 'back_length': (60, 100)},
+}
+IMPLAUSIBLE_NOTE = 'usannsynlig verdi ({value:g} cm) – sjekk enheten og om målet er flatt eller rundt'
+
+
+def flag_implausible(readings, garment_type):
+    """Mark readings outside PLAUSIBLE_CM as low confidence, with a note. Returns how many were marked."""
+    bounds = PLAUSIBLE_CM.get(garment_type, {})
+    marked = 0
+    for reading in readings:
+        low, high = bounds.get(reading['name'], (None, None))
+        if low is not None and not low <= reading['value_cm'] <= high:
+            reading['confidence'] = 'low'
+            reading['note'] = '; '.join(filter(None, [reading['note'], IMPLAUSIBLE_NOTE.format(value=reading['value_cm'])]))
+            marked += 1
+    return marked
+
 
 def read_measurements(photos, garment_type, title, text, api_key, model=DEFAULT_MODEL, strict=None):
     """Send one listing (photos and text) to DeepSeek in a single request.
@@ -392,6 +421,7 @@ def read_measurements(photos, garment_type, title, text, api_key, model=DEFAULT_
                 reading['confidence'] = 'low'
                 reading['note'] = '; '.join(filter(None, [reading['note'], UNVERIFIED_NOTE]))
         accepted = readings
+    flag_implausible(accepted, garment_type)
     # Keep the gate's decisions in the raw audit record.
     if rejected:
         try:
