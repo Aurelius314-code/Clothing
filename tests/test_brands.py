@@ -142,6 +142,8 @@ def test_analysis_run_rejects_and_counts(monkeypatch, tmp_path):
                          (item_id, title))
         monkeypatch.setattr(watcher, 'garment_types', lambda conn: {f'v1|{n}|0': 'coat' for n in range(1, 4)})
         stats = watcher.analyze_pending(conn, 'ebay-token', workers=1)
-        assert stats == {'analyzed': 1, 'with_measurements': 0, 'failed': 0, 'excluded_brand': 2}
+        # Other counters (queued, elapsed time) may be added to the stats; these four must hold.
+        assert {k: stats[k] for k in ('analyzed', 'with_measurements', 'failed', 'excluded_brand')} == \
+            {'analyzed': 1, 'with_measurements': 0, 'failed': 0, 'excluded_brand': 2}
         assert dict(conn.execute('SELECT item_id,status FROM listing_reviews')) == {'v1|1|0': 'rejected', 'v1|3|0': 'rejected'}
         assert [row[0] for row in conn.execute('SELECT item_id FROM listing_analysis')] == ['v1|2|0']
