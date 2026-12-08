@@ -1,12 +1,14 @@
 import json
 import sqlite3
 import unittest
+from unittest.mock import patch, Mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import fit
 import shortlist
 import heritage_knitwear
+import watcher
 
 class DiscoveryTests(unittest.TestCase):
     def setUp(self):
@@ -35,7 +37,10 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_title_hints(self):
         self.assertEqual(shortlist.heritage_hint('William Lockie Geelong jumper'), 2)
-        self.assertEqual(shortlist.heritage_hint('Lyle and Scott wool jumper'), 1)
+        self.assertEqual(shortlist.heritage_hint('Lyle and Scott wool jumper'), 0)
+        self.assertEqual(shortlist.heritage_hint('Lyle and Scott wool jumper made in Scotland'), 1)
+        self.assertEqual(shortlist.heritage_hint('William Lockie style jumper'), 0)
+        self.assertEqual(shortlist.heritage_hint('cashmere feel jumper'), 0)
         self.assertEqual(shortlist.heritage_hint('unbranded jumper'), 0)
 
     def test_installer_preserves_existing_and_is_idempotent(self):
@@ -62,3 +67,35 @@ class DiscoveryTests(unittest.TestCase):
         ('a','length',69,'high','seller_unverified');""")
         self.assertLess(shortlist.all_ranks(conn, {'a':'knitwear','b':'knitwear'}, {})['a'],
                         shortlist.all_ranks(conn, {'a':'knitwear','b':'knitwear'}, {})['b'])
+
+    def test_targeted_analysis_does_not_spend_budget_on_other_targets(self):
+        conn = sqlite3.connect(':memory:')
+        self.addCleanup(conn.close)
+        conn.executescript("""CREATE TABLE listings(item_id,title,image_url,first_seen);
+        CREATE TABLE matches(item_id,wardrobe_id);
+        CREATE TABLE listing_analysis(item_id,status,attempts,materials_read);
+        CREATE TABLE listing_reviews(item_id,status);
+        CREATE TABLE listing_photos(item_id,position,url);
+        INSERT INTO listings VALUES ('j','Jacket','https://example.org/j.jpg','2026-01-04'),
+        ('u','Unknown jumper','https://example.org/u.jpg','2026-01-03'),
+        ('k','William Lockie Geelong jumper','https://example.org/k.jpg','2026-01-02'),
+        ('p','Purchased','https://example.org/p.jpg','2026-01-05');
+        INSERT INTO matches VALUES ('j','W005'),('u','HK001'),('k','HK001'),('p','HK001');
+        INSERT INTO listing_reviews VALUES ('p','purchased');""")
+        items = [{'id':'W005','category':'Tailoring','name':'Jacket'},
+                 {'id':'HK001','category':'Knitwear','name':'Knitwear'}]
+        with patch.object(watcher, 'catalog', return_value=items):
+            self.assertEqual([j[0] for j in watcher.pending_analysis(conn, 1, {'HK001'})], ['k'])
+            self.assertEqual([j[0] for j in watcher.pending_analysis(conn, 10, {'HK001'})], ['k','u'])
+            self.assertEqual([j[0] for j in watcher.pending_analysis(conn, 10)], ['j','u','k'])
+            self.assertEqual(watcher.pending_analysis(conn, 0), [])
+            self.assertEqual(watcher.pending_analysis(conn, 10, set()), [])
+
+    def test_newly_listed_api_sort_is_optional(self):
+        response = Mock()
+        response.json.return_value = {'itemSummaries': []}
+        with patch.object(watcher.requests, 'get', return_value=response) as get:
+            list(watcher.fetch('William Lockie', 'token', 20, sort='newlyListed'))
+            self.assertEqual(get.call_args.kwargs['params']['sort'], 'newlyListed')
+            list(watcher.fetch('William Lockie', 'token', 20))
+            self.assertNotIn('sort', get.call_args.kwargs['params'])
