@@ -17,6 +17,7 @@ import fit
 import material
 import measure
 import search_prefilter
+import shortlist
 import ship_from
 import group_priority
 import listing_inspector
@@ -302,11 +303,12 @@ with connect() as conn:
         st.header('Annonsearkiv')
         st.caption('Gamle annonser beholdes, også når de ikke lenger er aktive på eBay eller Tradera.')
         top_left, top_mid, top_right, top_delivery = st.columns([1, 2, 1, 1])
-        filter_status = top_left.selectbox('Vurdering', ['Alle', *REVIEW_STATUSES], format_func=lambda s: STATUS_LABELS.get(s, s))
+        filter_status = top_left.selectbox('Vurdering', ['candidates', 'Alle', *REVIEW_STATUSES],
+                                           format_func=lambda s: 'Ikke kjøpt / avvist' if s == 'candidates' else STATUS_LABELS.get(s, s))
         colours = top_mid.multiselect('Trafikklys', list(fit.COLOURS), default=[fit.GREEN, fit.YELLOW, fit.GREY],
                                       format_func=fit.LABELS.get, key='listing_colours')
-        order = top_right.selectbox('Sortering', ['newest', 'best'], key='listing_order',
-                                    format_func={'newest': 'Nyeste først', 'best': 'Beste treff først'}.get)
+        order = top_right.selectbox('Sortering', ['best', 'newest'], key='listing_order',
+                                    format_func={'newest': 'Nyeste først', 'best': 'Beste kandidater først'}.get)
         delivery_filter = top_delivery.selectbox('Levering', ['all', 'NO', 'SE'], key='listing_delivery',
                                                  format_func=DELIVERY_FILTERS.get)
         shown_fabrics = st.multiselect('Stoff (ytterstoffet, lest fra lappen og teksten)', list(material.STATUSES),
@@ -324,7 +326,9 @@ with connect() as conn:
         origin = origin_col.selectbox('Sendes fra', list(ship_from.FILTERS), format_func=ship_from.FILTERS.get,
                                       key='listing_origin')
         conditions, args = [], []
-        if filter_status != 'Alle':
+        if filter_status == 'candidates':
+            conditions.append("COALESCE(r.status,'unreviewed') IN ('unreviewed','saved')")
+        elif filter_status != 'Alle':
             conditions.append("COALESCE(r.status,'unreviewed')=?"); args.append(filter_status)
         if delivery_filter == 'SE':
             conditions.append("l.delivery_country='SE'")
@@ -346,7 +350,9 @@ with connect() as conn:
         hidden = len(candidates) - len(by_light)
         hidden_fabric = len(by_light) - len(selected)
         if order == 'best':
-            selected.sort(key=lambda i: fit.RANK[verdicts.get(i, unknown).colour])  # stable: newest first within a colour
+            ranks = shortlist.all_ranks(conn, types, verdicts)
+            selected.sort(key=lambda i: ranks.get(i, (5, 0)))  # stable: newest first within a rank
+            st.caption('Rangering inkluderer lovende selgermål og merke-/fiberord. Trafikklyset er fortsatt kun basert på manuelt kontrollerte mål; sjekk alltid om annonsen er aktiv.')
         total = len(selected)
         pages = max(1, -(-total // PAGE_SIZE))
         # One remembered page per filter. The widget's label and limits never change, so Streamlit keeps
