@@ -437,11 +437,11 @@ def pending_analysis(conn, limit, wardrobe_ids=None):
     """
     if limit <= 0:
         return []
-    items = catalog()
-    if wardrobe_ids is not None:
+    if wardrobe_ids is None:
+        types = garment_types(conn)  # unscoped runs: unchanged from before --only scoped the analysis
+    else:
         wanted = set(wardrobe_ids)
-        items = [item for item in items if item['id'] in wanted]
-    types = garment_types(conn, items)
+        types = garment_types(conn, [item for item in catalog() if item['id'] in wanted])
     rows = conn.execute("""SELECT l.item_id, l.title, l.image_url FROM listings l
         LEFT JOIN listing_analysis a ON a.item_id=l.item_id
         LEFT JOIN listing_reviews r ON r.item_id=l.item_id
@@ -451,7 +451,8 @@ def pending_analysis(conn, limit, wardrobe_ids=None):
         ORDER BY l.first_seen DESC, l.item_id""", (MAX_ATTEMPTS,)).fetchall()
     # Only rank targeted knitwear runs by brand/fibre hints. Global runs retain chronological order.
     if wardrobe_ids is not None and types and set(types.values()) == {'knitwear'}:
-        rows.sort(key=lambda row: -shortlist.heritage_hint(row[1]) if row[0] in types else 0)
+        hint = shortlist.heritage_hinter()
+        rows.sort(key=lambda row: -hint(row[1]) if row[0] in types else 0)
     jobs = []
     for item_id, title, image_url in rows:
         if item_id in types:

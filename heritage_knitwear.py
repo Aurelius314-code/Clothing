@@ -43,10 +43,17 @@ def install(path):
     data = json.loads(original.decode('utf-8'))
     if not add_target(data):
         return False
-    backup = path.with_name(path.name + '.before-heritage.bak')
-    # Never overwrite a previous backup.
-    with backup.open('xb') as f:
-        f.write(original)
+    # Never overwrite a previous backup: after removing HK001 and installing again, the next free name is used.
+    for number in range(1, 1000):
+        backup = path.with_name(path.name + ('.before-heritage.bak' if number == 1 else f'.before-heritage-{number}.bak'))
+        try:
+            with backup.open('xb') as f:
+                f.write(original)
+            break
+        except FileExistsError:
+            continue
+    else:
+        raise RuntimeError('too many wardrobe.json backups; remove old .before-heritage*.bak files first')
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix='.wardrobe-', suffix='.json')
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as f:

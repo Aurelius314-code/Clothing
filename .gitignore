@@ -29,7 +29,7 @@ report.html
 .streamlit/secrets.toml
 
 # Local wardrobe backup made by the opt-in heritage installer
-wardrobe.json.before-heritage.bak
+wardrobe.json.before-heritage*.bak
 
 # Temporary file left only if a save of wardrobe.json is interrupted
 .wardrobe-*.json

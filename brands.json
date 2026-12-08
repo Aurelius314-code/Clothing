@@ -891,10 +891,11 @@
       "suggested": true
     },
     "hawico": {
-      "names": ["Hawico"],
+      "names": ["Hawico", "Hawick Cashmere Company", "Hawick Cashmere Co"],
       "tier": "A",
       "origin": "GB",
       "categories": ["knitwear"],
+      "note": "Sold as Hawick Cashmere in Japan and the US. «Hawick cashmere» alone is not an alias: it also describes other Hawick mills.",
       "suggested": true
     },
     "scotch_house": {

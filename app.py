@@ -350,7 +350,7 @@ with connect() as conn:
         hidden = len(candidates) - len(by_light)
         hidden_fabric = len(by_light) - len(selected)
         if order == 'best':
-            ranks = shortlist.all_ranks(conn, types, verdicts)
+            ranks = shortlist.all_ranks(conn, types, verdicts, selected)
             selected.sort(key=lambda i: ranks.get(i, (5, 0)))  # stable: newest first within a rank
             st.caption('Rangering inkluderer lovende selgermål og merke-/fiberord. Trafikklyset er fortsatt kun basert på manuelt kontrollerte mål; sjekk alltid om annonsen er aktiv.')
         total = len(selected)
