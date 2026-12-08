@@ -480,9 +480,19 @@ def pending_analysis(conn, limit, wardrobe_ids=None):
     if wardrobe_ids is not None and types and set(types.values()) == {'knitwear'}:
         hint = shortlist.heritage_hinter()
         rows.sort(key=lambda row: -hint(row[1]) if row[0] in types else 0)
+    # The title rules under Søkefiltre (excluded / required words) also keep listings stored before a rule
+    # was added out of the analysis budget. They are only skipped, not rejected; price rules are left to the search.
+    filters = search_prefilter.load_config()
+    options = {}
     jobs = []
     for item_id, title, image_url in rows:
         if item_id in types:
+            kind = types[item_id]
+            if kind not in options:
+                options[kind] = {key: value for key, value in search_prefilter.options_for(filters, kind).items()
+                                 if key in ('exclude_title_terms', 'require_any_title_terms')}
+            if not search_prefilter.accept_item({'title': title}, options[kind])[0]:
+                continue
             photos = listing_photos(conn, item_id) or ([measure.full_size_photo(image_url)] if image_url else [])
             if not photos and not can_fetch_full_listing(item_id):
                 continue  # added by hand from another site without a photo: nothing to read
