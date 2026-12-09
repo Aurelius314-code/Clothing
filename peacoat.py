@@ -1,6 +1,7 @@
 """Opt-in: add a pea coat target (PC001) to your LOCAL wardrobe plan. Never replaces existing targets.
 
-Close the app, then run   python peacoat.py --apply   (without --apply it only shows the target).
+Close the app, then run   python peacoat.py --apply   (without --apply it only shows the target). Run it
+again after an update to add new default search terms to an installed PC001; your own terms are kept.
 wardrobe.json is backed up first as wardrobe.json.before-peacoat.bak. The target is local, like HK001, so the
 repository's wardrobe.json is not changed and git pull keeps working. Pea coats that a blazer search finds are
 moved to this target (garment_route.py) instead of being left out, and Tradera uses the Swedish words for PC001
@@ -19,13 +20,34 @@ TARGET = {
              'underneath: check pit to pit against your coat range.',
     'search_terms': [
         'vintage wool pea coat', 'vintage navy peacoat wool', 'Royal Navy pea coat', 'US Navy peacoat vintage',
-        'Schott 740N peacoat', 'wool reefer jacket navy',
+        'Schott 740N peacoat', 'wool reefer jacket navy', 'melton wool pea coat', 'melton peacoat navy',
+        'kersey wool pea coat',
     ],
 }
 
 
 def install(path):
     return heritage_knitwear.install(path, TARGET, 'peacoat')
+
+
+def add_new_terms(data):
+    """Append the default search terms an installed PC001 doesn't have yet (your own terms are kept).
+    Returns the terms added."""
+    for item in data['items']:
+        if item.get('id') == TARGET['id']:
+            have = {t.casefold() for t in item.get('search_terms', [])}
+            new = [t for t in TARGET['search_terms'] if t.casefold() not in have]
+            item['search_terms'] = list(item.get('search_terms', [])) + new
+            return new
+    return []
+
+
+def update(path):
+    """Install PC001, or add new default search terms to it. Returns a short description of what changed."""
+    if install(path):
+        return 'Added PC001'
+    added = heritage_knitwear.change(path, add_new_terms, 'peacoat')
+    return f"Added to PC001's search terms: {', '.join(added)}" if added else 'PC001 already up to date; unchanged'
 
 
 def main():
@@ -36,7 +58,7 @@ def main():
     if not args.apply:
         print(json.dumps(TARGET, indent=2, ensure_ascii=False))
     else:
-        print('Added PC001' if install(args.catalog) else 'PC001 already exists; unchanged')
+        print(update(args.catalog))
 
 
 if __name__ == '__main__':

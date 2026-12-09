@@ -507,7 +507,7 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
     wardrobe target in turn so one big target can't use the whole budget. Listings whose seller-stated
     numbers clearly miss are left out unless include_text_no, and listings eBay no longer returns are left out;
     neither is rejected. Listings whose title names a loud pattern (style.py, your list under Søkefiltre) come
-    after every plain one. Rejected/purchased listings and garments sold by size are left out. When wardrobe_ids
+    after every plain one; among equals, listings naming a preferred cloth (melton, kersey ...) come first. Rejected/purchased listings and garments sold by size are left out. When wardrobe_ids
     is supplied, only those targets are analysed; for targeted knitwear runs, heritage hints break ties.
     skipped: an optional dict that receives how many were left out and why.
     """
@@ -539,7 +539,11 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
     counts.setdefault('text_no', 0)
     counts.setdefault('gone', 0)
     counts.setdefault('loud', 0)
+    counts.setdefault('preferred', 0)
     loud = style.matcher()
+    preferred = style.matcher(kind='preferred')
+    seller_text = dict(conn.execute('SELECT item_id, listing_text FROM listing_triage'))
+    seller_text.update((i, t) for i, t in conn.execute("SELECT item_id, listing_text FROM listing_analysis WHERE COALESCE(listing_text,'') != ''"))
     queues = {}  # (a text-check no, a loud pattern, yes/maybe) -> rows: plain before loud, a no always last
     for item_id, title, image_url in rows:
         kind = types.get(item_id)
@@ -555,13 +559,15 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
         evidence = {1: 0, 3: 1, 2: 1, 4: 2}.get(rank, 3)  # all fit, some fit, near / alterable, nothing known
         is_loud = bool(loud(title))
         counts['loud'] += is_loud
+        liked = bool(preferred(title + '\n' + (seller_text.get(item_id) or '')))
+        counts['preferred'] += liked
         queues.setdefault((verdict == triage.NO, is_loud, triage.ORDER[verdict]), []).append(
-            (evidence, -triage.size_score(rates, kind, item_id, title), item_id, title, image_url, kind))
+            (evidence, not liked, -triage.size_score(rates, kind, item_id, title), item_id, title, image_url, kind))
     jobs = []
     for order in sorted(queues):
-        ranked = sorted(queues[order], key=lambda row: row[:2])  # stable: newest first among equals
-        for evidence, _, item_id, title, image_url, kind in triage.interleave(
-                ranked, lambda row: first_target.get(row[2])):
+        ranked = sorted(queues[order], key=lambda row: row[:3])  # stable: newest first among equals
+        for evidence, _, _, item_id, title, image_url, kind in triage.interleave(
+                ranked, lambda row: first_target.get(row[3])):
             photos = listing_photos(conn, item_id) or ([measure.full_size_photo(image_url)] if image_url else [])
             if not photos and not can_fetch_full_listing(item_id):
                 continue  # added by hand from another site without a photo: nothing to read
@@ -794,7 +800,7 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     started = time.perf_counter()
     key, model = measure.api_key(), measure.model_name()
     stats = {'analyzed': 0, 'with_measurements': 0, 'failed': 0, 'excluded_brand': 0, 'queued': 0,
-             'skipped_text_no': 0, 'skipped_gone': 0, 'loud_moved_down': 0, 'elapsed_seconds': 0.0}
+             'skipped_text_no': 0, 'skipped_gone': 0, 'loud_moved_down': 0, 'preferred_moved_up': 0, 'elapsed_seconds': 0.0}
     if not key:
         print('Photo analysis skipped: add DEEPSEEK_API_KEY to .env')
         return stats
@@ -802,7 +808,7 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     skipped = {}
     jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped)
     stats['skipped_text_no'], stats['skipped_gone'] = skipped.get('text_no', 0), skipped.get('gone', 0)
-    stats['loud_moved_down'] = skipped.get('loud', 0)
+    stats['loud_moved_down'], stats['preferred_moved_up'] = skipped.get('loud', 0), skipped.get('preferred', 0)
     if not jobs:
         print('Photo analysis: nothing new to analyse')
         return stats
