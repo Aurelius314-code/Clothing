@@ -22,6 +22,7 @@ import ship_from
 import group_priority
 import listing_inspector
 import marketplaces
+import owned_import
 import plan_view
 import db_backup
 import watcher
@@ -71,6 +72,13 @@ def write_catalog(data):
     except BaseException:
         os.unlink(tmp)
         raise
+
+
+def fetch_ebay_listing(value):
+    """(item number, full Browse API listing) for an eBay link or item number. One API call; only on a button press."""
+    from dotenv import load_dotenv
+    load_dotenv(CATALOG.parent / '.env')
+    return listing_inspector.inspect(value, token(), _ebay_headers, resolve_short=resolve_ebay_url)
 
 
 def safe_url(url):
@@ -176,6 +184,7 @@ with connect() as conn:
         return options if current in options else [*options, current]
 
     types = garment_types(conn, items)
+    types_by_target = {i['id']: measure.garment_type_for(i) for i in items}
     verdicts = fit.all_verdicts(conn, types)
     fabrics = material.all_statuses(conn)
     tab_home, tab_wardrobe, tab_targets, tab_listings, tab_add, tab_fit, tab_search, tab_groups, tab_inspect, tab_europe = st.tabs(
@@ -235,6 +244,84 @@ with connect() as conn:
                     st.rerun()
         st.divider()
         st.subheader('Mine faktiske plagg')
+        done = st.session_state.pop('import_done', None)
+        if done:
+            st.success(done)
+        with st.expander('📥 Registrer fra annonsen du kjøpte', expanded=bool(st.session_state.get('import_drafts'))):
+            st.caption('Lim inn eBay- eller Tradera-lenker eller eBay-varenumre, én per linje. Annonser som allerede ligger i '
+                       'databasen hentes derfra uten API-kall. Andre eBay-annonser hentes fra eBays API når du trykker «Hent», '
+                       'men eBay slutter ofte å vise solgte annonser der. Lim da inn teksten fra annonsesiden i stedet. '
+                       'Målene fra annonsen havner i notatet som annonsens mål, ikke som mål du har tatt av plagget.')
+            import_links = st.text_area('Lenker eller varenumre', key='import_links', height=90)
+            import_text = st.text_area('… eller teksten fra annonsesiden, med tittelen øverst', key='import_text', height=110)
+            import_text_url = st.text_input('Lenken til den innlimte annonsen (valgfritt, hindrer at den registreres to ganger)',
+                                            key='import_text_url')
+            if st.button('Hent', key='import_fetch'):
+                drafts, problems = [], []
+                for value in owned_import.lines(import_links):
+                    try:
+                        if not owned_import.item_number(value) and not tradera.item_key(value):
+                            value = resolve_ebay_url(value)  # follows ebay.us/… share links, leaves others alone
+                        stored = owned_import.stored_key(conn, value)
+                        if stored:
+                            drafts.append(owned_import.draft_from_listing(conn, stored))
+                        elif tradera.item_key(value):
+                            problems.append(f'{value}: Tradera-annonsen ligger ikke i databasen. Lim inn teksten fra annonsesiden.')
+                        else:
+                            number, listing = fetch_ebay_listing(value)
+                            drafts.append(owned_import.draft_from_item(listing, number))
+                    except requests.HTTPError as exc:
+                        code = exc.response.status_code if exc.response is not None else '?'
+                        problems.append(f'{value}: ' + ('eBay viser ikke annonsen i API-et lenger (solgt eller avsluttet). '
+                                                        'Lim inn teksten fra annonsesiden.' if code == 404 else f'eBay svarte {code}.'))
+                    except (ValueError, LookupError, RuntimeError, requests.RequestException) as exc:
+                        problems.append(f'{value}: {exc}')
+                if import_text.strip():
+                    try:
+                        drafts.append(owned_import.draft_from_text(import_text, import_text_url.strip()))
+                    except ValueError as exc:
+                        problems.append(str(exc))
+                st.session_state['import_drafts'] = drafts
+                st.session_state['import_problems'] = problems
+                st.rerun()
+            for problem in st.session_state.get('import_problems', []):
+                st.warning(problem)
+            drafts = st.session_state.get('import_drafts', [])
+            for n, draft in enumerate(drafts):
+                form_key = draft.get('key') or f'text{n}'
+                with st.container(border=True):
+                    if owned_import.already_registered(conn, draft.get('key')):
+                        st.info(f"Allerede registrert fra denne annonsen: {md(draft['title'])}")
+                        continue
+                    pic, fields = st.columns([1, 3])
+                    if draft['image_url'] and safe_url(draft['image_url']):
+                        pic.image(draft['image_url'], width=150)
+                    pic.caption(owned_import.SOURCE_LABELS.get(draft['source'], draft['source']))
+                    suggested = owned_import.suggest_target(draft['title'], items, draft['matched'])
+                    kind = types_by_target.get(suggested)
+                    options = target_options()
+                    with fields.form(f'import_form_{form_key}'):
+                        name = st.text_input('Navn på plagget', value=draft['title'][:120], key=f'in_{form_key}')
+                        wid = st.selectbox('Tilhører garderobemål', options, format_func=target_label, key=f'iw_{form_key}',
+                                           index=options.index(suggested) if suggested in options else 0)
+                        x, y = st.columns(2)
+                        brand = x.text_input('Merke', value=draft['brand'], key=f'ib_{form_key}')
+                        size = y.text_input('Størrelse', value=draft['size'], key=f'is_{form_key}')
+                        rating = st.selectbox('Passform', list(FIT_LABELS), format_func=FIT_LABELS.get, key=f'if_{form_key}')
+                        notes = st.text_area('Notater om passform, tilstand og mål', value=owned_import.notes_for(draft, kind),
+                                             height=110, key=f'it_{form_key}')
+                        bump = st.checkbox('Tell det med under «Antall eid» i garderobeplanen', value=True, key=f'ic_{form_key}')
+                        if st.form_submit_button('Registrer plagget'):
+                            _, created = owned_import.register(conn, draft, wid, name, brand, size, rating, notes, draft['image_url'])
+                            message = f'Registrert: {name}.' if created else 'Den annonsen var allerede registrert.'
+                            if created and bump and wid:
+                                count = owned_import.bump_owned(catalog, wid)
+                                if count is not None:
+                                    write_catalog(catalog)
+                                    message += f' «Antall eid» for {target_label(wid)} er nå {count}.'
+                            st.session_state['import_drafts'] = [d for i, d in enumerate(drafts) if i != n]
+                            st.session_state['import_done'] = message
+                            st.rerun()
         with st.form('add_garment'):
             name = st.text_input('Navn på plagget')
             wid = st.selectbox('Tilhører garderobemål', target_options(), format_func=target_label)
@@ -261,7 +348,7 @@ with connect() as conn:
                 if right.button('Lagre garderobemål', key=f'gws{gid}', disabled=new_wid == gwid):
                     conn.execute('UPDATE owned_garments SET wardrobe_id=? WHERE garment_id=?', (new_wid, gid)); conn.commit(); st.rerun()
                 if st.button('Slett denne registreringen', key='delg' + str(gid)):
-                    conn.execute('DELETE FROM owned_garments WHERE garment_id=?', (gid,)); conn.commit(); st.rerun()
+                    conn.execute('DELETE FROM owned_garment_sources WHERE garment_id=?', (gid,)); conn.execute('DELETE FROM owned_garments WHERE garment_id=?', (gid,)); conn.commit(); st.rerun()
 
     with tab_targets:
         st.header('Mine mål')
@@ -302,6 +389,9 @@ with connect() as conn:
     with tab_listings:
         st.header('Annonsearkiv')
         st.caption('Gamle annonser beholdes, også når de ikke lenger er aktive på eBay eller Tradera.')
+        bought = st.session_state.pop('bought_saved', None)
+        if bought:
+            st.success(bought[1])
         top_left, top_mid, top_right, top_delivery = st.columns([1, 2, 1, 1])
         filter_status = top_left.selectbox('Vurdering', ['candidates', 'Alle', *REVIEW_STATUSES],
                                            format_func=lambda s: 'Ikke kjøpt / avvist' if s == 'candidates' else STATUS_LABELS.get(s, s))
@@ -494,6 +584,26 @@ with connect() as conn:
                             conn.execute('''INSERT INTO listing_reviews(item_id,status,notes) VALUES(?,?,?) ON CONFLICT(item_id)
                               DO UPDATE SET status=excluded.status,notes=excluded.notes''', (iid, choice, comment))
                             conn.commit(); st.rerun()
+                    bought_box = None
+                    if owned_import.already_registered(conn, iid):
+                        st.caption('🧥 Registrert under «Mine faktiske plagg».')
+                    else:
+                        bought_box = st.popover('🧥 Jeg kjøpte denne')
+                        bought_box.caption('Merker annonsen som kjøpt, legger plagget inn under «Mine faktiske plagg» med '
+                                           'annonsens mål i notatet og øker «Antall eid» i garderobeplanen med én. Passformen '
+                                           'settes til «Må vurderes» til plagget er kommet.')
+                    if bought_box is not None and bought_box.button('Ja, registrer plagget', key='bought' + iid):
+                        draft = owned_import.draft_from_listing(conn, iid)
+                        wid = owned_import.suggest_target(draft['title'], items, draft['matched'])
+                        _, created = owned_import.register(conn, draft, wid, draft['title'][:120], draft['brand'], draft['size'],
+                                                           'needs_review', owned_import.notes_for(draft, types_by_target.get(wid)),
+                                                           draft['image_url'])
+                        message = 'Registrert under «Mine faktiske plagg» og merket som kjøpt.'
+                        if created and wid and owned_import.bump_owned(catalog, wid) is not None:
+                            write_catalog(catalog)
+                            message += f' «Antall eid» for {target_label(wid)} er økt med én.'
+                        st.session_state['bought_saved'] = (iid, message)
+                        st.rerun()
         if not rows: st.info('Ingen annonser i dette utvalget ennå.')
 
     with tab_add:
