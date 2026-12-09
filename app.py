@@ -18,6 +18,7 @@ import material
 import measure
 import search_prefilter
 import shortlist
+import style
 import ship_from
 import group_priority
 import listing_inspector
@@ -440,9 +441,13 @@ with connect() as conn:
         selected = [i for i in by_light if fabrics.get(i, no_fabric)[0] in shown_fabrics]
         hidden = len(candidates) - len(by_light)
         hidden_fabric = len(by_light) - len(selected)
+        loud = style.matcher()
         if order == 'best':
             ranks = shortlist.all_ranks(conn, types, verdicts, selected)
-            selected.sort(key=lambda i: ranks.get(i, (5, 0)))  # stable: newest first within a rank
+            loud_ids = {item_id for item_id, title in conn.execute('SELECT item_id, title FROM listings') if loud(title)}
+            # Stable: newest first within a rank. A loud pattern in the title moves a listing after the plain ones
+            # with the same rank; it is never hidden.
+            selected.sort(key=lambda i: (ranks.get(i, (5, 0))[0], i in loud_ids, ranks.get(i, (5, 0))[1:]))
             st.caption('Rangering inkluderer lovende selgermål og merke-/fiberord. Trafikklyset er fortsatt kun basert på manuelt kontrollerte mål; sjekk alltid om annonsen er aktiv.')
         total = len(selected)
         pages = max(1, -(-total // PAGE_SIZE))
@@ -496,6 +501,9 @@ with connect() as conn:
                     if img and safe_url(img): st.image(img, width='stretch')
                 with right:
                     st.markdown(f'**{md(title)}**')
+                    pattern = loud(title)
+                    if pattern:
+                        st.caption(f'🎨 Mønster i tittelen («{md(pattern)}»): flyttet ned i køen, ikke skjult')
                     verdict = verdicts.get(iid, unknown)
                     reasons = '; '.join(verdict.reasons)
                     st.markdown(f'{fit.LABELS[verdict.colour]}' + (f' – {reasons}' if reasons else ''))
@@ -722,6 +730,19 @@ with connect() as conn:
                 st.success('Søkefiltre lagret. De gjelder fra neste eBay-søk.')
         st.caption('For å se antall annonser funnet og forkastet, kjør watcher.py i terminalen. '
                    'Søkestatistikk lagres foreløpig ikke mellom kjøringer.')
+        st.subheader('Mønstre som flyttes ned')
+        st.caption('Annonser med et av disse ordene i tittelen kommer etter de ensfargede: sist i køen til bildeanalysen, '
+                   'og etter ensfargede med samme rangering under Annonser. De skjules aldri. Bare tittelen leses, så et '
+                   'mønstret plagg med en nøytral tittel slipper gjennom. Listen lagres lokalt (style_preferences.json).')
+        with st.form('style_form'):
+            loud_words = st.text_area('Ord (kommadelt)', value=', '.join(style.load()), height=120)
+            save_col, reset_col = st.columns(2)
+            if save_col.form_submit_button('Lagre mønsterord'):
+                style.save([w for w in loud_words.split(',')])
+                st.success('Lagret. Gjelder fra neste analyse og med en gang under Annonser.')
+            if reset_col.form_submit_button('Tilbakestill til standardlisten'):
+                style.save(style.DEFAULT_LOUD)
+                st.success('Standardlisten er lagret.')
 
     with tab_groups:
         st.header('Prioriter plagggrupper')
