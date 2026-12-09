@@ -88,3 +88,7 @@ PR #15 does not make a run cheaper or faster per listing; it spends the same bud
 This is a **baseline**, not evidence of image-reading accuracy until labelled examples are provided and the live tests have been run. The extractor may skip photos it can't download, and the model's confidence is not calibrated. Keep the cases varied: listings without measurements, blurred tape ends, ambiguous garment types, text and photo disagreeing, and several photos per listing.
 
 In the first live run on the two candidates in `FIRST_CANDIDATES.md`, the full-listing pass reported four measurements, and the blinded second look called all four photos unreadable (see `tests/test_live_observations.py`). The readings should therefore be treated as unverified until this benchmark has been run on labelled cases.
+
+## Text-check benchmark
+
+`python eval/triage_benchmark.py <copy of wardrobe.sqlite3> <wardrobe.json>` replays the DeepSeek queue on listings that have already been analysed, before and after the text check, and prints how many fits each order finds within the first 20/40/80/160/320 analyses and how many fits the text check would have left out. Size labels are learned with two-fold cross-validation. It reads the database read-only, makes no API or model calls, and prints counts only.

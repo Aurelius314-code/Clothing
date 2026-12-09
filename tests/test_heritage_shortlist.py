@@ -80,6 +80,9 @@ class DiscoveryTests(unittest.TestCase):
         CREATE TABLE listing_analysis(item_id,status,attempts,materials_read);
         CREATE TABLE listing_reviews(item_id,status);
         CREATE TABLE listing_photos(item_id,position,url);
+        CREATE TABLE fit_targets(garment_type,name,min_cm,max_cm);
+        CREATE TABLE listing_measurements(item_id,name,value_cm,confidence,verification_status);
+        CREATE TABLE listing_triage(item_id,status);
         INSERT INTO listings VALUES ('j','Jacket','https://example.org/j.jpg','2026-01-04'),
         ('u','Unknown jumper','https://example.org/u.jpg','2026-01-03'),
         ('k','William Lockie Geelong jumper','https://example.org/k.jpg','2026-01-02'),
