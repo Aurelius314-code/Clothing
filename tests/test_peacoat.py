@@ -38,7 +38,7 @@ def test_pc001_is_a_coat_searched_with_the_outerwear_category():
 
 def test_tradera_uses_the_swedish_words():
     words = [term for item, term, category in tradera.searches([peacoat.TARGET])]
-    assert words == ['pea coat herr', 'caban herr ull', 'sjömansjacka ull']
+    assert words == ['pea coat herr', 'caban herr ull', 'sjömansjacka ull', 'caban melton']
 
 
 def test_pea_coats_go_to_pc001_when_it_is_in_the_plan():
@@ -62,3 +62,18 @@ def test_a_paused_waxed_jacket_target_leaves_barbours_out():
     kinds = garment_route.kinds([{'id': 'W050', 'category': 'Tailoring', 'enabled': True},
                                  {'id': 'W003', 'category': 'Outerwear', 'enabled': False}])
     assert garment_route.route('Barbour Bedale waxed jacket olive XL', 'W050', kinds) is None
+
+
+def test_running_again_adds_new_default_terms_and_keeps_your_own(tmp_path):
+    path = plan(tmp_path)
+    assert peacoat.update(path) == 'Added PC001'
+    data = json.loads(path.read_text(encoding='utf-8'))
+    pc = next(i for i in data['items'] if i['id'] == 'PC001')
+    pc['search_terms'] = ['vintage wool pea coat', 'my own pea coat search']  # as installed earlier, plus your own
+    path.write_text(json.dumps(data), encoding='utf-8')
+    message = peacoat.update(path)
+    assert 'melton wool pea coat' in message
+    terms = next(i for i in json.loads(path.read_text(encoding='utf-8'))['items'] if i['id'] == 'PC001')['search_terms']
+    assert terms[:2] == ['vintage wool pea coat', 'my own pea coat search']
+    assert set(peacoat.TARGET['search_terms']) <= set(terms)
+    assert peacoat.update(path) == 'PC001 already up to date; unchanged'

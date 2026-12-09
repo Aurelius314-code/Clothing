@@ -77,12 +77,12 @@ class DiscoveryTests(unittest.TestCase):
         self.addCleanup(conn.close)
         conn.executescript("""CREATE TABLE listings(item_id,title,image_url,first_seen);
         CREATE TABLE matches(item_id,wardrobe_id);
-        CREATE TABLE listing_analysis(item_id,status,attempts,materials_read);
+        CREATE TABLE listing_analysis(item_id,status,attempts,materials_read,listing_text);
         CREATE TABLE listing_reviews(item_id,status);
         CREATE TABLE listing_photos(item_id,position,url);
         CREATE TABLE fit_targets(garment_type,name,min_cm,max_cm);
         CREATE TABLE listing_measurements(item_id,name,value_cm,confidence,verification_status);
-        CREATE TABLE listing_triage(item_id,status);
+        CREATE TABLE listing_triage(item_id,status,listing_text);
         INSERT INTO listings VALUES ('j','Jacket','https://example.org/j.jpg','2026-01-04'),
         ('u','Unknown jumper','https://example.org/u.jpg','2026-01-03'),
         ('k','William Lockie Geelong jumper','https://example.org/k.jpg','2026-01-02'),

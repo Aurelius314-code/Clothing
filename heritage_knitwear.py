@@ -40,11 +40,18 @@ def add_target(data, target=None):
 def install(path, target=None, label='heritage'):
     """Atomic write, preserving a pre-install backup. Close the app before running. Also used by other opt-in
     targets (peacoat.py) with their own target and backup name."""
+    return bool(change(path, lambda data: add_target(data, target), label))
+
+
+def change(path, edit, label='heritage'):
+    """Apply edit(data) to the local wardrobe.json; write it (after a backup) only when edit returns something
+    true, which is returned. The file is never half-written, and an edit made meanwhile is not overwritten."""
     path = Path(path)
     original = path.read_bytes()
     data = json.loads(original.decode('utf-8'))
-    if not add_target(data, target):
-        return False
+    result = edit(data)
+    if not result:
+        return result
     # Never overwrite a previous backup: after removing the target and installing again, the next free name is used.
     for number in range(1, 1000):
         backup = path.with_name(path.name + (f'.before-{label}.bak' if number == 1 else f'.before-{label}-{number}.bak'))
@@ -67,7 +74,7 @@ def install(path, target=None, label='heritage'):
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
-    return True
+    return result
 
 
 def main():

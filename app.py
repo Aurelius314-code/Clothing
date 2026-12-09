@@ -442,12 +442,17 @@ with connect() as conn:
         hidden = len(candidates) - len(by_light)
         hidden_fabric = len(by_light) - len(selected)
         loud = style.matcher()
+        preferred = style.matcher(kind='preferred')
         if order == 'best':
             ranks = shortlist.all_ranks(conn, types, verdicts, selected)
-            loud_ids = {item_id for item_id, title in conn.execute('SELECT item_id, title FROM listings') if loud(title)}
+            titles = dict(conn.execute('SELECT item_id, title FROM listings'))
+            loud_ids = {item_id for item_id, title in titles.items() if loud(title)}
+            texts = dict(conn.execute('SELECT item_id, listing_text FROM listing_triage'))
+            texts.update(conn.execute("SELECT item_id, listing_text FROM listing_analysis WHERE COALESCE(listing_text,'') != ''"))
+            liked_ids = {i for i in selected if preferred((titles.get(i) or '') + '\n' + (texts.get(i) or ''))}
             # Stable: newest first within a rank. A loud pattern in the title moves a listing after the plain ones
-            # with the same rank; it is never hidden.
-            selected.sort(key=lambda i: (ranks.get(i, (5, 0))[0], i in loud_ids, ranks.get(i, (5, 0))[1:]))
+            # with the same rank, a preferred cloth before them; nothing is hidden.
+            selected.sort(key=lambda i: (ranks.get(i, (5, 0))[0], i in loud_ids, i not in liked_ids, ranks.get(i, (5, 0))[1:]))
             st.caption('Rangering inkluderer lovende selgermål og merke-/fiberord. Trafikklyset er fortsatt kun basert på manuelt kontrollerte mål; sjekk alltid om annonsen er aktiv.')
         total = len(selected)
         pages = max(1, -(-total // PAGE_SIZE))
@@ -565,6 +570,9 @@ with connect() as conn:
                             types[iid], [(r[0], r[1], r[6], r[8]) for r in found], targets)[0]
                         st.caption(triage.LABELS[state])
                     seller_text = (analysis[3] if analysis else '') or (text_checks[iid][1] if iid in text_checks else '')
+                    cloth = preferred(title + '\n' + (seller_text or ''))
+                    if cloth:
+                        st.caption(f'🧵 Foretrukket stoff nevnt av selgeren («{md(cloth)}»): flyttet opp i køen')
                     if seller_text and st.toggle('Vis selgerens beskrivelse', key='tx' + iid):
                         st.text(seller_text)
                     kind = types.get(iid)
@@ -730,12 +738,25 @@ with connect() as conn:
                 st.success('Søkefiltre lagret. De gjelder fra neste eBay-søk.')
         st.caption('For å se antall annonser funnet og forkastet, kjør watcher.py i terminalen. '
                    'Søkestatistikk lagres foreløpig ikke mellom kjøringer.')
+        st.subheader('Stoff som flyttes opp')
+        st.caption('Annonser der tittelen eller selgerens tekst nevner et av disse ordene, kommer først blant like gode: '
+                   'i køen til bildeanalysen og under Annonser. At selgeren skriver «melton» er ikke bevis på stoffet.')
+        with st.form('preferred_form'):
+            liked_words = st.text_area('Ord (kommadelt)', value=', '.join(style.load(kind='preferred')), height=80,
+                                       key='preferred_words')
+            save_col, reset_col = st.columns(2)
+            if save_col.form_submit_button('Lagre stofford'):
+                style.save(preferred=liked_words.split(','))
+                st.success('Lagret.')
+            if reset_col.form_submit_button('Tilbakestill stoffordene'):
+                style.save(preferred=style.DEFAULT_PREFERRED)
+                st.success('Standardlisten er lagret.')
         st.subheader('Mønstre som flyttes ned')
         st.caption('Annonser med et av disse ordene i tittelen kommer etter de ensfargede: sist i køen til bildeanalysen, '
                    'og etter ensfargede med samme rangering under Annonser. De skjules aldri. Bare tittelen leses, så et '
                    'mønstret plagg med en nøytral tittel slipper gjennom. Listen lagres lokalt (style_preferences.json).')
         with st.form('style_form'):
-            loud_words = st.text_area('Ord (kommadelt)', value=', '.join(style.load()), height=120)
+            loud_words = st.text_area('Ord (kommadelt)', value=', '.join(style.load()), height=120, key='loud_words')
             save_col, reset_col = st.columns(2)
             if save_col.form_submit_button('Lagre mønsterord'):
                 style.save([w for w in loud_words.split(',')])

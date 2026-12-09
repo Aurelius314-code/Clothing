@@ -60,3 +60,23 @@ def test_a_text_check_no_still_comes_after_loud_listings(conn):  # noqa: F811
     add(conn, 'v1|2|0', 'Check jumper', 'K', '2026-12-04')                                              # loud maybe
     assert [job[0] for job in watcher.pending_analysis(conn, 10, include_text_no=True)] == ['v1|2|0', 'v1|1|0']
     assert triage.verdict('knitwear', [('pit_to_pit', 50, 'high', 'seller_unverified')], TARGETS)[0] == triage.NO
+
+
+def test_preferred_cloth_is_read_from_title_and_seller_text_and_moves_up(conn):  # noqa: F811
+    add(conn, 'v1|1|0', 'Navy wool pea coat', 'K', '2026-12-05')
+    add(conn, 'v1|2|0', 'Navy wool pea coat', 'K', '2026-12-04')
+    add(conn, 'v1|3|0', 'Navy melton pea coat', 'K', '2026-12-03')
+    conn.execute("INSERT INTO listing_triage(item_id,status,checked_at,listing_text) VALUES('v1|2|0','ok','t','Heavy 32 oz Kersey wool')")
+    conn.commit()
+    skipped = {}
+    assert [j[0] for j in watcher.pending_analysis(conn, 10, skipped=skipped)] == ['v1|2|0', 'v1|3|0', 'v1|1|0']
+    assert skipped['preferred'] == 2
+
+
+def test_both_lists_are_saved_side_by_side(tmp_path):
+    path = tmp_path / 'style_preferences.json'
+    style.save(['tartan'], path)
+    style.save(path=path, preferred=['loden'])
+    assert style.load(path) == ['tartan'] and style.load(path, 'preferred') == ['loden']
+    assert style.load(tmp_path / 'missing.json', 'preferred') == style.DEFAULT_PREFERRED
+    assert style.matcher(['melton'], 'preferred')('Gloverall MELTON reefer') == 'melton'

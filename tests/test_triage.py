@@ -120,7 +120,7 @@ def test_queue_yes_first_then_maybe_by_evidence_and_size_misses_left_out(conn):
     order = [job[0] for job in watcher.pending_analysis(conn, 10, skipped=skipped)]
     assert order[0] == 'v1|3|0'
     assert order[1:] == ['v1|4|0', 'v1|5|0', 'v1|1|0']  # partial evidence first, targets taken in turn
-    assert skipped == {'text_no': 1, 'gone': 1, 'loud': 0}
+    assert skipped == {'text_no': 1, 'gone': 1, 'loud': 0, 'preferred': 0}
     with_no = [job[0] for job in watcher.pending_analysis(conn, 10, include_text_no=True)]
     assert with_no[-1] == 'v1|2|0' and 'v1|6|0' not in with_no
     assert [job[0] for job in watcher.pending_analysis(conn, 2)] == ['v1|3|0', 'v1|4|0']
