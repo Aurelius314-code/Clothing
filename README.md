@@ -71,9 +71,13 @@ Close the app before adding the local target:
 python heritage_knitwear.py                   # preview the new search target
 python heritage_knitwear.py --apply           # append HK001; existing plan and settings unchanged
 python watcher.py --only HK001 --source ebay --limit-per-query 20 --analyze-images --analyze-limit 30
+python peacoat.py                             # preview the pea coat target
+python peacoat.py --apply                     # append PC001 (pea coat) the same way
 ```
 
 For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's Browse API sorts by item origin date). The HK001 defaults include William Lockie camelhair and camel hair searches. If HK001 was installed before those terms were added, append both terms to its existing local search_terms rather than replacing the target. Initial searches retain Best Match; periodically repeat a Best Match search for older unsold stock. Analysis now also reports elapsed seconds and queued listings.
+
+`peacoat.py` works the same way for a pea coat target, PC001 (Outerwear, judged by your coat ranges), with its own `wardrobe.json.before-peacoat.bak`. Once it is in the plan, pea coats that a blazer search finds are moved to it instead of being left out as outerwear, and Tradera uses its Swedish words from `tradera.json`. Without it nothing changes. To pause a target, such as the waxed jacket, untick *Aktivt søk* under **Garderobe**: a category search then skips it, and waxed jackets found by blazer searches are left out.
 
 The installer creates a local `wardrobe.json.before-heritage.bak` (a later reinstall gets `-2`, `-3` and so on; no backup is overwritten) and does not replace any existing targets. Adjust the wanted quantity or disable the new target under **Garderobe**. The 20 brand/garment queries deliberately omit unreliable size and vintage filters; they do not prove the garment is fine-gauge or British-made. For Tradera, add Swedish terms in your local `tradera.json` if desired. The new target is broad and may overlap existing knitwear targets; avoid counting the same garment twice in the plan.
 

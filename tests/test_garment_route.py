@@ -53,7 +53,8 @@ def test_only_jacket_targets_are_sorted():
 
 def test_plan_targets_used_for_coats_are_coats():
     kinds = garment_route.kinds(watcher.catalog())
-    assert all(kinds.get(target) == 'coat' for _, target in garment_route.COATS)
+    # Opt-in targets (peacoat.py) are only in a plan once installed locally.
+    assert all(kinds.get(target) == 'coat' for _, target in garment_route.COATS if target not in garment_route.OPT_IN)
 
 
 def _add(conn, item_id, title, wid, status=None):

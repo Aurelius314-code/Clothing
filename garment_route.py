@@ -10,12 +10,16 @@ import measure
 
 # (words in the title, the wardrobe target it belongs to). The first match wins.
 COATS = (
+    # The opt-in pea coat target (peacoat.py) comes first: "pea coat overcoat" is a pea coat. Without PC001 in
+    # the plan this line is skipped, so everything is routed as before (pea coats are left out as outerwear).
+    (r'\bpea ?coat|\bpea jacket|\breefer|\bcaban\b|sjömansjacka', 'PC001'),
     (r'duffle|duffel', 'W002'),
     (r'trench|raincoat|rain coat|mackintosh|balmacaan|regnrock|regnkappa', 'W004'),
     (r'overcoat|over coat|top ?coat|covert coat|british warm|crombie|chesterfield|great ?coat|'
      r'överrock|ullrock|herrrock|långrock|vinterrock|kashmirrock', 'W001'),
     (r'wax(?:ed)? jacket|vaxjacka|vaxad jacka|bedale|beaufort', 'W003'),
 )
+OPT_IN = {'PC001'}  # targets added by an opt-in installer: only routed to when they are in the plan
 # Outerwear with no target of its own. "jacka" and "kappa" are Swedish for jacket and coat; a blazer
 # is "kavaj". \b keeps KappAhl (a Swedish shop that also sells blazers) out.
 OUTERWEAR = (r'parka|pea ?coat|pea jacket|caban|bomber|field jacket|fältjacka|utility|workwear|chore jacket|'
@@ -39,6 +43,8 @@ def route(title, wardrobe_id, kinds_by_id):
         return wardrobe_id
     text = (title or '').casefold()
     for words, target in COATS:
+        if target in OPT_IN and kinds_by_id.get(target) != 'coat':
+            continue
         if re.search(words, text):
             return target if kinds_by_id.get(target) == 'coat' else None
     if re.search(OUTERWEAR, text) and not re.search(TAILORED, text):
