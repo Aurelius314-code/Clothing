@@ -192,6 +192,11 @@ def connect():
         garment_id INTEGER PRIMARY KEY AUTOINCREMENT, wardrobe_id TEXT, name TEXT NOT NULL,
         brand TEXT DEFAULT '', size TEXT DEFAULT '', fit TEXT DEFAULT 'good',
         notes TEXT DEFAULT '', image_url TEXT DEFAULT '', created_at TEXT NOT NULL)''')
+    # Which listing a garment in the register was imported from (owned_import.py), so the same purchase is
+    # never registered twice. Garments typed in by hand have no row here.
+    conn.execute('''CREATE TABLE IF NOT EXISTS owned_garment_sources (
+        garment_id INTEGER PRIMARY KEY, listing_key TEXT NOT NULL UNIQUE, url TEXT DEFAULT '',
+        source TEXT DEFAULT '', imported_at TEXT NOT NULL)''')
     conn.execute('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)')
     # Photo reading. (Databases from the first DeepSeek version also have a listings.measurements
     # column; it is no longer used.)
