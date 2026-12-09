@@ -36,6 +36,16 @@ def kinds(items):
     return {item['id']: measure.garment_type_for(item) for item in items if item.get('enabled', True)}
 
 
+def coat_target(title, kinds_by_id, exclude=None):
+    """The coat target in the plan whose words the title has ("overcoat" -> W001), other than `exclude`.
+    None when there is none. Used when a coat search brings back another kind of coat."""
+    text = (title or '').casefold()
+    for words, target in COATS:
+        if target != exclude and kinds_by_id.get(target) == 'coat' and re.search(words, text):
+            return target
+    return None
+
+
 def route(title, wardrobe_id, kinds_by_id):
     """The wardrobe target a listing found for `wardrobe_id` belongs to: the same one, a coat target,
     or None when it is outerwear with no target. Only listings found for a jacket target are moved."""
