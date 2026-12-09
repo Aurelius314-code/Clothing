@@ -27,6 +27,7 @@ import plan_view
 import db_backup
 import watcher
 import tradera
+import triage
 from watcher import (DB, CATALOG, MAX_ATTEMPTS, REVIEW_STATUSES, connect, fingerprint, garment_types, has_flag,
                      listing_key, listing_photos, resolve_ebay_url, save_checked_measurements, set_flag,
                      store_photos, utc_now, token, _ebay_headers, ingest)
@@ -475,13 +476,15 @@ with connect() as conn:
         targets = fit.load_targets(conn)
         ids = [row[0] for row in rows]
         marks = ','.join('?' * len(ids))
-        readings, analyses, photos = {}, {}, {}
+        readings, analyses, photos, text_checks = {}, {}, {}, {}
         if ids:
             for r in conn.execute(f'''SELECT item_id,name,value_cm,raw_value,raw_unit,flat,source,confidence,note,verification_status
                     FROM listing_measurements WHERE item_id IN ({marks})''', ids):
                 readings.setdefault(r[0], []).append(r[1:])
             analyses = {r[0]: r[1:] for r in conn.execute(
                 f'SELECT item_id,status,attempts,error,listing_text FROM listing_analysis WHERE item_id IN ({marks})', ids)}
+            text_checks = {r[0]: r[1:] for r in conn.execute(
+                f'SELECT item_id,status,listing_text FROM listing_triage WHERE item_id IN ({marks})', ids)}
             for item_id, photo_url in conn.execute(
                     f'SELECT item_id,url FROM listing_photos WHERE item_id IN ({marks}) ORDER BY item_id,position', ids):
                 photos.setdefault(item_id, []).append(photo_url)
@@ -541,13 +544,19 @@ with connect() as conn:
                         st.caption('Bare mål du har kontrollert gir trafikklys. Sjekk dem under «Kontroller mål».')
                     elif analysis and analysis[0] == 'ok':
                         st.caption('Mål fra annonsen: ingen mål vist i bildene eller teksten.')
+                    elif not analysis and iid not in text_checks:
+                        st.caption('Ikke tekstsjekket eller analysert ennå.')
                     elif analysis and analysis[0] == 'error':
                         retry = 'prøves igjen ved neste analyse' if analysis[1] < MAX_ATTEMPTS else f'gitt opp etter {MAX_ATTEMPTS} forsøk'
                         st.caption(f'Måling feilet: {md(analysis[2])} ({retry})')
                     shown = photos.get(iid) or ([measure.full_size_photo(img)] if img and safe_url(img) else [])
                     if shown and st.toggle(f'Vis bilder ({len(shown)})', key='ph' + iid):
                         st.image(shown, width=240, caption=[f'Bilde {n}' for n in range(1, len(shown) + 1)])
-                    seller_text = analysis[3] if analysis else ''
+                    if not analysis and iid in text_checks and types.get(iid):
+                        state = triage.GONE if text_checks[iid][0] == triage.GONE else triage.verdict(
+                            types[iid], [(r[0], r[1], r[6], r[8]) for r in found], targets)[0]
+                        st.caption(triage.LABELS[state])
+                    seller_text = (analysis[3] if analysis else '') or (text_checks[iid][1] if iid in text_checks else '')
                     if seller_text and st.toggle('Vis selgerens beskrivelse', key='tx' + iid):
                         st.text(seller_text)
                     kind = types.get(iid)

@@ -1,0 +1,100 @@
+"""The seller's own measurements in a listing's text: a free, conservative reader that needs no model call.
+
+Used for the text-first sieve before DeepSeek (triage.py) and when registering a bought garment
+(owned_import.py). It reads a measurement only where its name and an explicit unit (cm, in, ") stand on the
+same line, so a size tag or an unlabelled number is never taken for a garment measurement.
+"""
+import re
+
+
+# Which seller measurements are read, and the words that name them. They are tried in this order, and a
+# piece of text read once is not read again, so "sleeve length 25 in" is a sleeve and not also a length.
+# "Chest" on its own counts only when the value is a plausible flat width: "chest size 46 in" is the size on
+# the tag, not a measurement. A sleeve measured from the armpit (underarm, inside sleeve) is another
+# convention than the app's shoulder-seam sleeve, so it is not read.
+_NAMES = (
+    ('pit_to_pit', r'(?:arm)?pit[ \t-]*(?:to[ \t-]*)?(?:arm)?pit|p2p|across (?:the )?chest|'
+                   r'chest (?:width|flat|laid flat|\(flat\)|\((?:arm)?pit[ \t-]*(?:to[ \t-]*)?(?:arm)?pit\))|bröstvidd|brystvidde|'
+                   r'armhåla till armhåla|armhule til armhule'),
+    ('chest', r'chest'),
+    ('sleeve', r'shoulder(?: seam)? to (?:the )?(?:end of (?:the )?)?(?:cuff|sleeve)(?: end)?|'
+               r'sleeves?(?: length)?(?: \([^)\n]{0,30}\))?|ärmlängd|ermelengde'),
+    ('shoulders', r'shoulders?(?: width)?(?: \(?seam to seam\)?)?(?: to shoulder)?'
+                  r'(?![ \t]*(?:seam[ \t]*)?to[ \t]+(?:the[ \t]+)?(?:end|cuff|sleeve|hem|wrist|bottom))|'
+                  r'axelbredd|axel till axel|skulderbredde'),
+    ('length', r'(?:back |overall |total |body |front )?length(?: \([^)\n]{0,30}\))?|collar to hem|'
+               r'nape to hem|shoulder to hem|top to bottom|längd|lengde|rygglängd|rygglengde'),
+)
+_NUMBER = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)(?:[ \t-]+(\d)/(\d))?'
+_UNIT = r'[ \t]*(cm\b|centimet(?:er|re)s?\b|in\b|inch(?:es)?\b|"|”|“|″|\'\')'
+_SEPARATOR = r'[ \t:=\-–—~]*(?:(?:is|are)[ \t]+)?(?:approx(?:imately)?\.?[ \t]*|about[ \t]*|ca\.?[ \t]*)?'
+_NOT_A_LETTER = r'(?<![^\W\d_])'
+# "Pit to pit: 24 in" (tried first) and "24 inches pit to pit" / "24 in across the chest", on one line.
+_PATTERNS = [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER}{_UNIT}', re.IGNORECASE),
+              re.compile(rf'{_NUMBER}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
+                         rf'(?!{_SEPARATOR}\d)', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
+             for name, words in _NAMES]
+_OTHER_SLEEVE = re.compile(r'under ?arm|arm ?pit|inside|inner|inseam', re.IGNORECASE)
+_CLAUSE_BREAK = re.compile(r'[\n,;•|·]')
+_BOUNDS_CM = {'pit_to_pit': (25, 80), 'chest': (25, 80), 'shoulders': (30, 65), 'sleeve': (35, 75),
+              'length': (40, 130)}
+_CONFLICT_CM = 1.5
+
+
+def _to_cm(number, unit, numerator=None, denominator=None):
+    value = float(number.replace(',', '.'))
+    if numerator and denominator and int(denominator):
+        value += int(numerator) / int(denominator)
+    unit = unit.lower()
+    return round(value, 1) if unit.startswith('c') else round(value * 2.54, 1)
+
+
+def parse_detailed(text):
+    """Seller-stated measurements in `text`: {name: (cm, value as written, unit, text read)}. Only values with an explicit unit
+    (cm, in, ") on the same line as the measurement's name are read. A measurement stated twice with
+    different values is left out as a conflict, so it is never silently chosen. Values outside sensible
+    bounds for a flat garment measurement (a circumference, a tag size, a shirt sleeve from the centre back)
+    are not read."""
+    text = text or ''
+    found, conflicts, taken = {}, set(), []
+    for name, forward, backward in _PATTERNS:
+        for match in [*forward.finditer(text), *backward.finditer(text)]:
+            span = match.span()
+            if any(start < span[1] and span[0] < end for start, end in taken):
+                continue
+            if name == 'sleeve':
+                before = text[:span[0]]
+                clause = before[max((m.end() for m in _CLAUSE_BREAK.finditer(before)), default=0):]
+                after = _CLAUSE_BREAK.split(text[span[1]:], maxsplit=1)[0]
+                if _OTHER_SLEEVE.search(clause + match.group(0) + after):
+                    continue  # measured from the armpit: not the shoulder-seam sleeve the app uses
+            number, numerator, denominator, unit = match.groups()
+            cm = _to_cm(number, unit, numerator, denominator)
+            value = float(number.replace(',', '.')) + (int(numerator) / int(denominator) if numerator and denominator and int(denominator) else 0)
+            low, high = _BOUNDS_CM[name]
+            if not low <= cm <= high:
+                continue
+            taken.append(span)
+            key = 'pit_to_pit' if name == 'chest' else name
+            raw = re.sub(r'\s+', ' ', match.group(0)).strip()
+            if key in found:
+                if abs(found[key][0] - cm) > _CONFLICT_CM and name != 'chest':
+                    conflicts.add(key)  # a bare "chest" never overrules an explicit pit to pit
+            else:
+                found[key] = (cm, round(value, 2), 'cm' if unit.lower().startswith('c') else 'in', raw)
+    for key in conflicts:
+        found.pop(key, None)
+    return found
+
+
+def parse_measurements(text):
+    """{name: (cm, text read)}: parse_detailed without the value and unit as written."""
+    return {name: (cm, raw) for name, (cm, value, unit, raw) in parse_detailed(text).items()}
+
+
+def measurement_key(name, garment_type):
+    """The app's own name for a parsed measurement: knitwear has 'length', jackets, coats and shirts
+    'back_length'."""
+    if name == 'length' and garment_type in ('jacket', 'coat', 'shirt', 'waistcoat'):
+        return 'back_length'
+    return name

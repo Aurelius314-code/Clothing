@@ -20,7 +20,19 @@ python watcher.py --source tradera                  # search only Tradera (or --
 python watcher.py --only W044 --limit-per-query 20  # search only some targets (IDs or categories such as Knitwear)
 python watcher.py --analyze-images                  # search, then read measurements from new listings
 python watcher.py --report-only --analyze-images    # read measurements only, no new search
+python watcher.py --report-only --text-check        # only the free text check, no DeepSeek
 ```
+
+### Text check before DeepSeek
+
+Before every `--analyze-images` run (or alone with `--text-check`), the app fetches each new listing once from eBay or Tradera (free API calls, no DeepSeek) and reads the seller's own measurements from the description and item specifics (`text_measure.py`). Only a measurement name with an explicit unit on the same line is read, so size tags and unlabelled numbers never become measurements. The numbers are stored as *Oppgitt av selger – ikke verifisert*, so **Annonser** shows and ranks them right away. Each listing then gets a place in the DeepSeek queue (`triage.py`):
+
+1. ✅ **Yes:** every key measurement is stated and inside your ranges under Mine mål. These go first.
+2. ❔ **Maybe:** no measurements, only some, or a value just outside that a tailor could fix. Partial evidence goes first, then the listings by how often their size label (46R, XL, EU 54 …) has fitted you. That is learned from listings in your own database whose width is known, per site, since Tradera uses EU sizes; no sizes are written into the code. Wardrobe targets are taken in turn, so one big target can't use the whole budget.
+3. ⛔ **No:** a key measurement the seller states is clearly outside your range. Not sent to DeepSeek unless you add `--include-text-no`. Nothing is rejected or hidden: the seller can be wrong, and a value you have checked yourself always wins.
+4. 🚫 **Gone:** eBay no longer returns the listing (sold or ended). Not sent to DeepSeek.
+
+`--text-check-limit` (default 500) caps how many listings are checked per run. A network error is not treated as an ended listing (it is checked again next run), and eBay's "slow down" answer (429) stops the check until the next run. On a copy of a real database with 1,015 analysed listings, `python eval/triage_benchmark.py` found that the first 80 analyses in the new order reach 19 of the 31 fits (5–6 in newest-first order), 264 listings (26%) would not have been sent, and none of those 264 was a fit. Most sellers give measurements only in photos, so most listings stay *maybe*; the size label ordering is what helps there.
 
 With `--analyze-images`, each listing found for a jacket, coat, trousers, knitwear or shirt is read once by DeepSeek:
 
@@ -31,7 +43,7 @@ With `--analyze-images`, each listing found for a jacket, coat, trousers, knitwe
 - In the same request DeepSeek reads the fabric composition: from care and composition labels in the photos, and from the item specifics and description ("Material: Polyester"). Only the outer fabric counts; a polyester lining is fine. Each listing gets one of 🟢 *Naturfiber*, 🟡 *Med viskose e.l.*, 🔴 *Syntetisk* (any polyester, nylon, acrylic, elastane … in the outer fabric) or ⚪ *Stoff ukjent – sjekk lappen*. **Annonser** hides synthetic listings by default; change the *Stoff* filter to see them.
 - The seller's description and item specifics are saved with the analysis; **Vis selgerens beskrivelse** on the listing shows them.
 
-Each run analyses at most 100 listings, newest first (`--analyze-limit 200` to change it). Listings already analysed are not sent again (except once more for the fabric, if they were analysed before fabric reading was added), rejected listings are skipped, and accessories, shoes and basics are left out because they are bought by size. A failed analysis is shown in the app and retried on the next run, up to 3 times. A wrong key or an empty DeepSeek balance stops the analysis with a message.
+Each run analyses at most 100 listings, in the text-check order above (`--analyze-limit 200` to change it). Listings already analysed are not sent again (except once more for the fabric, if they were analysed before fabric reading was added), rejected listings are skipped, and accessories, shoes and basics are left out because they are bought by size. A failed analysis is shown in the app and retried on the next run, up to 3 times. A wrong key or an empty DeepSeek balance stops the analysis with a message.
 
 `--only` narrows a search to some wardrobe targets, by ID (`W044`) or by category (`Knitwear`), comma-separated. A category searches the targets in it that you still want; a target named by ID is searched even if you already own enough of it, so you can look for one more without changing the plan.
 
@@ -63,7 +75,7 @@ For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's
 
 The installer creates a local `wardrobe.json.before-heritage.bak` (a later reinstall gets `-2`, `-3` and so on; no backup is overwritten) and does not replace any existing targets. Adjust the wanted quantity or disable the new target under **Garderobe**. The 20 brand/garment queries deliberately omit unreliable size and vintage filters; they do not prove the garment is fine-gauge or British-made. For Tradera, add Swedish terms in your local `tradera.json` if desired. The new target is broad and may overlap existing knitwear targets; avoid counting the same garment twice in the plan.
 
-With `--only`, the analysis queue is now restricted to matching wardrobe targets (including report-only runs), and skips purchased/rejected listings. Knitwear-only runs prioritise heritage brand/fibre title hints from the existing brands.json (cashmere, merino, Geelong, lambswool and camel hair count; "pure new wool" does not, since it says nothing about fineness; an edited brands.json is picked up without a restart); full runs keep the normal newest-first order. `--source` selects the search provider, not the analysis provider. The analysis limit still caps the number of attempted listings, not individual image requests.
+With `--only`, the analysis queue is now restricted to matching wardrobe targets (including report-only runs), and skips purchased/rejected listings. Knitwear-only runs use heritage brand/fibre title hints from the existing brands.json as a tiebreaker within the text-check order (cashmere, merino, Geelong, lambswool and camel hair count; "pure new wool" does not, since it says nothing about fineness; an edited brands.json is picked up without a restart). `--source` selects the search provider, not the analysis provider. The analysis limit still caps the number of attempted listings, not individual image requests.
 
 **Annonser** defaults to candidates not yet purchased/rejected and sorts promising seller-stated dimensions ahead of unknown listings, with heritage title hints as a tiebreaker for knitwear. This ranking is NOT a verified fit verdict or proof of origin, material or quality; the existing traffic lights are unchanged. Low-confidence and AI-only readings do not downrank a listing. Old listings remain in the archive; check availability on the marketplace before buying.
 
