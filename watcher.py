@@ -437,6 +437,43 @@ def _reject_for_brand(conn, item_id, brand):
         WHERE listing_reviews.status='unreviewed'""", (item_id, brands.REJECT_NOTE.format(brand)))
 
 
+OFF_TARGET_NOTE = 'Tittelen nevner ikke plaggtypen målet krever ({}), sortert ut automatisk'
+
+
+def reject_off_target(conn, items=None):
+    """Stored listings found for a target with required title words (require_title_words in wardrobe.json)
+    whose title has none of them. One whose title names another coat target in the plan ("overcoat") is moved
+    there; one that also belongs to another target just leaves this one; the rest are marked rejected. Listings
+    you have reviewed are left alone. Runs every time, so words added to a target also clear old listings.
+    Returns {'moved': n, 'rejected': n}."""
+    items = items if items is not None else catalog()
+    by_id = {item['id']: item for item in items}
+    kinds_by_id = garment_route.kinds(items)
+    rows = conn.execute("""SELECT m.item_id, m.wardrobe_id, l.title FROM matches m
+        JOIN listings l ON l.item_id=m.item_id LEFT JOIN listing_reviews r ON r.item_id=m.item_id
+        WHERE COALESCE(r.status,'unreviewed')='unreviewed' ORDER BY m.rowid""").fetchall()
+    counts = {'moved': 0, 'rejected': 0}
+    for item_id, wardrobe_id, title in rows:
+        item = by_id.get(wardrobe_id)
+        if item is None or search_prefilter.target_accepts(title, item):
+            continue
+        other = garment_route.coat_target(title, kinds_by_id, exclude=wardrobe_id)
+        if other or conn.execute('SELECT 1 FROM matches WHERE item_id=? AND wardrobe_id<>?',
+                                 (item_id, wardrobe_id)).fetchone():
+            conn.execute('DELETE FROM matches WHERE item_id=? AND wardrobe_id=?', (item_id, wardrobe_id))
+            if other:
+                conn.execute('INSERT OR IGNORE INTO matches(item_id,wardrobe_id) VALUES(?,?)', (item_id, other))
+                counts['moved'] += 1
+            continue
+        note = OFF_TARGET_NOTE.format(', '.join(item['require_title_words'][:3]))
+        conn.execute("""INSERT INTO listing_reviews(item_id,status,notes) VALUES(?, 'rejected', ?)
+            ON CONFLICT(item_id) DO UPDATE SET status='rejected', notes=excluded.notes
+            WHERE listing_reviews.status='unreviewed'""", (item_id, note))
+        counts['rejected'] += 1
+    conn.commit()
+    return counts
+
+
 def reject_blacklisted(conn):
     """Stored listings whose title names a brand on the blacklist in brands.json are marked rejected,
     unless you have reviewed them. Runs every time, so a brand added to the list also clears old listings.
@@ -805,6 +842,9 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
         print('Photo analysis skipped: add DEEPSEEK_API_KEY to .env')
         return stats
     stats['excluded_brand'] += reject_blacklisted(conn)
+    off_target = reject_off_target(conn)
+    stats['off_target'] = off_target['rejected']
+    stats['moved_to_other_target'] = off_target['moved']
     skipped = {}
     jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped)
     stats['skipped_text_no'], stats['skipped_gone'] = skipped.get('text_no', 0), skipped.get('gone', 0)
@@ -931,7 +971,7 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
         searches = searches[:max_queries]
     stats = {'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'moved': 0}
     prefilter_stats = {'returned': 0, 'accepted': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0,
-                       'already_analyzed': 0}
+                       'not_this_target': 0, 'already_analyzed': 0}
     kinds_by_id = garment_route.kinds(catalog())
     for wardrobe_item, query in searches:
         options = search_prefilter.options_for(filter_config or {}, measure.garment_type_for(wardrobe_item))
@@ -946,10 +986,17 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
                 if not search_prefilter.accept_item(item, options)[0]:
                     prefilter_stats['rejected'] += 1
                     continue
+                target = wardrobe_item['id']
+                if not search_prefilter.target_accepts(item.get('title'), wardrobe_item):
+                    # eBay also matches item details ("Style: Pea Coat"): an overcoat goes to the overcoat target
+                    target = garment_route.coat_target(item.get('title'), kinds_by_id, exclude=target)
+                    if target is None:
+                        prefilter_stats['not_this_target'] += 1
+                        continue
                 if brands.excluded_brand(item.get('title'), item.get('brand')):
                     prefilter_stats['excluded_brand'] += 1
                     continue
-                target = garment_route.route(item.get('title'), wardrobe_item['id'], kinds_by_id)
+                target = garment_route.route(item.get('title'), target, kinds_by_id)
                 if target is None:
                     prefilter_stats['not_a_jacket'] += 1
                     continue
@@ -1003,7 +1050,7 @@ def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None,
     searches = tradera.searches(wardrobe_items)
     if max_queries:
         searches = searches[:max_queries]
-    stats = {'returned': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0, 'moved': 0,
+    stats = {'returned': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0, 'not_this_target': 0, 'moved': 0,
              'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0}
     kinds_by_id = garment_route.kinds(catalog())
     for wardrobe_item, query, category in searches:
@@ -1015,10 +1062,17 @@ def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None,
                 if not search_prefilter.accept_item(item, options)[0]:
                     stats['rejected'] += 1
                     continue
+                target = wardrobe_item['id']
+                if not search_prefilter.target_accepts(item.get('title'), wardrobe_item):
+                    # a pea coat search also brings back other coats: an overcoat goes to the overcoat target
+                    target = garment_route.coat_target(item.get('title'), kinds_by_id, exclude=target)
+                    if target is None:
+                        stats['not_this_target'] += 1
+                        continue
                 if brands.excluded_brand(item.get('title')):
                     stats['excluded_brand'] += 1
                     continue
-                target = garment_route.route(item.get('title'), wardrobe_item['id'], kinds_by_id)
+                target = garment_route.route(item.get('title'), target, kinds_by_id)
                 if target is None:
                     stats['not_a_jacket'] += 1
                     continue
@@ -1077,6 +1131,10 @@ def main():
         cleared = reject_blacklisted(conn)
         if cleared:
             print(f'Brand blacklist (brands.json): {cleared} stored listing(s) marked rejected')
+        off_target = reject_off_target(conn)
+        if any(off_target.values()):
+            print(f"Required title words (wardrobe.json): {off_target['rejected']} stored listing(s) marked "
+                  f"rejected, {off_target['moved']} moved to another coat target")
         if args.only:
             try:
                 wardrobe = group_priority.only(catalog(), group_priority.load(), args.only)

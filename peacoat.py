@@ -23,6 +23,10 @@ TARGET = {
         'Schott 740N peacoat', 'wool reefer jacket navy', 'melton wool pea coat', 'melton peacoat navy',
         'kersey wool pea coat',
     ],
+    # eBay's search also matches the seller's item details ("Style: Pea Coat"), so other coats come back too.
+    # Only listings whose title says what they are are kept.
+    'require_title_words': ['pea coat', 'peacoat', 'pea jacket', 'peajacket', 'p coat', 'pcoat', 'reefer',
+                            'caban', 'cabanjacka', 'sjömansjacka', '740n', 'pea'],
 }
 
 
@@ -31,13 +35,16 @@ def install(path):
 
 
 def add_new_terms(data):
-    """Append the default search terms an installed PC001 doesn't have yet (your own terms are kept).
-    Returns the terms added."""
+    """Append the default search terms an installed PC001 doesn't have yet (your own terms are kept), and the
+    required title words if it has none. Returns what was added."""
     for item in data['items']:
         if item.get('id') == TARGET['id']:
             have = {t.casefold() for t in item.get('search_terms', [])}
             new = [t for t in TARGET['search_terms'] if t.casefold() not in have]
             item['search_terms'] = list(item.get('search_terms', [])) + new
+            if 'require_title_words' not in item:  # added in a later version; your own list is kept
+                item['require_title_words'] = list(TARGET['require_title_words'])
+                new.append('the required title words')
             return new
     return []
 
@@ -47,7 +54,7 @@ def update(path):
     if install(path):
         return 'Added PC001'
     added = heritage_knitwear.change(path, add_new_terms, 'peacoat')
-    return f"Added to PC001's search terms: {', '.join(added)}" if added else 'PC001 already up to date; unchanged'
+    return f"Added to PC001: {', '.join(added)}" if added else 'PC001 already up to date; unchanged'
 
 
 def main():

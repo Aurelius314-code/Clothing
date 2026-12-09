@@ -1,6 +1,7 @@
 """Conservative, configurable eBay prefilters. Unknown attributes are retained."""
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -71,3 +72,18 @@ def save_config(data, path=CONFIG):
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
+
+
+def _words(text):
+    return ' ' + re.sub(r'[\W_]+', ' ', (text or '').casefold()).strip() + ' '
+
+
+def target_accepts(title, wardrobe_item):
+    """A wardrobe target can list title words of which one must appear ("require_title_words" in wardrobe.json,
+    e.g. pea coat). eBay's search also matches the seller's item details ("Style: Pea Coat"), so a navy overcoat
+    can come back from a pea coat search. Targets without the list accept every title. Whole words, any case."""
+    required = [w for w in (wardrobe_item or {}).get('require_title_words') or [] if str(w).strip()]
+    if not required:
+        return True
+    text = _words(title)
+    return any(_words(str(word)) in text for word in required)
