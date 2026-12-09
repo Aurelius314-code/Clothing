@@ -6,6 +6,7 @@ import pytest
 import requests
 
 import brands
+import style
 import triage
 import watcher
 
@@ -20,6 +21,7 @@ def conn(tmp_path, monkeypatch):
     monkeypatch.setattr(watcher, 'DB', tmp_path / 'test.sqlite3')
     monkeypatch.setattr(watcher, 'catalog', lambda: ITEMS)
     monkeypatch.setattr(watcher.search_prefilter, 'load_config', lambda *a: {'enabled': False})
+    monkeypatch.setattr(style, 'PREFERENCES', tmp_path / 'style_preferences.json')  # the defaults, not your own list
     with watcher.connect() as c:
         for kind, ranges in TARGETS.items():
             for name, (low, high) in ranges.items():
@@ -118,7 +120,7 @@ def test_queue_yes_first_then_maybe_by_evidence_and_size_misses_left_out(conn):
     order = [job[0] for job in watcher.pending_analysis(conn, 10, skipped=skipped)]
     assert order[0] == 'v1|3|0'
     assert order[1:] == ['v1|4|0', 'v1|5|0', 'v1|1|0']  # partial evidence first, targets taken in turn
-    assert skipped == {'text_no': 1, 'gone': 1}
+    assert skipped == {'text_no': 1, 'gone': 1, 'loud': 0}
     with_no = [job[0] for job in watcher.pending_analysis(conn, 10, include_text_no=True)]
     assert with_no[-1] == 'v1|2|0' and 'v1|6|0' not in with_no
     assert [job[0] for job in watcher.pending_analysis(conn, 2)] == ['v1|3|0', 'v1|4|0']

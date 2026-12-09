@@ -26,6 +26,7 @@ import garment_route
 import group_priority
 import tradera
 import fit
+import style
 import triage
 
 ROOT = Path(__file__).resolve().parent
@@ -505,7 +506,8 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
     clear numbers (partial evidence first, then by how often their size label has fitted you), taking each
     wardrobe target in turn so one big target can't use the whole budget. Listings whose seller-stated
     numbers clearly miss are left out unless include_text_no, and listings eBay no longer returns are left out;
-    neither is rejected. Rejected/purchased listings and garments sold by size are left out. When wardrobe_ids
+    neither is rejected. Listings whose title names a loud pattern (style.py, your list under Søkefiltre) come
+    after every plain one. Rejected/purchased listings and garments sold by size are left out. When wardrobe_ids
     is supplied, only those targets are analysed; for targeted knitwear runs, heritage hints break ties.
     skipped: an optional dict that receives how many were left out and why.
     """
@@ -536,7 +538,9 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
     counts = skipped if skipped is not None else {}
     counts.setdefault('text_no', 0)
     counts.setdefault('gone', 0)
-    queues = {order: [] for order in sorted(set(triage.ORDER.values()))}
+    counts.setdefault('loud', 0)
+    loud = style.matcher()
+    queues = {}  # (a text-check no, a loud pattern, yes/maybe) -> rows: plain before loud, a no always last
     for item_id, title, image_url in rows:
         kind = types.get(item_id)
         if kind is None or not accepted(kind, title):
@@ -549,7 +553,9 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
             counts['text_no'] += 1
             continue
         evidence = {1: 0, 3: 1, 2: 1, 4: 2}.get(rank, 3)  # all fit, some fit, near / alterable, nothing known
-        queues[triage.ORDER[verdict]].append(
+        is_loud = bool(loud(title))
+        counts['loud'] += is_loud
+        queues.setdefault((verdict == triage.NO, is_loud, triage.ORDER[verdict]), []).append(
             (evidence, -triage.size_score(rates, kind, item_id, title), item_id, title, image_url, kind))
     jobs = []
     for order in sorted(queues):
@@ -788,7 +794,7 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     started = time.perf_counter()
     key, model = measure.api_key(), measure.model_name()
     stats = {'analyzed': 0, 'with_measurements': 0, 'failed': 0, 'excluded_brand': 0, 'queued': 0,
-             'skipped_text_no': 0, 'skipped_gone': 0, 'elapsed_seconds': 0.0}
+             'skipped_text_no': 0, 'skipped_gone': 0, 'loud_moved_down': 0, 'elapsed_seconds': 0.0}
     if not key:
         print('Photo analysis skipped: add DEEPSEEK_API_KEY to .env')
         return stats
@@ -796,6 +802,7 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     skipped = {}
     jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped)
     stats['skipped_text_no'], stats['skipped_gone'] = skipped.get('text_no', 0), skipped.get('gone', 0)
+    stats['loud_moved_down'] = skipped.get('loud', 0)
     if not jobs:
         print('Photo analysis: nothing new to analyse')
         return stats

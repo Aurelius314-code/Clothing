@@ -41,3 +41,7 @@ photo_evidence_results.json
 blind_photo_results.json
 measurement_review/
 eval/results_*.json
+
+# Your own list of loud patterns (⚙️ Søkefiltre), kept local
+style_preferences.json
+.style-*.json
