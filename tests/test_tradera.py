@@ -2,6 +2,7 @@
 import pytest
 
 import measure
+import garment_route
 import tradera
 import watcher
 
@@ -139,7 +140,7 @@ def test_search_plan_uses_swedish_terms_and_categories():
 def test_tradera_json_covers_the_plan():
     config = tradera.load_config()
     ids = {item['id'] for item in watcher.catalog()}
-    assert set(config['terms']) <= ids
+    assert set(config['terms']) - garment_route.OPT_IN <= ids  # opt-in targets are installed locally
     assert all(terms and all(isinstance(t, str) and t.strip() for t in terms) for terms in config['terms'].values())
 
 
