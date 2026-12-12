@@ -15,15 +15,25 @@ import re
 _NAMES = (
     ('pit_to_pit', r'(?:arm)?pit[ \t-]*(?:to[ \t-]*)?(?:arm)?pit|p2p|across (?:the )?chest|'
                    r'chest (?:width|flat|laid flat|\(flat\)|\((?:arm)?pit[ \t-]*(?:to[ \t-]*)?(?:arm)?pit\))|bröstvidd|brystvidde|'
-                   r'armhåla till armhåla|armhule til armhule'),
+                   r'armhåla till armhåla|armhule til armhule|'
+                   # German, French and Italian, for the other European eBay sites
+                   r'achsel[ \t-]*(?:zu|bis)?[ \t-]*achsel|brustbreite|brustweite|'
+                   r"(?:d')?aisselle [àa] aisselle|largeur (?:de )?poitrine|"
+                   r"(?:da )?ascella[ \t-]*(?:a )?ascella|larghezza (?:del )?petto"),
     ('chest', r'chest'),
     ('sleeve', r'shoulder(?: seam)? to (?:the )?(?:end of (?:the )?)?(?:cuff|sleeve)(?: end)?|'
-               r'sleeves?(?: length)?(?: \([^)\n]{0,30}\))?|ärmlängd|ermelengde'),
+               r'sleeves?(?: length)?(?: \([^)\n]{0,30}\))?|ärmlängd|ermelengde|'
+               r'ärmellänge|armlänge|ärmel|longueur (?:de |des )?manches?|manches?|'
+               r'lunghezza (?:della |delle )?manic(?:a|he)|manica|maniche'),
     ('shoulders', r'shoulders?(?: width)?(?: \(?seam to seam\)?)?(?: to shoulder)?'
                   r'(?![ \t]*(?:seam[ \t]*)?to[ \t]+(?:the[ \t]+)?(?:end|cuff|sleeve|hem|wrist|bottom))|'
-                  r'axelbredd|axel till axel|skulderbredde'),
+                  r'axelbredd|axel till axel|skulderbredde|'
+                  r'schulterbreite|schulter zu schulter|schultern?(?![ \t]*bis)|'
+                  r"largeur (?:des |d')?[ée]paules|[ée]paules?(?![ \t]*(?:[àa]|au|jusqu))|"
+                  r'larghezza (?:delle )?spalle|spall[ae](?![ \t]*(?:a|al|fino))'),
     ('length', r'(?:back |overall |total |body |front )?length(?: \([^)\n]{0,30}\))?|collar to hem|'
-               r'nape to hem|shoulder to hem|top to bottom|längd|lengde|rygglängd|rygglengde'),
+               r'nape to hem|shoulder to hem|top to bottom|längd|lengde|rygglängd|rygglengde|'
+               r'gesamtlänge|rückenlänge|länge|longueur(?: totale| dos)?|lunghezza(?: totale| schiena)?'),
 )
 _NUMBER = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)(?:[ \t-]+(\d)/(\d))?'
 _UNIT = r'[ \t]*(cm\b|centimet(?:er|re)s?\b|in\b|inch(?:es)?\b|"|”|“|″|\'\')'
@@ -34,7 +44,9 @@ _PATTERNS = [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER
               re.compile(rf'{_NUMBER}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
                          rf'(?!{_SEPARATOR}\d)', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
              for name, words in _NAMES]
-_OTHER_SLEEVE = re.compile(r'under ?arm|arm ?pit|inside|inner|inseam', re.IGNORECASE)
+_OTHER_SLEEVE = re.compile(r'under ?arm|arm ?pit|inside|inner|inseam|'
+                           r"ab achsel|von (?:der )?achsel|innen|sous (?:le )?bras|depuis l'aisselle|"
+                           r"dall'ascella|sotto (?:l')?ascella", re.IGNORECASE)
 _CLAUSE_BREAK = re.compile(r'[\n,;•|·]')
 _BOUNDS_CM = {'pit_to_pit': (25, 80), 'chest': (25, 80), 'shoulders': (30, 65), 'sleeve': (35, 75),
               'length': (40, 130)}

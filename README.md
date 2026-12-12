@@ -131,7 +131,9 @@ Once body measurements are saved, the search also uses them to find listings in 
 
 ### Europe first and the eBay call budget
 
-eBay is searched in passes by where the item is: every search term among **UK sellers first**, then **EU sellers**, then **worldwide** (`--regions gb,eu,world`, the default). Shipping from the UK and the EU to Norway is usually cheaper and quicker, and if the run's budget runs out, it has gone to Europe first. `--regions gb,eu` skips the worldwide pass. Each pass gets its own `--limit-per-query`, so a pass finds up to that many listings per term. On eBay UK the EU is a region filter and the UK a country filter; a region a site doesn't offer is skipped with a message.
+eBay is searched in passes by where the item is: every search term among **UK sellers first**, then **EU sellers**, then **eBay Germany, France and Italy** (EU sellers, local-language terms), then **worldwide** (`--regions gb,eu,sites,world`, the default). Shipping from the UK and the EU to Norway is usually cheaper and quicker, and if the run's budget runs out, it has gone to Europe first. `--regions gb,eu` skips the worldwide pass.
+
+The other European sites are in `ebay_sites.json`: per site the eBay marketplace, local search terms per wardrobe ID (a target without terms isn't searched there), local words that mark women's and children's clothes (`exclude_title_terms`, added to `search_filters.json`'s) and local words a target that requires English title words also accepts (`require_title_words`, e.g. *Colani* and *Cabanjacke* for the pea coat). European size words are added as on Tradera. The coat routing (`garment_route.py`) and the free text check (`text_measure.py`: *Achsel zu Achsel*, *Schulterbreite*, *Ärmellänge*, *épaules*, *manches*, *spalle*, *manica* and so on) also read German, French and Italian. Dutch sellers mostly use Marktplaats rather than eBay, so eBay NL isn't included; add a site to the file to search another one. Each pass gets its own `--limit-per-query`, so a pass finds up to that many listings per term. On eBay UK the EU is a region filter and the UK a country filter; a region a site doesn't offer is skipped with a message.
 
 eBay allows 5,000 Browse API calls a day by default, shared by the search and the text check. `--max-ebay-calls` (default 4500) caps one run: the search stops cleanly when it's used, keeping everything found so far, and the text check and analysis only get what's left. A 429 from eBay also stops the eBay search for that run. At the end the terminal shows what was found per category (seen, new, sent from Europe) and how many eBay calls were used.
 
@@ -141,7 +143,7 @@ A large run over the whole plan:
 python watcher.py --text-check --limit-per-query 1000
 ```
 
-About 230 eBay search terms (with size words) over three passes is at most about 3,400 calls when every term has 1,000+ results, leaving about 1,100 for the text check; Tradera has its own limit (10,000 a day). Run it again the next day to text-check the rest and pick up new listings.
+With the other European sites a full run is about 980 eBay search terms (about 230 per eBay UK pass, about 100 per other site). Each term costs one call per 200 results, so most cost one or two; at `--limit-per-query 1000` a very broad plan can reach the budget, and then the worldwide pass, which runs last, is what gets cut. Use `--limit-per-query 600` to leave more of the day's calls for the text check. Tradera has its own limit (10,000 a day). Run it again the next day to text-check the rest and pick up new listings.
 
 Each listing in **🔎 Annonser** then gets a colour, with the reason:
 
