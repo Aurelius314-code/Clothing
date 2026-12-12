@@ -129,6 +129,20 @@ Further down the same tab, **Kroppsmål fra skredderen** stores body measurement
 
 Once body measurements are saved, the search also uses them to find listings in your size (`size_search.py`). For trousers, jackets, suits, coats and waistcoats, each search term is run with two neighbouring label sizes added: inch sizes on eBay ("grey flannel trousers 42") and European sizes on Tradera ("flanellbyxor 60"). Trousers use the trouser waist (inches = waist / 2.54, European = waist / 2 + 6); the others use the chest (inches = chest / 2.54, European = chest / 2). These are loose rules of thumb for finding listings only: a size label never becomes a measurement or changes the traffic light. The plain search terms still run after the sized ones, so listings without a size in the text aren't lost. The terminal shows which size words were used; turn them off with `--no-size-words`.
 
+### Europe first and the eBay call budget
+
+eBay is searched in passes by where the item is: every search term among **UK sellers first**, then **EU sellers**, then **worldwide** (`--regions gb,eu,world`, the default). Shipping from the UK and the EU to Norway is usually cheaper and quicker, and if the run's budget runs out, it has gone to Europe first. `--regions gb,eu` skips the worldwide pass. Each pass gets its own `--limit-per-query`, so a pass finds up to that many listings per term. On eBay UK the EU is a region filter and the UK a country filter; a region a site doesn't offer is skipped with a message.
+
+eBay allows 5,000 Browse API calls a day by default, shared by the search and the text check. `--max-ebay-calls` (default 4500) caps one run: the search stops cleanly when it's used, keeping everything found so far, and the text check and analysis only get what's left. A 429 from eBay also stops the eBay search for that run. At the end the terminal shows what was found per category (seen, new, sent from Europe) and how many eBay calls were used.
+
+A large run over the whole plan:
+
+```
+python watcher.py --text-check --limit-per-query 1000
+```
+
+About 230 eBay search terms (with size words) over three passes is at most about 3,400 calls when every term has 1,000+ results, leaving about 1,100 for the text check; Tradera has its own limit (10,000 a day). Run it again the next day to text-check the rest and pick up new listings.
+
 Each listing in **🔎 Annonser** then gets a colour, with the reason:
 
 - 🟢 **Passer**: every judged measurement is inside your range, and the key ones are known (for example pit to pit and shoulders for jackets, waist and front rise for trousers).
