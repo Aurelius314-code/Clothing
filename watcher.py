@@ -17,6 +17,7 @@ from urllib.parse import quote, urlparse
 import requests
 from dotenv import load_dotenv
 
+import body
 import brands
 import measure
 import search_prefilter
@@ -223,6 +224,9 @@ def connect():
     conn.execute('''CREATE TABLE IF NOT EXISTS fit_targets (
         garment_type TEXT NOT NULL, name TEXT NOT NULL, min_cm REAL, max_cm REAL,
         PRIMARY KEY(garment_type, name))''')
+    # Body measurements from a tailor (body.py): kept apart from the garment ranges above and only in
+    # this local database, never in the repository.
+    body.ensure_table(conn)
     # Fabric composition read from labels and text, one row per part (shell, lining, other) and fibre.
     conn.execute('''CREATE TABLE IF NOT EXISTS listing_materials (
         item_id TEXT NOT NULL, part TEXT NOT NULL, fibre TEXT NOT NULL, percent REAL, source TEXT,

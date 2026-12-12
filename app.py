@@ -13,6 +13,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
+import body
 import fit
 import material
 import measure
@@ -387,6 +388,49 @@ with connect() as conn:
         counts = Counter(v.colour for item_id, v in verdicts.items() if types.get(item_id) == kind)
         if counts:
             st.caption(f'{measure.TYPE_LABELS[kind]} i arkivet nå: ' + ' · '.join(f'{fit.LABELS[c]} {counts[c]}' for c in fit.COLOURS if counts[c]))
+
+        st.divider()
+        st.subheader('Kroppsmål fra skredderen')
+        st.caption('Mål av kroppen din, ikke av et plagg. De lagres bare i den lokale databasen, aldri i repoet, og '
+                   'påvirker ikke trafikklyset: et plagg trenger bevegelsesvidde i tillegg, og hvor mye avhenger av '
+                   'plagget og hvordan det skal sitte. Bruk dem som støtte når du setter områdene over. Omkrets er '
+                   'hele veien rundt. La et felt stå tomt hvis målet mangler.')
+        if st.session_state.pop('body_saved', None):
+            st.success('Kroppsmålene er lagret lokalt.')
+        saved_body = body.load(conn)
+        with st.form('body_measurements'):
+            meta_left, meta_right = st.columns(2)
+            body_source = meta_left.text_input('Målt av', value='Skredder', key='body_source')
+            body_date = meta_right.date_input('Dato', value=None, format='DD.MM.YYYY', key='body_date')
+            entered_body = {}
+            # Loop names are prefixed with body_ so they can't overwrite variables used further down the page.
+            for body_group, body_items in body.GROUPS:
+                st.markdown(f'**{body_group}**')
+                body_cols = st.columns(3)
+                for body_i, (body_name, body_label, body_kind) in enumerate(body_items):
+                    body_key = f'body_{body_name}'
+                    # Filled from the database the first time, like the ranges above, so an empty field means unknown.
+                    if body_key not in st.session_state:
+                        st.session_state[body_key] = (saved_body.get(body_name) or {}).get('value_cm')
+                    body_suffix = ' (omkrets)' if body_kind == body.CIRCUMFERENCE else ''
+                    entered_body[body_name] = body_cols[body_i % 3].number_input(
+                        f'{body_label}{body_suffix}, cm', min_value=0.0, max_value=body.MAX_CM, value=None, step=0.5,
+                        format='%.1f', key=body_key)
+            if st.form_submit_button('Lagre kroppsmål'):
+                try:
+                    body.save(conn, entered_body, body_source, body_date)
+                except ValueError as exc:
+                    st.error(str(exc))
+                else:
+                    st.session_state['body_saved'] = True
+                    st.rerun()
+        if saved_body:
+            st.caption('«Flatt, uten vidde» er halve omkretsen: et plagg må være bredere enn dette flatt, '
+                       'men hvor mye bredere avgjør du selv i områdene over.')
+            st.dataframe([{'Mål': body.LABELS[n], 'cm': saved_body[n]['value_cm'],
+                           'Flatt, uten vidde': body.flat_equivalent(n, saved_body[n]['value_cm']),
+                           'Målt av': saved_body[n]['source'], 'Dato': saved_body[n]['measured_on']}
+                          for n in body.ORDER if n in saved_body], hide_index=True, width='stretch')
 
     with tab_listings:
         st.header('Annonsearkiv')
