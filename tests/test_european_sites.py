@@ -24,18 +24,31 @@ def sizes_for(item):
 
 
 def test_sites_run_after_uk_and_eu_and_before_worldwide_with_local_terms_and_european_sizes():
-    passes = watcher._ebay_passes([TROUSERS], ('gb', 'eu', 'sites', 'world'), sizes_for, SITES)
-    assert [(label, region, marketplace, term) for label, region, marketplace, _, term, _ in passes] == [
-        ('UK', 'gb', None, 'flannel trousers 38'), ('UK', 'gb', None, 'flannel trousers 40'),
-        ('UK', 'gb', None, 'flannel trousers'),
-        ('EU', 'eu', None, 'flannel trousers 38'), ('EU', 'eu', None, 'flannel trousers 40'),
-        ('EU', 'eu', None, 'flannel trousers'),
-        ('eBay DE', 'eu', 'EBAY_DE', 'Flanellhose Herren 56'), ('eBay DE', 'eu', 'EBAY_DE', 'Flanellhose Herren 58'),
-        ('eBay DE', 'eu', 'EBAY_DE', 'Flanellhose Herren'),
-        ('eBay IT', 'eu', 'EBAY_IT', 'pantaloni flanella 56'), ('eBay IT', 'eu', 'EBAY_IT', 'pantaloni flanella 58'),
-        ('eBay IT', 'eu', 'EBAY_IT', 'pantaloni flanella'),
-        ('worldwide', 'world', None, 'flannel trousers 38'), ('worldwide', 'world', None, 'flannel trousers 40'),
-        ('worldwide', 'world', None, 'flannel trousers')]
+    passes = watcher._ebay_passes([TROUSERS], ('gb', 'eu', 'sites', 'world'), sizes_for, SITES,
+                                  eu_countries=('NL',))
+    gb, nl, de, it = ('itemLocationCountry:GB', 'itemLocationCountry:NL', 'itemLocationCountry:DE',
+                      'itemLocationCountry:IT')
+    assert [(label, location, marketplace, term) for label, location, marketplace, _, term, _ in passes] == [
+        ('UK', gb, None, 'flannel trousers 38'), ('UK', gb, None, 'flannel trousers 40'),
+        ('UK', gb, None, 'flannel trousers'),
+        ('EU NL', nl, None, 'flannel trousers 38'), ('EU NL', nl, None, 'flannel trousers 40'),
+        ('EU NL', nl, None, 'flannel trousers'),
+        ('eBay DE', de, 'EBAY_DE', 'Flanellhose Herren 56'), ('eBay DE', de, 'EBAY_DE', 'Flanellhose Herren 58'),
+        ('eBay DE', de, 'EBAY_DE', 'Flanellhose Herren'),
+        ('eBay IT', it, 'EBAY_IT', 'pantaloni flanella 56'), ('eBay IT', it, 'EBAY_IT', 'pantaloni flanella 58'),
+        ('eBay IT', it, 'EBAY_IT', 'pantaloni flanella'),
+        ('worldwide', None, None, 'flannel trousers 38'), ('worldwide', None, None, 'flannel trousers 40'),
+        ('worldwide', None, None, 'flannel trousers')]
+
+
+def test_a_site_can_name_another_country_and_a_bad_one_is_refused(tmp_path):
+    assert watcher.site_country({'marketplace': 'EBAY_DE'}) == 'DE'
+    assert watcher.site_country({'marketplace': 'EBAY_DE', 'country': 'AT'}) == 'AT'
+    bad = tmp_path / 'bad.json'
+    bad.write_text(json.dumps({'sites': [{'marketplace': 'EBAY_DE', 'country': 'Austria', 'terms': {}}]}),
+                   encoding='utf-8')
+    with pytest.raises(ValueError):
+        watcher.load_sites(bad)
 
 
 def test_site_words_extend_a_targets_required_title_words_only_on_that_site():
@@ -62,7 +75,7 @@ def test_search_sends_each_site_its_marketplace_eu_filter_and_exclusions(monkeyp
         stats, prefilter = watcher.search_ebay(conn, 'token', [TROUSERS], country='NO', regions=('gb', 'sites'),
                                                sites=SITES[:1])
     assert calls == [('flannel trousers', 'deliveryCountry:NO,itemLocationCountry:GB', None),
-                     ('Flanellhose Herren', 'deliveryCountry:NO,itemLocationRegion:EUROPEAN_UNION', 'EBAY_DE')]
+                     ('Flanellhose Herren', 'deliveryCountry:NO,itemLocationCountry:DE', 'EBAY_DE')]
     assert prefilter['rejected'] == 1                      # "Damen" in the German title: women's, left out
     assert prefilter['accepted_by_region'] == {'UK': 1, 'eBay DE': 0}
 
