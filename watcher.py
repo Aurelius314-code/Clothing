@@ -8,6 +8,7 @@ import os
 import re
 import sqlite3
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -280,8 +281,37 @@ def _ebay_headers(access_token, country=None, marketplace=None):
             'X-EBAY-C-ENDUSERCTX': f'contextualLocation=country%3D{country or _ship_to_country()}'}
 
 
+# eBay item-location passes, searched in this order (--regions), each with its own --limit-per-query.
+# On eBay UK the EU is a region filter, while the UK itself needs the country filter (eBay offers no
+# UK region on its UK site). 'world' is the plain search with no location filter.
+REGIONS = {'gb': 'itemLocationCountry:GB', 'eu': 'itemLocationRegion:EUROPEAN_UNION', 'world': None}
+REGION_NAMES = {'gb': 'UK', 'eu': 'EU', 'world': 'worldwide'}
+
+
+class EbayQuotaSpent(Exception):
+    """This run's eBay call budget (--max-ebay-calls) is used up, or eBay answered 429."""
+
+
+EBAY_CALLS = {'used': 0, 'max': 0}  # Browse API calls this run; eBay allows 5,000 a day by default
+_ebay_calls_lock = threading.Lock()
+
+
+def _count_ebay_call(enforce=True):
+    """Count one Browse API call. With enforce, refuse it once the run's budget is used."""
+    with _ebay_calls_lock:
+        if enforce and EBAY_CALLS['max'] and EBAY_CALLS['used'] >= EBAY_CALLS['max']:
+            raise EbayQuotaSpent(f"this run's budget of {EBAY_CALLS['max']} eBay calls is used (--max-ebay-calls)")
+        EBAY_CALLS['used'] += 1
+
+
+def ebay_calls_left():
+    """Calls left in this run's budget, or None when there is no budget."""
+    return max(0, EBAY_CALLS['max'] - EBAY_CALLS['used']) if EBAY_CALLS['max'] else None
+
+
 def get_item(item_id, access_token):
     """The full listing: every photo, the description and the item specifics."""
+    _count_ebay_call(enforce=False)  # the text check caps itself by ebay_calls_left() and stops on 429
     r = requests.get(f'https://api.ebay.com/buy/browse/v1/item/{quote(item_id, safe="")}',
                      headers=_ebay_headers(access_token), timeout=45)
     r.raise_for_status()
@@ -298,6 +328,7 @@ def fetch(query, access_token, limit=100, filters=None, country=None, marketplac
                   'filter': filters or f'deliveryCountry:{country}'}
         if sort:
             params['sort'] = sort
+        _count_ebay_call()
         r = requests.get('https://api.ebay.com/buy/browse/v1/item_summary/search', headers=headers, params=params, timeout=45)
         r.raise_for_status()
         items = r.json().get('itemSummaries', [])
@@ -962,12 +993,16 @@ def ebay_configured():
 
 
 def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0,
-                country=None, marketplace=None, sort=None, sizes_for=None):
+                country=None, marketplace=None, sort=None, sizes_for=None, regions=('world',)):
     """Search eBay for every wardrobe target still wanted, for sellers who ship to `country`.
 
     Without a country this is the normal search (EBAY_SHIP_TO_COUNTRY, usually Norway). With 'SE' it
     finds sellers who ship to your Swedish address; listings that also ship to Norway stay marked
     for Norway. Returns (counts, prefilter counts).
+
+    regions: item-location passes in order (REGIONS), e.g. ('gb', 'eu', 'world') searches every term among
+    UK sellers first, then EU sellers, then everywhere, so the run's call budget goes to Europe first.
+    A region the eBay site doesn't offer is skipped with a message; a 429 or a spent budget stops the search.
     """
     country = country or _ship_to_country()
     delivery = country if country in ('NO', 'SE') else None
@@ -979,45 +1014,98 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
     stats = {'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'moved': 0}
     prefilter_stats = {'returned': 0, 'accepted': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0,
                        'not_this_target': 0, 'already_analyzed': 0}
+    if len(regions) > 1 or regions[0] != 'world':
+        prefilter_stats['accepted_by_region'] = {REGION_NAMES[r]: 0 for r in regions}
     kinds_by_id = garment_route.kinds(catalog())
-    for wardrobe_item, query in searches:
-        options = search_prefilter.options_for(filter_config or {}, measure.garment_type_for(wardrobe_item))
-        server_options = options if marketplace is None else {**options, 'max_item_price': None}
-        filters = search_prefilter.ebay_filters(server_options, country)  # a GBP price limit can't go to another eBay site
-        try:
-            search_options = {'filters': filters, 'country': country, 'marketplace': marketplace}
-            if sort:
-                search_options['sort'] = sort
-            for item in fetch(query, access_token, limit_per_query, **search_options):
-                prefilter_stats['returned'] += 1
-                if not search_prefilter.accept_item(item, options)[0]:
-                    prefilter_stats['rejected'] += 1
-                    continue
-                target = wardrobe_item['id']
-                if not search_prefilter.target_accepts(item.get('title'), wardrobe_item):
-                    # eBay also matches item details ("Style: Pea Coat"): an overcoat goes to the overcoat target
-                    target = garment_route.coat_target(item.get('title'), kinds_by_id, exclude=target)
-                    if target is None:
-                        prefilter_stats['not_this_target'] += 1
-                        continue
-                if brands.excluded_brand(item.get('title'), item.get('brand')):
-                    prefilter_stats['excluded_brand'] += 1
-                    continue
-                target = garment_route.route(item.get('title'), target, kinds_by_id)
-                if target is None:
-                    prefilter_stats['not_a_jacket'] += 1
-                    continue
-                prefilter_stats['accepted'] += 1
-                existing_id = item.get('itemId')
-                if existing_id and conn.execute(
-                        "SELECT 1 FROM listing_analysis WHERE item_id=? AND status='ok'", (existing_id,)).fetchone():
-                    prefilter_stats['already_analyzed'] += 1
-                stats['moved'] += target != wardrobe_item['id']
-                stats[ingest(conn, item, target, delivery)] += 1
-            conn.commit()
-        except requests.RequestException as exc:
-            print(f'API error for {query!r}: {exc}')
+    passes = [(region, wardrobe_item, query) for region in regions for wardrobe_item, query in searches]
+    skipped_regions = set()
+    try:
+        for region, wardrobe_item, query in passes:
+            if region in skipped_regions:
+                continue
+            _search_one(conn, access_token, region, wardrobe_item, query, limit_per_query, filter_config, country,
+                        marketplace, sort, delivery, kinds_by_id, stats, prefilter_stats, skipped_regions)
+    except EbayQuotaSpent as exc:
+        conn.commit()
+        print(f'eBay search stopped: {exc}. The rest is searched next run.')
+        stats['stopped'] = str(exc)
     return stats, prefilter_stats
+
+
+def _search_one(conn, access_token, region, wardrobe_item, query, limit_per_query, filter_config, country,
+                marketplace, sort, delivery, kinds_by_id, stats, prefilter_stats, skipped_regions):
+    """One search term in one region pass of search_ebay."""
+    options = search_prefilter.options_for(filter_config or {}, measure.garment_type_for(wardrobe_item))
+    server_options = options if marketplace is None else {**options, 'max_item_price': None}
+    filters = search_prefilter.ebay_filters(server_options, country)  # a GBP price limit can't go to another eBay site
+    if REGIONS[region]:
+        filters += ',' + REGIONS[region]
+    try:
+        search_options = {'filters': filters, 'country': country, 'marketplace': marketplace}
+        if sort:
+            search_options['sort'] = sort
+        for item in fetch(query, access_token, limit_per_query, **search_options):
+            prefilter_stats['returned'] += 1
+            if not search_prefilter.accept_item(item, options)[0]:
+                prefilter_stats['rejected'] += 1
+                continue
+            target = wardrobe_item['id']
+            if not search_prefilter.target_accepts(item.get('title'), wardrobe_item):
+                # eBay also matches item details ("Style: Pea Coat"): an overcoat goes to the overcoat target
+                target = garment_route.coat_target(item.get('title'), kinds_by_id, exclude=target)
+                if target is None:
+                    prefilter_stats['not_this_target'] += 1
+                    continue
+            if brands.excluded_brand(item.get('title'), item.get('brand')):
+                prefilter_stats['excluded_brand'] += 1
+                continue
+            target = garment_route.route(item.get('title'), target, kinds_by_id)
+            if target is None:
+                prefilter_stats['not_a_jacket'] += 1
+                continue
+            prefilter_stats['accepted'] += 1
+            if 'accepted_by_region' in prefilter_stats:
+                prefilter_stats['accepted_by_region'][REGION_NAMES[region]] += 1
+            existing_id = item.get('itemId')
+            if existing_id and conn.execute(
+                    "SELECT 1 FROM listing_analysis WHERE item_id=? AND status='ok'", (existing_id,)).fetchone():
+                prefilter_stats['already_analyzed'] += 1
+            stats['moved'] += target != wardrobe_item['id']
+            stats[ingest(conn, item, target, delivery)] += 1
+        conn.commit()
+    except requests.HTTPError as exc:
+        conn.commit()
+        response = exc.response
+        if response is not None and response.status_code == 429:
+            raise EbayQuotaSpent("eBay says today's call limit is reached (429)") from exc
+        if REGIONS[region] and response is not None and response.status_code == 400 and '12517' in response.text:
+            print(f'eBay does not offer the {REGION_NAMES[region]} location filter on this site; '
+                  f'that pass is skipped')
+            skipped_regions.add(region)
+            return
+        print(f'API error for {query!r}: {exc}')
+    except requests.RequestException as exc:
+        print(f'API error for {query!r}: {exc}')
+
+
+def category_summary(conn, since, wardrobe_items):
+    """{category: (listings seen since `since`, of which new, of which sent from Europe)} for this run."""
+    category_of = {item['id']: item.get('category') or '?' for item in wardrobe_items}
+    europe = sorted(ship_from.EUROPE)
+    marks = ','.join('?' * len(europe))
+    counts = {}
+    for wardrobe_id, seen, new, from_europe in conn.execute(f"""
+            SELECT m.wardrobe_id, COUNT(*), SUM(l.first_seen >= ?), SUM(l.item_country IN ({marks}))
+            FROM matches m JOIN listings l USING(item_id) WHERE l.last_seen >= ? GROUP BY m.wardrobe_id""",
+            [since, *europe, since]):
+        category = category_of.get(wardrobe_id)
+        if category is None:
+            continue
+        total = counts.setdefault(category, [0, 0, 0])
+        total[0] += seen
+        total[1] += new or 0
+        total[2] += from_europe or 0
+    return {category: tuple(values) for category, values in counts.items()}
 
 
 def tradera_shipping(conn, limit=200):
@@ -1106,6 +1194,12 @@ def main():
     parser.add_argument('--limit-per-query', type=int, default=40)
     parser.add_argument('--max-queries', type=int, default=0, help='0 means all enabled queries')
     parser.add_argument('--newly-listed', action='store_true', help='eBay: search newest listings first instead of Best Match')
+    parser.add_argument('--regions', default='gb,eu,world',
+                        help='eBay item-location passes in order, comma-separated: gb (UK sellers), eu (EU sellers), '
+                             'world (everyone). Default gb,eu,world: Europe first, cheaper shipping')
+    parser.add_argument('--max-ebay-calls', type=int, default=4500,
+                        help="Most eBay API calls in one run (default 4500; eBay allows 5,000 a day). The text "
+                             "check and analysis get what the search leaves. 0 means no budget")
     parser.add_argument('--no-size-words', action='store_true',
                         help='Don\'t add the label sizes from your body measurements (Mine mål) to the searches')
     parser.add_argument('--only', metavar='IDS_OR_CATEGORIES',
@@ -1125,6 +1219,11 @@ def main():
     parser.add_argument('--tradera-shipping-limit', type=int, default=200,
                         help='With SWEDISH_PICKUP: most Tradera listings to look up shipping for in one run (default 200)')
     args = parser.parse_args()
+    regions = tuple(r.strip().lower() for r in args.regions.split(',') if r.strip())
+    if not regions or any(r not in REGIONS for r in regions):
+        parser.error(f"--regions takes {', '.join(REGIONS)}, comma-separated")
+    EBAY_CALLS['max'] = max(0, args.max_ebay_calls)
+    run_started = utc_now()
     load_dotenv(ROOT / '.env')
     with connect() as conn:
         if args.review:
@@ -1167,14 +1266,15 @@ def main():
         if not args.report_only and use_ebay:
             access_token = token()
             sort = 'newlyListed' if args.newly_listed else None
+            print('eBay passes:', ', then '.join(REGION_NAMES[r] for r in regions))
             stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
-                                                 args.max_queries, sort=sort, sizes_for=sizes_for)
+                                                 args.max_queries, sort=sort, sizes_for=sizes_for, regions=regions)
             print('Search prefilter:', prefilter_stats)
             print(stats)
             if swedish_pickup() and _ship_to_country() != 'SE':
                 stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
                                                      args.max_queries, country='SE', marketplace=_sweden_marketplace(), sort=sort,
-                                                     sizes_for=sizes_for)
+                                                     sizes_for=sizes_for, regions=regions)
                 print(f'eBay for your Swedish address ({_sweden_marketplace()}):', prefilter_stats, stats)
         elif not args.report_only and args.source == 'all':
             print('eBay skipped: add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to .env')
@@ -1188,6 +1288,16 @@ def main():
                 parser.error('add TRADERA_APP_ID and TRADERA_APP_KEY to .env (free at api.tradera.com/register)')
             else:
                 print('Tradera skipped: add TRADERA_APP_ID and TRADERA_APP_KEY to .env')
+        if not args.report_only:
+            summary = category_summary(conn, run_started, catalog())
+            if summary:
+                print('Found this run, by category (seen / new / sent from Europe):')
+                for category in sorted(summary, key=lambda c: -summary[c][0]):
+                    seen, new, europe = summary[category]
+                    print(f'  {category}: {seen} / {new} / {europe}')
+        if EBAY_CALLS['used']:
+            print(f"eBay calls so far this run: {EBAY_CALLS['used']}"
+                  + (f" of {EBAY_CALLS['max']}" if EBAY_CALLS['max'] else ''))
         if args.analyze_images or args.text_check:
             if access_token is None and ebay_configured():
                 try:
@@ -1195,9 +1305,17 @@ def main():
                 except (RuntimeError, requests.RequestException) as exc:
                     print(f'No eBay access ({exc}); eBay listings are analysed from stored photos only, without descriptions')
             scope = {item['id'] for item in wardrobe} if args.only else None
-            print('Text check:', triage_pending(conn, access_token, args.text_check_limit, wardrobe_ids=scope))
+            text_limit = args.text_check_limit
+            if ebay_calls_left() is not None and text_limit > ebay_calls_left():
+                text_limit = ebay_calls_left()
+                print(f'Text check limited to {text_limit} listings by the eBay call budget; the rest follow next run')
+            print('Text check:', triage_pending(conn, access_token, text_limit, wardrobe_ids=scope))
             if args.analyze_images:
-                print(analyze_pending(conn, access_token, args.analyze_limit, wardrobe_ids=scope,
+                analyze_limit = args.analyze_limit
+                if ebay_calls_left() is not None and analyze_limit > ebay_calls_left():
+                    analyze_limit = ebay_calls_left()
+                    print(f'Analysis limited to {analyze_limit} listings by the eBay call budget')
+                print(analyze_pending(conn, access_token, analyze_limit, wardrobe_ids=scope,
                                       include_text_no=args.include_text_no))
         print('Report:', report(conn))
 
