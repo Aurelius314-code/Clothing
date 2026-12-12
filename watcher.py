@@ -21,6 +21,7 @@ import body
 import brands
 import measure
 import search_prefilter
+import size_search
 import shortlist
 import ship_from
 import garment_route
@@ -961,7 +962,7 @@ def ebay_configured():
 
 
 def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0,
-                country=None, marketplace=None, sort=None):
+                country=None, marketplace=None, sort=None, sizes_for=None):
     """Search eBay for every wardrobe target still wanted, for sellers who ship to `country`.
 
     Without a country this is the normal search (EBAY_SHIP_TO_COUNTRY, usually Norway). With 'SE' it
@@ -971,6 +972,8 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
     country = country or _ship_to_country()
     delivery = country if country in ('NO', 'SE') else None
     searches = [(x, q) for x in wardrobe_items for q in x['search_terms']]
+    if sizes_for:  # size words from your body measurements (size_search.py): sized searches first
+        searches = size_search.expand(searches, sizes_for, 'inch')
     if max_queries:
         searches = searches[:max_queries]
     stats = {'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'moved': 0}
@@ -1045,13 +1048,15 @@ def tradera_shipping(conn, limit=200):
     return done
 
 
-def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0):
+def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0, sizes_for=None):
     """Search Tradera for every wardrobe target still wanted, with the Swedish terms in tradera.json.
 
     The same title and price filters as for eBay apply (prices compare only in the filter's
     currency, so a GBP limit does not stop SEK listings). Returns counts like the eBay search.
     """
     searches = tradera.searches(wardrobe_items)
+    if sizes_for:  # European size words from your body measurements (size_search.py)
+        searches = size_search.expand(searches, sizes_for, 'eu')
     if max_queries:
         searches = searches[:max_queries]
     stats = {'returned': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0, 'not_this_target': 0, 'moved': 0,
@@ -1101,6 +1106,8 @@ def main():
     parser.add_argument('--limit-per-query', type=int, default=40)
     parser.add_argument('--max-queries', type=int, default=0, help='0 means all enabled queries')
     parser.add_argument('--newly-listed', action='store_true', help='eBay: search newest listings first instead of Best Match')
+    parser.add_argument('--no-size-words', action='store_true',
+                        help='Don\'t add the label sizes from your body measurements (Mine mål) to the searches')
     parser.add_argument('--only', metavar='IDS_OR_CATEGORIES',
                         help='Search only these wardrobe targets or categories, comma-separated (for example W044 '
                              'or Knitwear). A target named by ID is searched even if you already own enough of it.')
@@ -1147,23 +1154,34 @@ def main():
             print('Searching only:', ', '.join(f"{x['id']} {x['name']}" for x in wardrobe) or 'nothing still wanted')
         else:
             wardrobe = group_priority.search_order(catalog(), group_priority.load())
+        sizes_for = None
+        if not args.no_size_words:
+            body_values = body.load(conn)
+            if body_values:
+                def sizes_for(item):
+                    return size_search.label_sizes(measure.garment_type_for(item), body_values)
+                lines = size_search.describe(wardrobe, sizes_for, measure.garment_type_for)
+                if lines:
+                    print('Size words from your body measurements (off with --no-size-words): ' + '; '.join(lines))
         use_ebay = args.source == 'ebay' or (args.source == 'all' and ebay_configured())
         if not args.report_only and use_ebay:
             access_token = token()
             sort = 'newlyListed' if args.newly_listed else None
             stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
-                                                 args.max_queries, sort=sort)
+                                                 args.max_queries, sort=sort, sizes_for=sizes_for)
             print('Search prefilter:', prefilter_stats)
             print(stats)
             if swedish_pickup() and _ship_to_country() != 'SE':
                 stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
-                                                     args.max_queries, country='SE', marketplace=_sweden_marketplace(), sort=sort)
+                                                     args.max_queries, country='SE', marketplace=_sweden_marketplace(), sort=sort,
+                                                     sizes_for=sizes_for)
                 print(f'eBay for your Swedish address ({_sweden_marketplace()}):', prefilter_stats, stats)
         elif not args.report_only and args.source == 'all':
             print('eBay skipped: add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to .env')
         if not args.report_only and args.source in ('all', 'tradera'):
             if tradera.credentials():
-                print('Tradera:', search_tradera(conn, wardrobe, args.limit_per_query, filter_config, args.max_queries))
+                print('Tradera:', search_tradera(conn, wardrobe, args.limit_per_query, filter_config, args.max_queries,
+                                                 sizes_for=sizes_for))
                 if swedish_pickup():
                     print('Tradera shipping looked up:', tradera_shipping(conn, args.tradera_shipping_limit))
             elif args.source == 'tradera':
