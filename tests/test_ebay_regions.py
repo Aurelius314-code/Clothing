@@ -36,17 +36,27 @@ def record_fetch(monkeypatch, fail=None):
     return calls
 
 
-def test_every_term_is_searched_in_the_uk_then_the_eu_then_everywhere(db, monkeypatch):
+def test_every_term_is_searched_in_the_uk_then_each_eu_country_then_everywhere(db, monkeypatch):
     calls = record_fetch(monkeypatch)
-    _, prefilter = watcher.search_ebay(db, 'token', [JACKET], country='NO', regions=('gb', 'eu', 'world'))
+    _, prefilter = watcher.search_ebay(db, 'token', [JACKET], country='NO', regions=('gb', 'eu', 'world'),
+                                       eu_countries=('DE', 'FR'))
     assert calls == [
         ('cord jacket', 'deliveryCountry:NO,itemLocationCountry:GB'),
         ('cord blazer', 'deliveryCountry:NO,itemLocationCountry:GB'),
-        ('cord jacket', 'deliveryCountry:NO,itemLocationRegion:EUROPEAN_UNION'),
-        ('cord blazer', 'deliveryCountry:NO,itemLocationRegion:EUROPEAN_UNION'),
+        ('cord jacket', 'deliveryCountry:NO,itemLocationCountry:DE'),
+        ('cord blazer', 'deliveryCountry:NO,itemLocationCountry:DE'),
+        ('cord jacket', 'deliveryCountry:NO,itemLocationCountry:FR'),
+        ('cord blazer', 'deliveryCountry:NO,itemLocationCountry:FR'),
         ('cord jacket', 'deliveryCountry:NO'),
         ('cord blazer', 'deliveryCountry:NO')]
-    assert prefilter['accepted_by_region'] == {'UK': 0, 'EU': 0, 'worldwide': 0}
+    assert prefilter['accepted_by_region'] == {'UK': 0, 'EU DE': 0, 'EU FR': 0, 'worldwide': 0}
+
+
+def test_the_ignored_region_filter_is_never_sent(db, monkeypatch):
+    # eBay ignored itemLocationRegion in a live check (EUROPEAN_UNION gave US sellers): only country filters
+    calls = record_fetch(monkeypatch)
+    watcher.search_ebay(db, 'token', [JACKET], country='NO', regions=watcher.REGIONS, sites=watcher.load_sites())
+    assert calls and not any('itemLocationRegion' in filters for _, filters in calls)
 
 
 def test_without_regions_the_search_is_unchanged(db, monkeypatch):
@@ -56,14 +66,16 @@ def test_without_regions_the_search_is_unchanged(db, monkeypatch):
     assert 'accepted_by_region' not in prefilter
 
 
-def test_a_region_the_site_does_not_offer_is_skipped_and_the_rest_runs(db, monkeypatch):
+def test_a_location_filter_the_site_refuses_skips_that_pass_and_the_rest_runs(db, monkeypatch):
     def fail(query, filters):
-        if 'EUROPEAN_UNION' in filters:
+        if 'itemLocationCountry:DE' in filters:
             raise http_error(400, '{"errors":[{"errorId":12517}]}')
     calls = record_fetch(monkeypatch, fail)
-    stats, _ = watcher.search_ebay(db, 'token', [JACKET], country='NO', regions=('eu', 'world'))
+    stats, _ = watcher.search_ebay(db, 'token', [JACKET], country='NO', regions=('eu', 'world'),
+                                   eu_countries=('DE', 'FR'))
     assert [filters for _, filters in calls] == [
-        'deliveryCountry:NO,itemLocationRegion:EUROPEAN_UNION',  # refused once, then the EU pass is skipped
+        'deliveryCountry:NO,itemLocationCountry:DE',  # refused once, then the EU DE pass is skipped
+        'deliveryCountry:NO,itemLocationCountry:FR', 'deliveryCountry:NO,itemLocationCountry:FR',
         'deliveryCountry:NO', 'deliveryCountry:NO']
     assert 'stopped' not in stats
 

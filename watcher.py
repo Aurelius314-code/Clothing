@@ -281,13 +281,18 @@ def _ebay_headers(access_token, country=None, marketplace=None):
             'X-EBAY-C-ENDUSERCTX': f'contextualLocation=country%3D{country or _ship_to_country()}'}
 
 
-# eBay item-location passes, searched in this order (--regions), each with its own --limit-per-query.
-# On eBay UK the EU is a region filter, while the UK itself needs the country filter (eBay offers no
-# UK region on its UK site). 'world' is the plain search with no location filter.
-# 'sites' is the other European eBay sites in ebay_sites.json, each searched for EU-located items with its own
-# local-language terms; it runs after the UK and EU passes and before the worldwide one by default.
-REGIONS = {'gb': 'itemLocationCountry:GB', 'eu': 'itemLocationRegion:EUROPEAN_UNION', 'sites': None, 'world': None}
-REGION_NAMES = {'gb': 'UK', 'eu': 'EU', 'sites': 'other European eBay sites', 'world': 'worldwide'}
+# eBay item-location passes, searched in this order (--regions), each with its own --limit-per-query:
+#   gb     the main site's terms, UK sellers only
+#   eu     the main site's terms, one pass per country in --eu-countries (eBay translates foreign titles,
+#          so English terms find German or Italian sellers too)
+#   sites  the other European eBay sites in ebay_sites.json, local terms, each site's own country only
+#   world  the plain search with no location filter
+# Only eBay's single-country filter (itemLocationCountry) is used. Its region filter (itemLocationRegion) is
+# documented for EUROPEAN_UNION on the European sites, but a live check in December 2026 showed it ignored:
+# EUROPEAN_UNION returned only US sellers and CONTINENTAL_EUROPE mostly Asian ones, on eBay UK and eBay DE alike.
+REGIONS = ('gb', 'eu', 'sites', 'world')
+REGION_NAMES = {'gb': 'UK', 'eu': 'EU countries', 'sites': 'other European eBay sites', 'world': 'worldwide'}
+EU_COUNTRIES = ('DE', 'FR', 'IT', 'NL', 'ES', 'IE')  # default --eu-countries: large eBay countries, by size
 SITES = ROOT / 'ebay_sites.json'
 
 
@@ -300,12 +305,20 @@ def load_sites(path=None):
     for site in sites:
         if not re.fullmatch(r'EBAY_[A-Z]{2}', str(site.get('marketplace', ''))):
             raise ValueError(f"ebay_sites.json: invalid marketplace {site.get('marketplace')!r}")
+        if not re.fullmatch(r'[A-Z]{2}', site_country(site)):
+            raise ValueError(f"ebay_sites.json: invalid country {site.get('country')!r}")
     return sites
 
 
-def _ebay_passes(wardrobe_items, regions, sizes_for=None, sites=(), marketplace=None, max_queries=0):
-    """Every (label, location key, marketplace, wardrobe item, term, extra exclude words) of an eBay search,
-    in the order they run: each region pass over all terms, the 'sites' pass site by site."""
+def site_country(site):
+    """The country whose sellers a site is searched for: 'country' in ebay_sites.json, else EBAY_DE -> DE."""
+    return str(site.get('country') or site['marketplace'][-2:])
+
+
+def _ebay_passes(wardrobe_items, regions, sizes_for=None, sites=(), marketplace=None, max_queries=0,
+                 eu_countries=EU_COUNTRIES):
+    """Every (label, location filter, marketplace, wardrobe item, term, extra exclude words) of an eBay search,
+    in the order they run: the gb pass, an eu pass per country, the sites pass site by site, the world pass."""
     searches = [(x, q) for x in wardrobe_items for q in x['search_terms']]
     if sizes_for:  # size words from your body measurements (size_search.py): sized searches first
         searches = size_search.expand(searches, sizes_for, 'inch')
@@ -313,8 +326,15 @@ def _ebay_passes(wardrobe_items, regions, sizes_for=None, sites=(), marketplace=
         searches = searches[:max_queries]
     passes = []
     for region in regions:
+        if region == 'gb':
+            passes += [('UK', 'itemLocationCountry:GB', marketplace, item, term, ()) for item, term in searches]
+        elif region == 'eu':
+            for code in eu_countries:
+                passes += [(f'EU {code}', f'itemLocationCountry:{code}', marketplace, item, term, ())
+                           for item, term in searches]
+        elif region == 'world':
+            passes += [('worldwide', None, marketplace, item, term, ()) for item, term in searches]
         if region != 'sites':
-            passes += [(REGION_NAMES[region], region, marketplace, item, term, ()) for item, term in searches]
             continue
         for site in sites:
             extra_words = site.get('require_title_words', {})
@@ -328,8 +348,8 @@ def _ebay_passes(wardrobe_items, regions, sizes_for=None, sites=(), marketplace=
             if max_queries:
                 site_searches = site_searches[:max_queries]
             exclude = tuple(site.get('exclude_title_terms', []))
-            passes += [(site.get('name') or site['marketplace'], 'eu', site['marketplace'], item, term, exclude)
-                       for item, term in site_searches]
+            passes += [(site.get('name') or site['marketplace'], f'itemLocationCountry:{site_country(site)}',
+                        site['marketplace'], item, term, exclude) for item, term in site_searches]
     return passes
 
 
@@ -1038,7 +1058,8 @@ def ebay_configured():
 
 
 def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0,
-                country=None, marketplace=None, sort=None, sizes_for=None, regions=('world',), sites=()):
+                country=None, marketplace=None, sort=None, sizes_for=None, regions=('world',), sites=(),
+                eu_countries=EU_COUNTRIES):
     """Search eBay for every wardrobe target still wanted, for sellers who ship to `country`.
 
     Without a country this is the normal search (EBAY_SHIP_TO_COUNTRY, usually Norway). With 'SE' it
@@ -1046,13 +1067,14 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
     for Norway. Returns (counts, prefilter counts).
 
     regions: item-location passes in order (REGIONS), e.g. ('gb', 'eu', 'world') searches every term among
-    UK sellers first, then EU sellers, then everywhere, so the run's call budget goes to Europe first.
-    A region the eBay site doesn't offer is skipped with a message; a 429 or a spent budget stops the search.
-    'sites' searches the other European eBay sites in `sites` (load_sites()) with their own terms.
+    UK sellers first, then sellers in each of `eu_countries`, then everywhere, so the run's call budget goes to
+    Europe first. 'sites' searches the other European eBay sites in `sites` (load_sites()) with their own terms,
+    each for its own country's sellers. A filter a site refuses (eBay error 12517) skips that pass with a
+    message; a 429 or a spent budget stops the search.
     """
     country = country or _ship_to_country()
     delivery = country if country in ('NO', 'SE') else None
-    passes = _ebay_passes(wardrobe_items, regions, sizes_for, sites, marketplace, max_queries)
+    passes = _ebay_passes(wardrobe_items, regions, sizes_for, sites, marketplace, max_queries, eu_countries)
     stats = {'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'moved': 0}
     prefilter_stats = {'returned': 0, 'accepted': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0,
                        'not_this_target': 0, 'already_analyzed': 0}
@@ -1076,14 +1098,14 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
 def _search_one(conn, access_token, search_pass, limit_per_query, filter_config, country, sort, delivery,
                 kinds_by_id, stats, prefilter_stats, skipped_passes):
     """One search term in one pass of search_ebay (see _ebay_passes)."""
-    label, region, marketplace, wardrobe_item, query, extra_exclude = search_pass
+    label, location, marketplace, wardrobe_item, query, extra_exclude = search_pass
     options = search_prefilter.options_for(filter_config or {}, measure.garment_type_for(wardrobe_item))
     if extra_exclude:  # the site's own words for women's and children's clothes
         options = {**options, 'exclude_title_terms': [*options.get('exclude_title_terms', []), *extra_exclude]}
     server_options = options if marketplace is None else {**options, 'max_item_price': None}
     filters = search_prefilter.ebay_filters(server_options, country)  # a GBP price limit can't go to another eBay site
-    if REGIONS[region]:
-        filters += ',' + REGIONS[region]
+    if location:
+        filters += ',' + location
     try:
         search_options = {'filters': filters, 'country': country, 'marketplace': marketplace}
         if sort:
@@ -1122,8 +1144,8 @@ def _search_one(conn, access_token, search_pass, limit_per_query, filter_config,
         response = exc.response
         if response is not None and response.status_code == 429:
             raise EbayQuotaSpent("eBay says today's call limit is reached (429)") from exc
-        if REGIONS[region] and response is not None and response.status_code == 400 and '12517' in response.text:
-            print(f'eBay does not offer the {REGION_NAMES[region]} location filter on {marketplace or "this site"}; '
+        if location and response is not None and response.status_code == 400 and '12517' in response.text:
+            print(f'eBay refused the location filter {location} on {marketplace or "this site"}; '
                   f'the {label} pass is skipped')
             skipped_passes.add(label)
             return
@@ -1239,9 +1261,13 @@ def main():
     parser.add_argument('--max-queries', type=int, default=0, help='0 means all enabled queries')
     parser.add_argument('--newly-listed', action='store_true', help='eBay: search newest listings first instead of Best Match')
     parser.add_argument('--regions', default='gb,eu,sites,world',
-                        help='eBay passes in order, comma-separated: gb (UK sellers), eu (EU sellers), sites (eBay '
-                             'Germany, France and Italy in ebay_sites.json, EU sellers, local terms), world '
-                             '(everyone). Default gb,eu,sites,world: Europe first, cheaper shipping')
+                        help='eBay passes in order, comma-separated: gb (UK sellers), eu (sellers in each of '
+                             '--eu-countries), sites (eBay Germany, France and Italy in ebay_sites.json, each for '
+                             'its own sellers, local terms), world (everyone). Default gb,eu,sites,world: Europe '
+                             'first, cheaper shipping')
+    parser.add_argument('--eu-countries', default=','.join(EU_COUNTRIES),
+                        help='Countries for the eu pass, comma-separated two-letter codes, searched one by one '
+                             f"(default {','.join(EU_COUNTRIES)}). Each country costs one call per search term")
     parser.add_argument('--max-ebay-calls', type=int, default=4500,
                         help="Most eBay API calls in one run (default 4500; eBay allows 5,000 a day). The text "
                              "check and analysis get what the search leaves. 0 means no budget")
@@ -1267,6 +1293,9 @@ def main():
     regions = tuple(r.strip().lower() for r in args.regions.split(',') if r.strip())
     if not regions or any(r not in REGIONS for r in regions):
         parser.error(f"--regions takes {', '.join(REGIONS)}, comma-separated")
+    eu_countries = tuple(code.strip().upper() for code in args.eu_countries.split(',') if code.strip())
+    if any(not re.fullmatch(r'[A-Z]{2}', code) or code == 'GB' for code in eu_countries):
+        parser.error('--eu-countries takes two-letter country codes such as DE,FR (the UK is the gb pass)')
     EBAY_CALLS['max'] = max(0, args.max_ebay_calls)
     run_started = utc_now()
     load_dotenv(ROOT / '.env')
@@ -1312,18 +1341,21 @@ def main():
             access_token = token()
             sort = 'newlyListed' if args.newly_listed else None
             sites = load_sites() if 'sites' in regions else []
-            print('eBay passes:', ', then '.join(
-                ', '.join(site.get('name') or site['marketplace'] for site in sites) or 'no other sites'
-                if r == 'sites' else REGION_NAMES[r] for r in regions))
+            names = {'gb': 'UK', 'world': 'worldwide',
+                     'eu': 'EU ' + '/'.join(eu_countries) if eu_countries else 'no EU countries',
+                     'sites': ', '.join(f"{site.get('name') or site['marketplace']} ({site_country(site)})"
+                                        for site in sites) or 'no other sites'}
+            print('eBay passes:', ', then '.join(names[r] for r in regions))
             stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
                                                  args.max_queries, sort=sort, sizes_for=sizes_for, regions=regions,
-                                                 sites=sites)
+                                                 sites=sites, eu_countries=eu_countries)
             print('Search prefilter:', prefilter_stats)
             print(stats)
             if swedish_pickup() and _ship_to_country() != 'SE':
                 stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
                                                      args.max_queries, country='SE', marketplace=_sweden_marketplace(), sort=sort,
-                                                     sizes_for=sizes_for, regions=regions, sites=sites)
+                                                     sizes_for=sizes_for, regions=regions, sites=sites,
+                                                     eu_countries=eu_countries)
                 print(f'eBay for your Swedish address ({_sweden_marketplace()}):', prefilter_stats, stats)
         elif not args.report_only and args.source == 'all':
             print('eBay skipped: add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to .env')
