@@ -12,21 +12,26 @@ import measure
 COATS = (
     # The opt-in pea coat target (peacoat.py) comes first: "pea coat overcoat" is a pea coat. Without PC001 in
     # the plan this line is skipped, so everything is routed as before (pea coats are left out as outerwear).
-    (r'\bpea ?coat|\bpea jacket|\breefer|\bcaban\b|sjömansjacka', 'PC001'),
-    (r'duffle|duffel', 'W002'),
-    (r'trench|raincoat|rain coat|mackintosh|balmacaan|regnrock|regnkappa', 'W004'),
+    # German, French and Italian words are for the other European eBay sites (ebay_sites.json).
+    (r'\bpea ?coat|\bpea jacket|\breefer|\bcaban(?:jacke|jacka)?\b|sjömansjacka|colani|marinejacke', 'PC001'),
+    (r'duffle|duffel|montgomery(?! ward)', 'W002'),  # Italian montgomery; Montgomery Ward is a US shop
+    (r'trench|raincoat|rain coat|mackintosh|balmacaan|regnrock|regnkappa|regenmantel|imperm[eé]able|impermeabile',
+     'W004'),
     (r'overcoat|over coat|top ?coat|covert coat|british warm|crombie|chesterfield|great ?coat|'
-     r'överrock|ullrock|herrrock|långrock|vinterrock|kashmirrock', 'W001'),
-    (r'wax(?:ed)? jacket|vaxjacka|vaxad jacka|bedale|beaufort', 'W003'),
+     r'överrock|ullrock|herrrock|långrock|vinterrock|kashmirrock|'
+     r'\bmantel\b|wollmantel|herrenmantel|wintermantel|manteau|pardessus|cappotto|paletot', 'W001'),
+    (r'wax(?:ed)? jacket|vaxjacka|vaxad jacka|bedale|beaufort|wachsjacke|veste cir[ée]e|giacca cerata', 'W003'),
 )
 OPT_IN = {'PC001'}  # targets added by an opt-in installer: only routed to when they are in the plan
 # Outerwear with no target of its own. "jacka" and "kappa" are Swedish for jacket and coat; a blazer
 # is "kavaj". \b keeps KappAhl (a Swedish shop that also sells blazers) out.
 OUTERWEAR = (r'parka|pea ?coat|pea jacket|caban|bomber|field jacket|fältjacka|utility|workwear|chore jacket|'
-             r'anorak|gilet|puffer|down jacket|dunjacka|car coat|kappa\b|jacka\b|cardigan')
+             r'anorak|gilet|puffer|down jacket|dunjacka|car coat|kappa\b|jacka\b|cardigan|'
+             r'\bjacke\b|blouson|steppjacke|daunenjacke|giubbotto|giubbino|giaccone|piumino|doudoune')
 # Words that say it is a tailored jacket after all. They outweigh OUTERWEAR, not COATS: a title that
 # says trench or duffle is a coat whatever else it says.
-TAILORED = r'blazer|sports? ?coat|sports? jacket|suit jacket|kavaj|kostym|tuxedo|dinner jacket|smoking'
+TAILORED = (r'blazer|sports? ?coat|sports? jacket|suit jacket|kavaj|kostym|tuxedo|dinner jacket|smoking|'
+            r'sakko|jackett|anzug|veston|veste de costume|costume|giacca da abito|doppiopetto|completo')
 
 REJECT_NOTE = 'Ikke en blazer eller sportsjakke (yttertøy), sortert ut automatisk'
 
