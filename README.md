@@ -125,6 +125,8 @@ Search words are the same English ones as for eBay UK. Brand names (Barbour, Har
 
 Under **📐 Mine mål**, enter a range for each measurement you care about, per type of garment (jackets, coats, waistcoats, trousers, knitwear, shirts). Use flat measurements in cm from the measuring sheet, for example 1–2 cm either side of a garment that fits you. Leave a field empty to not judge that measurement.
 
+Further down the same tab, **Kroppsmål fra skredderen** stores body measurements from a tailor (chest, waist, rise, inseam and so on, circumferences all the way round). They are saved only in your local `wardrobe.sqlite3`, never in this public repository, and they don't change the traffic light: a garment needs ease on top of a body measurement, and how much depends on the garment and how you want it to sit. The table shows each circumference halved as *flatt, uten vidde*, the body's own flat width, which a garment's flat width must exceed. Use them as support when you set the ranges above. Only new or changed values take the source and date you enter.
+
 Each listing in **🔎 Annonser** then gets a colour, with the reason:
 
 - 🟢 **Passer**: every judged measurement is inside your range, and the key ones are known (for example pit to pit and shoulders for jackets, waist and front rise for trousers).
