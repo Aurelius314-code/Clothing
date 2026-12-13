@@ -23,6 +23,7 @@ import brands
 import measure
 import search_prefilter
 import size_search
+import title_size
 import shortlist
 import ship_from
 import garment_route
@@ -638,7 +639,8 @@ def _first_targets(conn):
 
 def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skipped=None):
     """Listings to send to DeepSeek, best first: never analysed, failed fewer than MAX_ATTEMPTS times, or
-    analysed before the fabric composition was read (analysed once more for that).
+    analysed before the fabric composition was read (analysed once more for that), or an eBay listing analysed
+    without its full listing because eBay refused it (analysed once more, unless it has ended since).
 
     Order (triage.py): listings whose seller-stated key measurements all fit come first, then those without
     clear numbers (partial evidence first, then by how often their size label has fitted you), taking each
@@ -656,7 +658,9 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
         LEFT JOIN listing_analysis a ON a.item_id=l.item_id
         LEFT JOIN listing_reviews r ON r.item_id=l.item_id
         WHERE (a.item_id IS NULL OR (a.status='error' AND a.attempts < ?)
-               OR (a.status='ok' AND a.materials_read=0))
+               OR (a.status='ok' AND a.materials_read=0)
+               -- analysed without the full eBay listing (eBay refused it): once more, unless it has ended
+               OR (a.status='ok' AND l.item_id LIKE 'v1|%' AND COALESCE(a.listing_text,'')=''))
           AND COALESCE(r.status,'unreviewed') NOT IN ('rejected','purchased')
         ORDER BY l.first_seen DESC, l.item_id""", (MAX_ATTEMPTS,)).fetchall()
     # Targeted knitwear runs: brand/fibre hints break ties (the sorts below are stable, so this order is kept
@@ -756,24 +760,48 @@ def _save_triage(conn, item_id, status, readings=(), text='', photos=()):
                  (item_id, status, utc_now(), len(readings), (text or '')[:8000]))
 
 
-def pending_triage(conn, limit, wardrobe_ids=None):
+TRIAGE_TIERS = ('your size, from Europe', 'your size, elsewhere', 'no size in the title, from Europe',
+                'no size in the title, elsewhere', 'another size, from Europe', 'another size, elsewhere')
+
+
+def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
     """Listings to text-check: never checked or analysed, not rejected or purchased, in a target with
-    measurements, fetchable from an API and passing the title rules. Newest first, each target in turn."""
+    measurements, fetchable from an API and passing the title rules.
+
+    Order (TRIAGE_TIERS): titles that show your size (title_size.py, from your body measurements) first, then
+    titles with no size, then titles with another size; within each, sellers in Europe (cheaper shipping)
+    first. Within a tier, newest first and each target in turn. A title never rejects a listing.
+    order_counts: an optional dict that receives how many of the returned listings are in each tier.
+    """
     if limit <= 0:
         return []
     types = _scoped_types(conn, wardrobe_ids)
     accepted = _title_rule()
     first_target = _first_targets(conn)
-    rows = conn.execute("""SELECT l.item_id, l.title FROM listings l
+    size_of = title_size.reader(body.load(conn))
+    rows = conn.execute("""SELECT l.item_id, l.title, l.item_country FROM listings l
         LEFT JOIN listing_triage t ON t.item_id=l.item_id
         LEFT JOIN listing_analysis a ON a.item_id=l.item_id
         LEFT JOIN listing_reviews r ON r.item_id=l.item_id
         WHERE t.item_id IS NULL AND a.item_id IS NULL
           AND COALESCE(r.status,'unreviewed') NOT IN ('rejected','purchased')
         ORDER BY l.first_seen DESC, l.item_id""").fetchall()
-    rows = [(item_id, title, types[item_id]) for item_id, title in rows
-            if item_id in types and can_fetch_full_listing(item_id) and accepted(types[item_id], title)]
-    return triage.interleave(rows, lambda row: first_target.get(row[0]))[:limit]
+    tiers = {}
+    for item_id, title, country in rows:
+        kind = types.get(item_id)
+        if kind is None or not can_fetch_full_listing(item_id) or not accepted(kind, title):
+            continue
+        tier = {'yours': 0, None: 2, 'other': 4}[size_of(title, kind)] + (country not in ship_from.EUROPE)
+        tiers.setdefault(tier, []).append((item_id, title, kind))
+    jobs = []
+    for tier in sorted(tiers):
+        taken = triage.interleave(tiers[tier], lambda row: first_target.get(row[0]))[:limit - len(jobs)]
+        jobs += taken
+        if order_counts is not None and taken:
+            order_counts[TRIAGE_TIERS[tier]] = len(taken)
+        if len(jobs) >= limit:
+            break
+    return jobs
 
 
 def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None):
@@ -782,12 +810,14 @@ def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None):
     started = time.perf_counter()
     stats = {'checked': 0, triage.YES: 0, triage.MAYBE: 0, triage.NO: 0, triage.GONE: 0, 'failed': 0,
              'excluded_brand': 0, 'elapsed_seconds': 0.0}
-    jobs = [job for job in pending_triage(conn, limit, wardrobe_ids)
+    order = {}
+    jobs = [job for job in pending_triage(conn, limit, wardrobe_ids, order)
             if (job[0].startswith('v1|') and access_token) or (job[0].startswith(tradera.KEY_PREFIX) and tradera.credentials())]
     if not jobs:
         print('Text check: nothing new to check')
         return stats
     print(f'Text check (free, no DeepSeek): {len(jobs)} listing(s)...')
+    print('  Order: ' + '; '.join(f'{count} {tier}' for tier, count in order.items()))
     targets = fit.load_targets(conn)
     reviewed = {row[0] for row in conn.execute("SELECT item_id FROM listing_reviews WHERE status='saved'")}
     stopped = None
@@ -837,19 +867,42 @@ def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None):
     return stats
 
 
+class FetchStopped(Exception):
+    """eBay or Tradera refuses more calls for now (429, rate limit): stop the analysis run."""
+
+
+class FetchSkipped(Exception):
+    """The full listing can't be fetched right now: leave it in the queue for the next run."""
+
+
 def _analyze_one(job, access_token, key, model, check_brand=True):
-    """Runs in a worker thread: fetch the full listing, then read it. Returns (photos, readings, raw, text).
+    """Runs in a worker thread: fetch the full listing, then read it. Returns (photos, readings, raw, text, ended).
 
     Raises brands.Excluded, before anything is sent to DeepSeek, when the full listing's Brand field
     names a brand on the blacklist (check_brand=False for listings you have reviewed yourself).
+    Only a listing that has ended (eBay 404, or a Tradera error as before) is read from the photos stored
+    earlier. When eBay refuses (429) FetchStopped is raised, and on other fetch errors FetchSkipped: either way
+    nothing is sent to DeepSeek, so a listing is never analysed from the search thumbnail alone.
     """
     item_id, title, garment_type, photos = job
-    full_photos, text = _fetch_full(item_id, title, access_token, check_brand)
-    photos = full_photos or photos  # ended or unreachable listing: fall back to the photos stored before
+    is_ebay, ended = item_id.startswith('v1|'), False
+    try:
+        full_photos, text = _fetch_full(item_id, title, access_token, check_brand, quiet=False)
+    except tradera.RateLimited as exc:
+        raise FetchStopped(str(exc)) from exc
+    except (requests.RequestException, tradera.TraderaError) as exc:
+        code = getattr(getattr(exc, 'response', None), 'status_code', None)
+        if is_ebay and code == 429:
+            raise FetchStopped("eBay says today's call limit is reached (429); the rest waits for the next run") from exc
+        if is_ebay and code != 404:
+            raise FetchSkipped(f'eBay did not send the full listing ({code or type(exc).__name__}); '
+                               f'it stays in the queue') from exc
+        full_photos, text, ended = [], '', is_ebay  # ended: read the photos stored before
+    photos = full_photos or photos
     if not photos and not text:
         raise measure.AnalysisError('no photos available (the listing may have ended)')
     readings, raw = measure.read_measurements(photos, garment_type, title, text, key, model)
-    return photos, readings, raw, text
+    return photos, readings, raw, text, ended
 
 
 def save_analysis(conn, item_id, photos, readings=None, raw='', error=None, model='', text=''):
@@ -948,6 +1001,9 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     stats['moved_to_other_target'] = off_target['moved']
     skipped = {}
     jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped)
+    if not access_token:  # without eBay only the search thumbnail is known: eBay listings wait for eBay
+        stats['waiting_for_ebay'] = sum(job[0].startswith('v1|') for job in jobs)
+        jobs = [job for job in jobs if not job[0].startswith('v1|')]
     stats['skipped_text_no'], stats['skipped_gone'] = skipped.get('text_no', 0), skipped.get('gone', 0)
     stats['loud_moved_down'], stats['preferred_moved_up'] = skipped.get('loud', 0), skipped.get('preferred', 0)
     if not jobs:
@@ -963,11 +1019,14 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
             item_id, title, _, photos = futures[future]
             prefix = f'  [{done}/{len(jobs)}] {title[:60]}'
             try:
-                used_photos, readings, raw, text = future.result()
-            except measure.AuthError as exc:
+                used_photos, readings, raw, text, ended = future.result()
+            except (measure.AuthError, FetchStopped) as exc:
                 stopped = str(exc)
                 pool.shutdown(wait=False, cancel_futures=True)
                 break
+            except FetchSkipped as exc:
+                stats['not_fetched'] = stats.get('not_fetched', 0) + 1
+                print(f'{prefix}: skipped - {exc}')
             except brands.Excluded as exc:
                 _reject_for_brand(conn, item_id, exc.brand)
                 stats['excluded_brand'] += 1
@@ -979,6 +1038,10 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
                 print(f'{prefix}: FAILED - {error}')
             else:
                 save_analysis(conn, item_id, used_photos, readings, raw, model=model, text=text)
+                if ended:  # eBay no longer has it: marked like the text check does, so it isn't fetched again
+                    conn.execute("""INSERT INTO listing_triage(item_id,status,checked_at) VALUES(?,?,?)
+                        ON CONFLICT(item_id) DO UPDATE SET status=excluded.status, checked_at=excluded.checked_at""",
+                                 (item_id, triage.GONE, utc_now()))
                 stats['analyzed'] += 1
                 stats['with_measurements'] += bool(readings)
                 found = ', '.join(f"{r['name']} {r['value_cm']} cm" for r in readings) or 'no measurements shown'
@@ -1384,7 +1447,7 @@ def main():
                 try:
                     access_token = token()
                 except (RuntimeError, requests.RequestException) as exc:
-                    print(f'No eBay access ({exc}); eBay listings are analysed from stored photos only, without descriptions')
+                    print(f'No eBay access ({exc}); eBay listings wait in the queue until eBay answers again')
             scope = {item['id'] for item in wardrobe} if args.only else None
             text_limit = args.text_check_limit
             if ebay_calls_left() is not None and text_limit > ebay_calls_left():
