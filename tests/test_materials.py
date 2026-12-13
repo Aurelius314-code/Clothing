@@ -67,7 +67,8 @@ def test_analysis_stores_materials_and_text_and_reanalyses_older_listings(tmp_pa
             {'part': 'shell', 'fibre': 'cotton', 'percent': 100, 'source': 'photo 7', 'confidence': 'high'}),
             text='Material: Cotton\nPit to pit 24"')
         watcher.save_analysis(conn, 'v1|2|0', [], [], reply(
-            {'part': 'shell', 'fibre': 'polyester', 'percent': 83, 'source': 'text', 'confidence': 'high'}))
+            {'part': 'shell', 'fibre': 'polyester', 'percent': 83, 'source': 'text', 'confidence': 'high'}),
+            text='Material: 83% polyester')  # a real eBay analysis always has the listing text
         # An analysis from before fabric reading existed.
         conn.execute("INSERT INTO listing_analysis(item_id,status,analyzed_at) VALUES('v1|3|0','ok','2026-10-27')")
         conn.commit()
