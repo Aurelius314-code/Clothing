@@ -149,6 +149,20 @@ python watcher.py --text-check --limit-per-query 1000
 
 With six EU countries and the other European sites, a full run is about 2,100 eBay search terms (about 230 per eBay UK pass and per EU country, about 100 per other site). Each term costs one call per 200 results, so most cost one or two; at `--limit-per-query 1000` a very broad plan can reach the budget, and then the worldwide pass, which runs last, is what gets cut. Use `--limit-per-query 600` to leave more of the day's calls for the text check. Tradera has its own limit (10,000 a day). Run it again the next day to text-check the rest and pick up new listings.
 
+### Looking through one seller's shop
+
+When a seller has good things in your size, look through their whole shop instead of waiting for your search terms to find them:
+
+```
+python watcher.py --seller retroreserve --text-check --text-check-limit 300
+```
+
+The normal search only finds a listing whose title shares a search term's words, so a shop that writes *Vtg ... V-Neck Sweater* is missed by *vintage cashmere v neck jumper*. `--seller` asks eBay for the seller's listings by garment word instead, a few broad queries per garment type in your plan (`seller_sweep.py`), each limited to that seller (`sellers:{name}`) and to sellers who ship to you. Each result is sorted into the target it fits best: the title must name the garment (*sweater*, *blazer*, *trousers* ...) and not a look-alike (a hockey sweater, a sweater vest, a T-shirt, women's and children's clothes), and the target sharing the most words with the title wins, ties going to the target first in your search order. A title sharing no words with any target goes to the first target of its garment type, so nothing in the shop is missed; the text check decides what fits. Your brand blacklist and `search_filters.json` apply as usual.
+
+A shop of a few thousand listings costs about 15–30 eBay calls (each 200 results is one call; `--seller-limit`, default 1000 per query). The text check and analysis in the same run only take that seller's listings, your size first. Several sellers: `--seller shop_one,shop_two`. With `--only Knitwear` only that part of the plan is swept. Tradera isn't searched in a sweep. To text-check or analyse a seller's listings already in the database without sweeping again, add `--report-only`.
+
+This is discovery only: nothing from a title becomes a measurement or changes a traffic light.
+
 Each listing in **🔎 Annonser** then gets a colour, with the reason:
 
 - 🟢 **Passer**: every judged measurement is inside your range, and the key ones are known (for example pit to pit and shoulders for jackets, waist and front rise for trousers).
