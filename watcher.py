@@ -22,6 +22,7 @@ import body
 import brands
 import measure
 import search_prefilter
+import seller_sweep
 import size_search
 import title_size
 import shortlist
@@ -637,7 +638,7 @@ def _first_targets(conn):
     return first
 
 
-def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skipped=None):
+def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skipped=None, sellers=None):
     """Listings to send to DeepSeek, best first: never analysed, failed fewer than MAX_ATTEMPTS times, or
     analysed before the fabric composition was read (analysed once more for that), or an eBay listing analysed
     without its full listing because eBay refused it (analysed once more, unless it has ended since).
@@ -649,12 +650,15 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
     neither is rejected. Listings whose title names a loud pattern (style.py, your list under Søkefiltre) come
     after every plain one; among equals, listings naming a preferred cloth (melton, kersey ...) come first. Rejected/purchased listings and garments sold by size are left out. When wardrobe_ids
     is supplied, only those targets are analysed; for targeted knitwear runs, heritage hints break ties.
-    skipped: an optional dict that receives how many were left out and why.
+    skipped: an optional dict that receives how many were left out and why. sellers: only these eBay sellers'
+    listings (--seller), or None for all.
     """
     if limit <= 0:
         return []
     types = _scoped_types(conn, wardrobe_ids)
-    rows = conn.execute("""SELECT l.item_id, l.title, l.image_url FROM listings l
+    from_seller = _seller_of(sellers)
+    seller_column = 'l.seller' if sellers else 'NULL'  # read only for a seller scope
+    rows = conn.execute(f"""SELECT l.item_id, l.title, l.image_url, {seller_column} FROM listings l
         LEFT JOIN listing_analysis a ON a.item_id=l.item_id
         LEFT JOIN listing_reviews r ON r.item_id=l.item_id
         WHERE (a.item_id IS NULL OR (a.status='error' AND a.attempts < ?)
@@ -663,6 +667,7 @@ def pending_analysis(conn, limit, wardrobe_ids=None, include_text_no=False, skip
                OR (a.status='ok' AND l.item_id LIKE 'v1|%' AND COALESCE(a.listing_text,'')=''))
           AND COALESCE(r.status,'unreviewed') NOT IN ('rejected','purchased')
         ORDER BY l.first_seen DESC, l.item_id""", (MAX_ATTEMPTS,)).fetchall()
+    rows = [row[:3] for row in rows if from_seller(row[3])]
     # Targeted knitwear runs: brand/fibre hints break ties (the sorts below are stable, so this order is kept
     # among equals). Other runs stay newest first among equals.
     if wardrobe_ids is not None and types and set(types.values()) == {'knitwear'}:
@@ -764,7 +769,7 @@ TRIAGE_TIERS = ('your size, from Europe', 'your size, elsewhere', 'no size in th
                 'no size in the title, elsewhere', 'another size, from Europe', 'another size, elsewhere')
 
 
-def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
+def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None, sellers=None):
     """Listings to text-check: never checked or analysed, not rejected or purchased, in a target with
     measurements, fetchable from an API and passing the title rules.
 
@@ -772,6 +777,7 @@ def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
     titles with no size, then titles with another size; within each, sellers in Europe (cheaper shipping)
     first. Within a tier, newest first and each target in turn. A title never rejects a listing.
     order_counts: an optional dict that receives how many of the returned listings are in each tier.
+    sellers: only these eBay sellers' listings (--seller), or None for all.
     """
     if limit <= 0:
         return []
@@ -779,7 +785,9 @@ def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
     accepted = _title_rule()
     first_target = _first_targets(conn)
     size_of = title_size.reader(body.load(conn))
-    rows = conn.execute("""SELECT l.item_id, l.title, l.item_country FROM listings l
+    from_seller = _seller_of(sellers)
+    seller_column = 'l.seller' if sellers else 'NULL'  # read only for a seller scope
+    rows = conn.execute(f"""SELECT l.item_id, l.title, l.item_country, {seller_column} FROM listings l
         LEFT JOIN listing_triage t ON t.item_id=l.item_id
         LEFT JOIN listing_analysis a ON a.item_id=l.item_id
         LEFT JOIN listing_reviews r ON r.item_id=l.item_id
@@ -787,9 +795,9 @@ def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
           AND COALESCE(r.status,'unreviewed') NOT IN ('rejected','purchased')
         ORDER BY l.first_seen DESC, l.item_id""").fetchall()
     tiers = {}
-    for item_id, title, country in rows:
+    for item_id, title, country, seller in rows:
         kind = types.get(item_id)
-        if kind is None or not can_fetch_full_listing(item_id) or not accepted(kind, title):
+        if kind is None or not from_seller(seller) or not can_fetch_full_listing(item_id) or not accepted(kind, title):
             continue
         tier = {'yours': 0, None: 2, 'other': 4}[size_of(title, kind)] + (country not in ship_from.EUROPE)
         tiers.setdefault(tier, []).append((item_id, title, kind))
@@ -804,14 +812,14 @@ def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
     return jobs
 
 
-def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None):
+def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None, sellers=None):
     """The free text check before analysis: fetch each listing once and read the seller's own measurements.
     No DeepSeek calls. Prints a summary and returns counts."""
     started = time.perf_counter()
     stats = {'checked': 0, triage.YES: 0, triage.MAYBE: 0, triage.NO: 0, triage.GONE: 0, 'failed': 0,
              'excluded_brand': 0, 'elapsed_seconds': 0.0}
     order = {}
-    jobs = [job for job in pending_triage(conn, limit, wardrobe_ids, order)
+    jobs = [job for job in pending_triage(conn, limit, wardrobe_ids, order, sellers)
             if (job[0].startswith('v1|') and access_token) or (job[0].startswith(tradera.KEY_PREFIX) and tradera.credentials())]
     if not jobs:
         print('Text check: nothing new to check')
@@ -985,7 +993,7 @@ def save_checked_measurements(conn, item_id, garment_type, entries):
     return changed
 
 
-def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None, include_text_no=False):
+def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None, include_text_no=False, sellers=None):
     """Read measurements for up to `limit` listings that have not been analysed yet, best first (see
     pending_analysis). Prints progress."""
     started = time.perf_counter()
@@ -1000,7 +1008,8 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     stats['off_target'] = off_target['rejected']
     stats['moved_to_other_target'] = off_target['moved']
     skipped = {}
-    jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped)
+    jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped,
+                            sellers=sellers)
     if not access_token:  # without eBay only the search thumbnail is known: eBay listings wait for eBay
         stats['waiting_for_ebay'] = sum(job[0].startswith('v1|') for job in jobs)
         jobs = [job for job in jobs if not job[0].startswith('v1|')]
@@ -1217,6 +1226,68 @@ def _search_one(conn, access_token, search_pass, limit_per_query, filter_config,
         print(f'API error for {query!r}: {exc}')
 
 
+def sweep_sellers(conn, access_token, sellers, wardrobe_items, filter_config=None,
+                  limit=seller_sweep.DEFAULT_LIMIT, country=None):
+    """Look through these eBay sellers' shops (seller_sweep.py) for sellers who ship to `country`: a few broad
+    queries per garment type in the plan, each limited to the sellers, and every result sorted into the
+    wardrobe target it fits best. Your search_filters.json applies as in the normal search. A 429 or a spent
+    call budget stops the sweep. Returns counts, with accepted listings by garment type."""
+    country = country or _ship_to_country()
+    delivery = country if country in ('NO', 'SE') else None
+    kinds_by_id = garment_route.kinds(wardrobe_items)
+    only_sellers = seller_sweep.seller_filter(sellers)
+    stats = {'returned': 0, 'accepted': 0, 'not_this_garment': 0, 'excluded_title': 0, 'excluded_brand': 0,
+             'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'by_garment': {}}
+    accepted = set()  # a listing found by two queries is stored once
+    try:
+        for kind in seller_sweep.kinds_in_plan(wardrobe_items):
+            options = search_prefilter.options_for(filter_config or {}, kind)
+            filters = search_prefilter.ebay_filters(options, country) + ',' + only_sellers
+            stats['by_garment'][kind] = 0
+            for query in seller_sweep.TYPES[kind]['queries']:
+                try:
+                    for item in fetch(query, access_token, limit, filters=filters, country=country):
+                        stats['returned'] += 1
+                        item_id, title = item.get('itemId'), item.get('title')
+                        if not item_id or item_id in accepted:
+                            continue
+                        if not search_prefilter.accept_item(item, options)[0]:
+                            stats['excluded_title'] += 1
+                            continue
+                        target = seller_sweep.pick_target(title, kind, wardrobe_items, kinds_by_id)
+                        if target is not None:
+                            target = garment_route.route(title, target, kinds_by_id)
+                        if target is None:  # another garment, or a look-alike: a later query may take it
+                            stats['not_this_garment'] += 1
+                            continue
+                        if brands.excluded_brand(title, item.get('brand')):
+                            stats['excluded_brand'] += 1
+                            continue
+                        accepted.add(item_id)
+                        stats['accepted'] += 1
+                        stats['by_garment'][kind] += 1
+                        stats[ingest(conn, item, target, delivery)] += 1
+                    conn.commit()
+                except requests.HTTPError as exc:
+                    conn.commit()
+                    if exc.response is not None and exc.response.status_code == 429:
+                        raise EbayQuotaSpent("eBay says today's call limit is reached (429)") from exc
+                    print(f'API error for {query!r}: {exc}')
+                except requests.RequestException as exc:
+                    print(f'API error for {query!r}: {exc}')
+    except EbayQuotaSpent as exc:
+        conn.commit()
+        print(f'Seller sweep stopped: {exc}. Run it again later for the rest.')
+        stats['stopped'] = str(exc)
+    return stats
+
+
+def _seller_of(sellers):
+    """A test for stored listings: is its seller one of `sellers` (None: every seller)?"""
+    wanted = {name.lower() for name in sellers} if sellers else None
+    return lambda seller: wanted is None or (seller or '').lower() in wanted
+
+
 def category_summary(conn, since, wardrobe_items):
     """{category: (listings seen since `since`, of which new, of which sent from Europe)} for this run."""
     category_of = {item['id']: item.get('category') or '?' for item in wardrobe_items}
@@ -1339,6 +1410,15 @@ def main():
     parser.add_argument('--only', metavar='IDS_OR_CATEGORIES',
                         help='Search only these wardrobe targets or categories, comma-separated (for example W044 '
                              'or Knitwear). A target named by ID is searched even if you already own enough of it.')
+    parser.add_argument('--seller', metavar='EBAY_USER_IDS',
+                        help='Look through these eBay sellers\' whole shops instead of the normal search, comma-'
+                             'separated (for example retroreserve): a few broad queries per garment type in your '
+                             'plan, each result sorted into the target it fits best (seller_sweep.py). A few eBay '
+                             'calls per type. The text check and analysis in the same run then only take these '
+                             'sellers\' listings, your size first. eBay only: Tradera is not searched')
+    parser.add_argument('--seller-limit', type=int, default=seller_sweep.DEFAULT_LIMIT,
+                        help=f'With --seller: most results per query (default {seller_sweep.DEFAULT_LIMIT}; '
+                             'each 200 is one eBay call)')
     parser.add_argument('--review', nargs=3, metavar=('ITEM_ID', 'STATUS', 'NOTES'), help='Set status: ' + '/'.join(REVIEW_STATUSES))
     parser.add_argument('--analyze-images', action='store_true',
                         help='Read measurements from listing photos with DeepSeek (each listing is analysed once)')
@@ -1359,6 +1439,16 @@ def main():
     eu_countries = tuple(code.strip().upper() for code in args.eu_countries.split(',') if code.strip())
     if any(not re.fullmatch(r'[A-Z]{2}', code) or code == 'GB' for code in eu_countries):
         parser.error('--eu-countries takes two-letter country codes such as DE,FR (the UK is the gb pass)')
+    sellers = None
+    if args.seller is not None:
+        try:
+            sellers = seller_sweep.parse_sellers(args.seller)
+        except ValueError as exc:
+            parser.error(f'--seller: {exc}')
+        if args.source == 'tradera':
+            parser.error('--seller looks through eBay shops; use it with --source ebay or all')
+        if args.seller_limit <= 0:
+            parser.error('--seller-limit must be above 0')
     EBAY_CALLS['max'] = max(0, args.max_ebay_calls)
     run_started = utc_now()
     load_dotenv(ROOT / '.env')
@@ -1391,7 +1481,7 @@ def main():
         else:
             wardrobe = group_priority.search_order(catalog(), group_priority.load())
         sizes_for = None
-        if not args.no_size_words:
+        if not args.no_size_words and not sellers:  # a seller sweep searches by garment word
             body_values = body.load(conn)
             if body_values:
                 def sizes_for(item):
@@ -1400,7 +1490,16 @@ def main():
                 if lines:
                     print('Size words from your body measurements (off with --no-size-words): ' + '; '.join(lines))
         use_ebay = args.source == 'ebay' or (args.source == 'all' and ebay_configured())
-        if not args.report_only and use_ebay:
+        if sellers and not args.report_only and not ebay_configured():
+            parser.error('--seller needs eBay: add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to .env')
+        if sellers and not args.report_only:
+            access_token = token()
+            kinds = seller_sweep.kinds_in_plan(wardrobe)
+            print(f"eBay seller sweep: {', '.join(sellers)}, for "
+                  f"{', '.join(measure.TYPE_LABELS.get(k, k) for k in kinds) or 'nothing in the plan'}")
+            print('Seller sweep:', sweep_sellers(conn, access_token, sellers, wardrobe, filter_config,
+                                                 args.seller_limit))
+        elif not args.report_only and use_ebay:
             access_token = token()
             sort = 'newlyListed' if args.newly_listed else None
             sites = load_sites() if 'sites' in regions else []
@@ -1422,7 +1521,9 @@ def main():
                 print(f'eBay for your Swedish address ({_sweden_marketplace()}):', prefilter_stats, stats)
         elif not args.report_only and args.source == 'all':
             print('eBay skipped: add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to .env')
-        if not args.report_only and args.source in ('all', 'tradera'):
+        if sellers and not args.report_only:
+            print('Tradera not searched: --seller looks through eBay shops only')
+        elif not args.report_only and args.source in ('all', 'tradera'):
             if tradera.credentials():
                 print('Tradera:', search_tradera(conn, wardrobe, args.limit_per_query, filter_config, args.max_queries,
                                                  sizes_for=sizes_for))
@@ -1453,14 +1554,16 @@ def main():
             if ebay_calls_left() is not None and text_limit > ebay_calls_left():
                 text_limit = ebay_calls_left()
                 print(f'Text check limited to {text_limit} listings by the eBay call budget; the rest follow next run')
-            print('Text check:', triage_pending(conn, access_token, text_limit, wardrobe_ids=scope))
+            if sellers:
+                print(f"Text check and analysis: only listings from {', '.join(sellers)}")
+            print('Text check:', triage_pending(conn, access_token, text_limit, wardrobe_ids=scope, sellers=sellers))
             if args.analyze_images:
                 analyze_limit = args.analyze_limit
                 if ebay_calls_left() is not None and analyze_limit > ebay_calls_left():
                     analyze_limit = ebay_calls_left()
                     print(f'Analysis limited to {analyze_limit} listings by the eBay call budget')
                 print(analyze_pending(conn, access_token, analyze_limit, wardrobe_ids=scope,
-                                      include_text_no=args.include_text_no))
+                                      include_text_no=args.include_text_no, sellers=sellers))
         print('Report:', report(conn))
 
 
