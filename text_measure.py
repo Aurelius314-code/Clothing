@@ -39,17 +39,21 @@ _NAMES = (
                   r'schulterbreite|schulter zu schulter|schultern?(?![ \t]*bis)|'
                   r"largeur (?:des |d')?[ée]paules|[ée]paules?(?![ \t]*(?:[àa]|au|jusqu))|"
                   r'larghezza (?:delle )?spalle|spall[ae](?![ \t]*(?:a|al|fino))'),
-    ('length', r'(?:back |overall |total |body |front )?length(?: \([^)\n]{0,30}\))?|collar to hem|'
+    ('length', r'(?:back |overall |total |body |front )?length(?: \([^)\n]{0,30}\))?|collar(?: seam)? to (?:the )?hem|'
+               r'(?:back of (?:the )?)?neck(?: seam)? to (?:the )?hem|centre back(?: length)?|center back(?: length)?|'
                r'nape to hem|shoulder to hem|top to bottom|längd bak|lengde bak|längd|lengde|rygglängd|rygglengde|'
                r'gesamtlänge|rückenlänge|länge|longueur(?: totale| dos)?|lunghezza(?: totale| schiena)?'),
 )
 _NUMBER = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)(?:[ \t-]+(\d)/(\d))?'
+# A narrow range such as "approx 58 - 59 cm" is read as its middle; a wider one is left out as ambiguous.
+_RANGE = r'(?:[ \t]*[-–][ \t]*(\d{1,3}(?:[.,]\d{1,2})?)(?![\d/]))?'
+_RANGE_MAX = {'cm': 3.0, 'in': 1.0}
 _UNIT = r'[ \t]*(cm\b|centimet(?:er|re)s?\b|in\b|inch(?:es)?\b|tum\b|"|”|“|″|\'\')'
 _SEPARATOR = r'[ \t:=\-–—~]*(?:(?:is|are)[ \t]+)?(?:approx(?:imately)?\.?[ \t]*|about[ \t]*|ca\.?[ \t]*)?'
 _NOT_A_LETTER = r'(?<![^\W\d_])'
 # "Pit to pit: 24 in" (tried first) and "24 inches pit to pit" / "24 in across the chest", on one line.
-_PATTERNS = [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER}{_UNIT}', re.IGNORECASE),
-              re.compile(rf'{_NUMBER}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
+_PATTERNS = [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER}{_RANGE}{_UNIT}', re.IGNORECASE),
+              re.compile(rf'{_NUMBER}{_RANGE}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
                          rf'(?!{_SEPARATOR}\d)', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
              for name, words in _NAMES]
 _OTHER_SLEEVE = re.compile(r'under ?arm|arm ?pit|inside|inner|inseam|'
@@ -89,7 +93,13 @@ def parse_detailed(text):
                 after = _CLAUSE_BREAK.split(text[span[1]:], maxsplit=1)[0]
                 if _OTHER_SLEEVE.search(clause + match.group(0) + after):
                     continue  # measured from the armpit: not the shoulder-seam sleeve the app uses
-            number, numerator, denominator, unit = match.groups()
+            number, numerator, denominator, upper, unit = match.groups()
+            if upper:
+                low_value, high_value = float(number.replace(',', '.')), float(upper.replace(',', '.'))
+                unit_key = 'cm' if unit.lower().startswith('c') else 'in'
+                if numerator or not 0 <= high_value - low_value <= _RANGE_MAX[unit_key]:
+                    continue  # a wide or odd range: ambiguous, so not read
+                number = f'{(low_value + high_value) / 2:g}'
             cm = _to_cm(number, unit, numerator, denominator)
             flat = name != 'chest_round'
             value = float(number.replace(',', '.')) + (int(numerator) / int(denominator) if numerator and denominator and int(denominator) else 0)
