@@ -369,16 +369,30 @@ class EbayQuotaSpent(Exception):
     """This run's eBay call budget (--max-ebay-calls) is used up, or eBay answered 429."""
 
 
-EBAY_CALLS = {'used': 0, 'max': 0}  # Browse API calls this run; eBay allows 5,000 a day by default
+# Browse API calls this run; eBay allows 5,000 a day by default. search_max: the share of the run's budget the
+# searches may use (--search-share), so the rest is left for reading listings (text check, analysis).
+EBAY_CALLS = {'used': 0, 'max': 0, 'search_used': 0, 'search_max': 0}
 _ebay_calls_lock = threading.Lock()
 
 
-def _count_ebay_call(enforce=True):
-    """Count one Browse API call. With enforce, refuse it once the run's budget is used."""
+def _count_ebay_call(enforce=True, search=False):
+    """Count one Browse API call. With enforce, refuse it once the run's budget is used; a search call is also
+    refused once the searches have used their share (--search-share)."""
     with _ebay_calls_lock:
         if enforce and EBAY_CALLS['max'] and EBAY_CALLS['used'] >= EBAY_CALLS['max']:
             raise EbayQuotaSpent(f"this run's budget of {EBAY_CALLS['max']} eBay calls is used (--max-ebay-calls)")
+        if search and EBAY_CALLS['search_max'] and EBAY_CALLS['search_used'] >= EBAY_CALLS['search_max']:
+            raise EbayQuotaSpent(f"the searches' share of {EBAY_CALLS['search_max']} eBay calls is used "
+                                 f"(--search-share); the rest is left for reading listings")
         EBAY_CALLS['used'] += 1
+        EBAY_CALLS['search_used'] += search
+
+
+def set_search_share(share):
+    """Give the searches at most `share` (0 to 1) of the run's eBay budget; 1 or no budget means no cap."""
+    budget = EBAY_CALLS['max']
+    EBAY_CALLS['search_max'] = int(budget * share) if budget and 0 <= share < 1 else 0
+    return EBAY_CALLS['search_max']
 
 
 def ebay_calls_left():
@@ -405,7 +419,7 @@ def fetch(query, access_token, limit=100, filters=None, country=None, marketplac
                   'filter': filters or f'deliveryCountry:{country}'}
         if sort:
             params['sort'] = sort
-        _count_ebay_call()
+        _count_ebay_call(search=True)
         r = requests.get('https://api.ebay.com/buy/browse/v1/item_summary/search', headers=headers, params=params, timeout=45)
         r.raise_for_status()
         items = r.json().get('itemSummaries', [])
@@ -449,8 +463,11 @@ def listing_photos(conn, item_id):
     return [url for (url,) in conn.execute('SELECT url FROM listing_photos WHERE item_id=? ORDER BY position', (item_id,))]
 
 
-def ingest(conn, item, wardrobe_id=None, delivery=None):
+def ingest(conn, item, wardrobe_id=None, delivery=None, skip_rejected=False):
     """Store one listing. delivery: 'NO' or 'SE' when the search says where it can be sent, None otherwise.
+
+    skip_rejected (searches): a listing marked rejected, by you or automatically, is left exactly as it is and
+    'rejected_before' is returned: it is never stored, matched or read again.
 
     A listing already known to ship to Norway keeps its Norwegian price and shipping when a search for
     Sweden finds it again; only last seen and the wardrobe match are updated.
@@ -458,6 +475,9 @@ def ingest(conn, item, wardrobe_id=None, delivery=None):
     item_id = item.get('itemId')
     if not item_id:
         return 'skipped'
+    if skip_rejected and conn.execute("SELECT 1 FROM listing_reviews WHERE item_id=? AND status='rejected'",
+                                      (item_id,)).fetchone():
+        return 'rejected_before'
     now = utc_now()
     country = ship_from.country_of(item)
     if delivery == 'SE':
@@ -600,6 +620,43 @@ def reject_blacklisted(conn):
         brand = blacklist.match(title)
         if brand:
             _reject_for_brand(conn, item_id, brand)
+            rejected += 1
+    conn.commit()
+    return rejected
+
+
+SIZE_NOTE = 'Feil størrelse i tittelen ({}), sortert ut automatisk uten oppslag'
+TEXT_SIZE_NOTE = 'Feil størrelse i selgerens størrelsesfelt ({}), sortert ut etter tekstsjekken'
+TEXT_MISS_NOTE = 'Selgerens mål bommer mer enn en skredder kan rette ({}), sortert ut etter tekstsjekken'
+
+
+def _auto_reject(conn, item_id, note):
+    """Mark a listing rejected with a note, unless you have reviewed it. A rejected listing is never searched
+    in, text-checked or analysed again; you can undo it in the app."""
+    conn.execute("""INSERT INTO listing_reviews(item_id,status,notes) VALUES(?, 'rejected', ?)
+        ON CONFLICT(item_id) DO UPDATE SET status='rejected', notes=excluded.notes
+        WHERE listing_reviews.status='unreviewed'""", (item_id, note))
+
+
+def reject_wrong_size(conn, size_reject, items=None):
+    """Stored listings that nothing has measured yet (no analysis, no stored measurement) whose title shows
+    only sizes clearly far from yours (title_size.rejecter) are marked rejected, so the backlog never spends an
+    eBay call on them. Listings you have reviewed are left alone. Runs every time, like the brand blacklist.
+    Returns how many were rejected."""
+    if size_reject is None:
+        return 0
+    types = garment_types(conn, items)
+    rows = conn.execute("""SELECT l.item_id, l.title FROM listings l
+        LEFT JOIN listing_reviews r ON r.item_id=l.item_id
+        WHERE COALESCE(r.status,'unreviewed')='unreviewed'
+          AND NOT EXISTS (SELECT 1 FROM listing_analysis a WHERE a.item_id=l.item_id AND a.status='ok')
+          AND NOT EXISTS (SELECT 1 FROM listing_measurements m WHERE m.item_id=l.item_id)""").fetchall()
+    rejected = 0
+    for item_id, title in rows:
+        kind = types.get(item_id)
+        reason = size_reject(title, kind) if kind else None
+        if reason:
+            _auto_reject(conn, item_id, SIZE_NOTE.format(reason))
             rejected += 1
     conn.commit()
     return rejected
@@ -775,7 +832,7 @@ TRIAGE_TIERS = ('your size, from Europe', 'your size, elsewhere', 'no size in th
                 'no size in the title, elsewhere', 'another size, from Europe', 'another size, elsewhere')
 
 
-def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
+def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None, backlog_before=None):
     """Listings to text-check: never checked or analysed, not rejected or purchased, in a target with
     measurements, fetchable from an API and passing the title rules.
 
@@ -783,6 +840,8 @@ def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
     titles with no size, then titles with another size; within each, sellers in Europe (cheaper shipping)
     first. Within a tier, newest first and each target in turn. A title never rejects a listing.
     order_counts: an optional dict that receives how many of the returned listings are in each tier.
+    backlog_before: a time (this run's start); listings first seen before it (the backlog) all come before the
+    ones this run's search found, each group in the tier order above.
     """
     if limit <= 0:
         return []
@@ -790,7 +849,7 @@ def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
     accepted = _title_rule()
     first_target = _first_targets(conn)
     size_of = title_size.reader(body.load(conn))
-    rows = conn.execute("""SELECT l.item_id, l.title, l.item_country FROM listings l
+    rows = conn.execute("""SELECT l.item_id, l.title, l.item_country, l.first_seen FROM listings l
         LEFT JOIN listing_triage t ON t.item_id=l.item_id
         LEFT JOIN listing_analysis a ON a.item_id=l.item_id
         LEFT JOIN listing_reviews r ON r.item_id=l.item_id
@@ -798,31 +857,42 @@ def pending_triage(conn, limit, wardrobe_ids=None, order_counts=None):
           AND COALESCE(r.status,'unreviewed') NOT IN ('rejected','purchased')
         ORDER BY l.first_seen DESC, l.item_id""").fetchall()
     tiers = {}
-    for item_id, title, country in rows:
+    for item_id, title, country, first_seen in rows:
         kind = types.get(item_id)
         if kind is None or not can_fetch_full_listing(item_id) or not accepted(kind, title):
             continue
         tier = {'yours': 0, None: 2, 'other': 4}[size_of(title, kind)] + (country not in ship_from.EUROPE)
-        tiers.setdefault(tier, []).append((item_id, title, kind))
+        new = bool(backlog_before) and first_seen >= backlog_before
+        tiers.setdefault((new, tier), []).append((item_id, title, kind))
     jobs = []
-    for tier in sorted(tiers):
-        taken = triage.interleave(tiers[tier], lambda row: first_target.get(row[0]))[:limit - len(jobs)]
+    for new, tier in sorted(tiers):
+        taken = triage.interleave(tiers[new, tier], lambda row: first_target.get(row[0]))[:limit - len(jobs)]
         jobs += taken
         if order_counts is not None and taken:
-            order_counts[TRIAGE_TIERS[tier]] = len(taken)
+            label = TRIAGE_TIERS[tier] if not backlog_before else ('new: ' if new else 'backlog: ') + TRIAGE_TIERS[tier]
+            order_counts[label] = len(taken)
         if len(jobs) >= limit:
             break
     return jobs
 
 
-def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None):
+def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None, size_reject=None,
+                   reject_misses=False, backlog_before=None):
     """The free text check before analysis: fetch each listing once and read the seller's own measurements.
-    No DeepSeek calls. Prints a summary and returns counts."""
+    No DeepSeek calls. Prints a summary and returns counts.
+
+    Every listing is fetched at most once: a checked listing is never checked again. Set aside for good
+    (marked rejected, so no later run reads or searches it again):
+    - size_reject (title_size.rejecter): the seller's size fields ("Size: XS") show only sizes clearly far from
+      yours and the text states no measurement;
+    - reject_misses: a measurement the seller states explicitly misses your range by more than a tailor can fix
+      (triage.hard_miss).
+    """
     started = time.perf_counter()
     stats = {'checked': 0, triage.YES: 0, triage.MAYBE: 0, triage.NO: 0, triage.GONE: 0, 'failed': 0,
-             'excluded_brand': 0, 'elapsed_seconds': 0.0}
+             'excluded_brand': 0, 'rejected_size': 0, 'rejected_miss': 0, 'elapsed_seconds': 0.0}
     order = {}
-    jobs = [job for job in pending_triage(conn, limit, wardrobe_ids, order)
+    jobs = [job for job in pending_triage(conn, limit, wardrobe_ids, order, backlog_before)
             if (job[0].startswith('v1|') and access_token) or (job[0].startswith(tradera.KEY_PREFIX) and tradera.credentials())]
     if not jobs:
         print('Text check: nothing new to check')
@@ -835,6 +905,7 @@ def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None):
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(_fetch_full, item_id, title, access_token, item_id not in reviewed, False): (item_id, kind)
                    for item_id, title, kind in jobs}
+        protected = {row[0] for row in conn.execute("SELECT item_id FROM listing_reviews WHERE status<>'unreviewed'")}
         for done, future in enumerate(as_completed(futures), 1):
             item_id, kind = futures[future]
             try:
@@ -868,6 +939,16 @@ def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None):
                                                for r in readings], targets)
             stats[verdict] += 1
             stats['checked'] += 1
+            if item_id not in protected:
+                size_reason = (size_reject(title_size.size_field_text(text), kind)
+                               if size_reject and not readings else None)
+                miss = triage.hard_miss(kind, readings, targets) if reject_misses and not size_reason else None
+                if size_reason:
+                    _auto_reject(conn, item_id, TEXT_SIZE_NOTE.format(size_reason))
+                    stats['rejected_size'] += 1
+                elif miss:
+                    _auto_reject(conn, item_id, TEXT_MISS_NOTE.format(miss))
+                    stats['rejected_miss'] += 1
             if done % 50 == 0:
                 conn.commit()
                 print(f'  {done}/{len(jobs)} checked')
@@ -1224,7 +1305,7 @@ def ebay_configured():
 
 def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0,
                 country=None, marketplace=None, sort=None, sizes_for=None, regions=('world',), sites=(),
-                eu_countries=EU_COUNTRIES):
+                eu_countries=EU_COUNTRIES, size_reject=None):
     """Search eBay for every wardrobe target still wanted, for sellers who ship to `country`.
 
     Without a country this is the normal search (EBAY_SHIP_TO_COUNTRY, usually Norway). With 'SE' it
@@ -1236,13 +1317,17 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
     Europe first. 'sites' searches the other European eBay sites in `sites` (load_sites()) with their own terms,
     each for its own country's sellers. A filter a site refuses (eBay error 12517) skips that pass with a
     message; a 429 or a spent budget stops the search.
+
+    size_reject: title_size.rejecter(); a listing whose title shows only sizes clearly far from yours is not
+    stored (counted as wrong_size). Listings you or the app have rejected are not stored again.
     """
     country = country or _ship_to_country()
     delivery = country if country in ('NO', 'SE') else None
     passes = _ebay_passes(wardrobe_items, regions, sizes_for, sites, marketplace, max_queries, eu_countries)
-    stats = {'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'moved': 0}
+    stats = {'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'moved': 0,
+             'rejected_before': 0}
     prefilter_stats = {'returned': 0, 'accepted': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0,
-                       'not_this_target': 0, 'already_analyzed': 0}
+                       'not_this_target': 0, 'already_analyzed': 0, 'wrong_size': 0}
     if len(regions) > 1 or regions[0] != 'world':
         prefilter_stats['accepted_by_region'] = {label: 0 for label, *_ in passes}
     kinds_by_id = garment_route.kinds(catalog())
@@ -1252,7 +1337,7 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
             if search_pass[0] in skipped_passes:
                 continue
             _search_one(conn, access_token, search_pass, limit_per_query, filter_config, country, sort, delivery,
-                        kinds_by_id, stats, prefilter_stats, skipped_passes)
+                        kinds_by_id, stats, prefilter_stats, skipped_passes, size_reject)
     except EbayQuotaSpent as exc:
         conn.commit()
         print(f'eBay search stopped: {exc}. The rest is searched next run.')
@@ -1261,7 +1346,7 @@ def search_ebay(conn, access_token, wardrobe_items, limit_per_query=40, filter_c
 
 
 def _search_one(conn, access_token, search_pass, limit_per_query, filter_config, country, sort, delivery,
-                kinds_by_id, stats, prefilter_stats, skipped_passes):
+                kinds_by_id, stats, prefilter_stats, skipped_passes, size_reject=None):
     """One search term in one pass of search_ebay (see _ebay_passes)."""
     label, location, marketplace, wardrobe_item, query, extra_exclude = search_pass
     options = search_prefilter.options_for(filter_config or {}, measure.garment_type_for(wardrobe_item))
@@ -1294,6 +1379,10 @@ def _search_one(conn, access_token, search_pass, limit_per_query, filter_config,
             if target is None:
                 prefilter_stats['not_a_jacket'] += 1
                 continue
+            if size_reject and size_reject(item.get('title'),
+                                           kinds_by_id.get(target) or measure.garment_type_for(wardrobe_item)):
+                prefilter_stats['wrong_size'] += 1
+                continue
             prefilter_stats['accepted'] += 1
             if 'accepted_by_region' in prefilter_stats:
                 prefilter_stats['accepted_by_region'][label] += 1
@@ -1302,7 +1391,7 @@ def _search_one(conn, access_token, search_pass, limit_per_query, filter_config,
                     "SELECT 1 FROM listing_analysis WHERE item_id=? AND status='ok'", (existing_id,)).fetchone():
                 prefilter_stats['already_analyzed'] += 1
             stats['moved'] += target != wardrobe_item['id']
-            stats[ingest(conn, item, target, delivery)] += 1
+            stats[ingest(conn, item, target, delivery, skip_rejected=True)] += 1
         conn.commit()
     except requests.HTTPError as exc:
         conn.commit()
@@ -1367,7 +1456,8 @@ def tradera_shipping(conn, limit=200):
     return done
 
 
-def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0, sizes_for=None):
+def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None, max_queries=0, sizes_for=None,
+                   size_reject=None):
     """Search Tradera for every wardrobe target still wanted, with the Swedish terms in tradera.json.
 
     The same title and price filters as for eBay apply (prices compare only in the filter's
@@ -1379,7 +1469,8 @@ def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None,
     if max_queries:
         searches = searches[:max_queries]
     stats = {'returned': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0, 'not_this_target': 0, 'moved': 0,
-             'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0}
+             'new': 0, 'seen': 0, 'price_changed': 0, 'bid_changed': 0, 'skipped': 0, 'wrong_size': 0,
+             'rejected_before': 0}
     kinds_by_id = garment_route.kinds(catalog())
     for wardrobe_item, query, category in searches:
         options = search_prefilter.options_for(filter_config or {}, measure.garment_type_for(wardrobe_item))
@@ -1404,8 +1495,12 @@ def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None,
                 if target is None:
                     stats['not_a_jacket'] += 1
                     continue
+                if size_reject and size_reject(item.get('title'),
+                                               kinds_by_id.get(target) or measure.garment_type_for(wardrobe_item)):
+                    stats['wrong_size'] += 1
+                    continue
                 stats['moved'] += target != wardrobe_item['id']
-                stats[ingest(conn, item, target, 'SE' if swedish_pickup() else None)] += 1
+                stats[ingest(conn, item, target, 'SE' if swedish_pickup() else None, skip_rejected=True)] += 1
             conn.commit()
         except tradera.RateLimited as exc:
             print(f'Tradera search stopped: {exc}')
@@ -1415,6 +1510,20 @@ def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None,
     if searches and not stats['returned']:
         print('Tradera returned nothing. Try one term with: python tradera.py "harris tweed kavaj"')
     return stats
+
+
+SEARCH_SHARE = 0.3   # the searches' share of the eBay budget when a run also reads listings
+TEXT_CHECK_DEFAULT = 500
+
+
+def text_check_limit(requested, calls_left, reserve=0):
+    """How many listings the text check may fetch: what you asked for (None: everything the eBay budget leaves
+    after keeping `reserve` calls for the DeepSeek checks, or TEXT_CHECK_DEFAULT without a budget), never more
+    than the budget leaves."""
+    if calls_left is None:
+        return TEXT_CHECK_DEFAULT if requested is None else requested
+    room = max(0, calls_left - reserve) if requested is None else calls_left
+    return room if requested is None else min(requested, room)
 
 
 def main():
@@ -1448,8 +1557,16 @@ def main():
     parser.add_argument('--text-check', action='store_true',
                         help='Only the free text check: fetch listings and read the sellers\' own measurements, no DeepSeek '
                              '(it also runs before every --analyze-images)')
-    parser.add_argument('--text-check-limit', type=int, default=500,
-                        help='Most listings to text-check in one run (default 500; 0 turns the text check off)')
+    parser.add_argument('--text-check-limit', type=int, default=None,
+                        help='Most listings to text-check in one run (0 turns the text check off). Default: what the '
+                             'eBay budget leaves after the search and the DeepSeek checks, or 500 without a budget')
+    parser.add_argument('--search-share', type=float, default=SEARCH_SHARE,
+                        help=f'Share of --max-ebay-calls the searches may use when the run also reads listings '
+                             f'(--text-check, --fill-to, --analyze-images); the rest goes to reading, the backlog '
+                             f'first (default {SEARCH_SHARE:g}; 1 = no cap)')
+    parser.add_argument('--keep-wrong-sizes', action='store_true',
+                        help='Don\'t set aside listings whose title or size field shows only sizes clearly far from '
+                             'yours, or whose stated measurements miss by more than a tailor can fix')
     parser.add_argument('--include-text-no', action='store_true',
                         help='Also analyse listings whose own measurements clearly miss your ranges (last in the queue)')
     parser.add_argument('--fill-to', type=int, nargs='?', const=fill.GOAL, default=0, metavar='N',
@@ -1469,6 +1586,12 @@ def main():
     if any(not re.fullmatch(r'[A-Z]{2}', code) or code == 'GB' for code in eu_countries):
         parser.error('--eu-countries takes two-letter country codes such as DE,FR (the UK is the gb pass)')
     EBAY_CALLS['max'] = max(0, args.max_ebay_calls)
+    if not 0 < args.search_share <= 1:
+        parser.error('--search-share takes a number above 0 and at most 1, such as 0.3')
+    reads = bool(args.analyze_images or args.text_check or args.fill_to)
+    if reads and set_search_share(args.search_share):
+        print(f"Searches may use {EBAY_CALLS['search_max']} of {EBAY_CALLS['max']} eBay calls "
+              f"(--search-share {args.search_share:g}); the rest reads listings, the backlog first")
     run_started = utc_now()
     load_dotenv(ROOT / '.env')
     with connect() as conn:
@@ -1487,6 +1610,15 @@ def main():
         cleared = reject_blacklisted(conn)
         if cleared:
             print(f'Brand blacklist (brands.json): {cleared} stored listing(s) marked rejected')
+        size_reject = None
+        if not args.keep_wrong_sizes:
+            body_values = body.load(conn)
+            if body_values:
+                size_reject = title_size.rejecter(body_values, filter_config)
+                wrong = reject_wrong_size(conn, size_reject)
+                if wrong:
+                    print(f'Wrong size in the title: {wrong} stored listing(s) not read yet marked rejected '
+                          f'(off with --keep-wrong-sizes)')
         off_target = reject_off_target(conn)
         if any(off_target.values()):
             print(f"Required title words (wardrobe.json): {off_target['rejected']} stored listing(s) marked "
@@ -1520,21 +1652,21 @@ def main():
             print('eBay passes:', ', then '.join(names[r] for r in regions))
             stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
                                                  args.max_queries, sort=sort, sizes_for=sizes_for, regions=regions,
-                                                 sites=sites, eu_countries=eu_countries)
+                                                 sites=sites, eu_countries=eu_countries, size_reject=size_reject)
             print('Search prefilter:', prefilter_stats)
             print(stats)
             if swedish_pickup() and _ship_to_country() != 'SE':
                 stats, prefilter_stats = search_ebay(conn, access_token, wardrobe, args.limit_per_query, filter_config,
                                                      args.max_queries, country='SE', marketplace=_sweden_marketplace(), sort=sort,
                                                      sizes_for=sizes_for, regions=regions, sites=sites,
-                                                     eu_countries=eu_countries)
+                                                     eu_countries=eu_countries, size_reject=size_reject)
                 print(f'eBay for your Swedish address ({_sweden_marketplace()}):', prefilter_stats, stats)
         elif not args.report_only and args.source == 'all':
             print('eBay skipped: add EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to .env')
         if not args.report_only and args.source in ('all', 'tradera'):
             if tradera.credentials():
                 print('Tradera:', search_tradera(conn, wardrobe, args.limit_per_query, filter_config, args.max_queries,
-                                                 sizes_for=sizes_for))
+                                                 sizes_for=sizes_for, size_reject=size_reject))
                 if swedish_pickup():
                     print('Tradera shipping looked up:', tradera_shipping(conn, args.tradera_shipping_limit))
             elif args.source == 'tradera':
@@ -1558,11 +1690,15 @@ def main():
                 except (RuntimeError, requests.RequestException) as exc:
                     print(f'No eBay access ({exc}); eBay listings wait in the queue until eBay answers again')
             scope = {item['id'] for item in wardrobe} if args.only else None
-            text_limit = args.text_check_limit
-            if ebay_calls_left() is not None and text_limit > ebay_calls_left():
-                text_limit = ebay_calls_left()
-                print(f'Text check limited to {text_limit} listings by the eBay call budget; the rest follow next run')
-            print('Text check:', triage_pending(conn, access_token, text_limit, wardrobe_ids=scope))
+            reserve = args.fill_checks if args.fill_to else args.analyze_limit if args.analyze_images else 0
+            text_limit = text_check_limit(args.text_check_limit, ebay_calls_left(), reserve)
+            if args.text_check_limit is None or text_limit < args.text_check_limit:
+                print(f'Text check: up to {text_limit} listings'
+                      + (f' (the eBay budget left after the search, keeping {reserve} for DeepSeek checks)'
+                         if ebay_calls_left() is not None else ''))
+            print('Text check:', triage_pending(conn, access_token, text_limit, wardrobe_ids=scope,
+                                                size_reject=size_reject, reject_misses=not args.keep_wrong_sizes,
+                                                backlog_before=run_started))
             if args.fill_to:
                 filled = fill_targets(conn, access_token, wardrobe, goal=min(args.fill_to, fill.MAX_FINDS),
                                       max_checks=args.fill_checks, max_per_target=args.fill_checks_per_target,
