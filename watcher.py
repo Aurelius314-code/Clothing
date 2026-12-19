@@ -32,6 +32,7 @@ import tradera
 import fit
 import style
 import triage
+import fill
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / 'wardrobe.sqlite3'
@@ -1020,9 +1021,10 @@ def save_checked_measurements(conn, item_id, garment_type, entries):
     return changed
 
 
-def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None, include_text_no=False):
+def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None, include_text_no=False, jobs=None):
     """Read measurements for up to `limit` listings that have not been analysed yet, best first (see
-    pending_analysis). Prints progress."""
+    pending_analysis), or exactly the given jobs (fill_targets picks them). Prints progress.
+    stats['stopped'] says why the run stopped early (DeepSeek refused the key, eBay's call limit)."""
     started = time.perf_counter()
     key, model = measure.api_key(), measure.model_name()
     stats = {'analyzed': 0, 'with_measurements': 0, 'failed': 0, 'excluded_brand': 0, 'queued': 0,
@@ -1035,7 +1037,8 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     stats['off_target'] = off_target['rejected']
     stats['moved_to_other_target'] = off_target['moved']
     skipped = {}
-    jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped)
+    if jobs is None:
+        jobs = pending_analysis(conn, limit, wardrobe_ids=wardrobe_ids, include_text_no=include_text_no, skipped=skipped)
     if not access_token:  # without eBay only the search thumbnail is known: eBay listings wait for eBay
         stats['waiting_for_ebay'] = sum(job[0].startswith('v1|') for job in jobs)
         jobs = [job for job in jobs if not job[0].startswith('v1|')]
@@ -1087,8 +1090,72 @@ def analyze_pending(conn, access_token, limit=100, workers=4, wardrobe_ids=None,
     conn.commit()
     if stopped:
         print(f'Photo analysis stopped: {stopped}')
+        stats['stopped'] = stopped
     stats['elapsed_seconds'] = round(time.perf_counter() - started, 2)
     return stats
+
+
+def fill_targets(conn, access_token, wardrobe, goal=fill.GOAL, max_checks=fill.MAX_CHECKS,
+                 max_per_target=fill.MAX_CHECKS_PER_TARGET, workers=4, include_text_no=False):
+    """Send listings to DeepSeek, target by target, until each target has `goal` finds (fill.py).
+
+    Each round a target short of finds sends as many of its next best candidates as it still lacks: the
+    text-check yes listings first, then the maybe listings. Stops when every target has reached the goal or
+    has no candidates left, at max_per_target checks for one target, at max_checks for the run, when the eBay
+    call budget is used up, or when DeepSeek or eBay refuses. Returns {'targets': {id: line}, 'checks': n, ...}.
+    """
+    result = {'checks': 0, 'rounds': 0, 'targets': {}, 'stopped': None}
+    if not measure.api_key():
+        print('Filling skipped: add DEEPSEEK_API_KEY to .env')
+        result['stopped'] = 'no DeepSeek key'
+        return result
+    names = {item['id']: item.get('name', '') for item in wardrobe}
+    kinds = {item['id']: measure.garment_type_for(item) for item in wardrobe}
+    wardrobe = [item for item in wardrobe if kinds[item['id']] in fit.RULES]  # bought by size: nothing to read
+    used, tried, exhausted = {}, set(), set()
+    left = max(0, max_checks)
+    ebay_left = ebay_calls_left()  # each check fetches the full listing once: one eBay call
+    while True:
+        counts = fill.count_finds(conn, wardrobe, measure.garment_type_for)
+        finds = {wid: c[fill.FOUND] for wid, c in counts.items()}
+        budget = left if ebay_left is None else min(left, ebay_left)
+        plan = fill.plan_round(finds, used, goal, max_per_target, budget, exhausted)
+        if not plan:
+            break
+        result['rounds'] += 1
+        jobs = []
+        for wid, wanted in plan.items():
+            # Ask for a few more than wanted: listings tried earlier this run (a failed fetch) are skipped.
+            queue = [job for job in pending_analysis(conn, wanted + len(tried), wardrobe_ids=[wid],
+                                                     include_text_no=include_text_no)
+                     if job[0] not in tried]
+            if not access_token:
+                queue = [job for job in queue if not job[0].startswith('v1|')]
+            if len(queue) < wanted:
+                exhausted.add(wid)
+            picked = queue[:wanted]
+            tried.update(job[0] for job in picked)
+            used[wid] = used.get(wid, 0) + len(picked)
+            jobs += picked
+        if not jobs:
+            break
+        print(f"Filling, round {result['rounds']}: {len(jobs)} listing(s) to DeepSeek for "
+              + ', '.join(f'{wid} ({finds[wid]} found)' for wid in plan))
+        stats = analyze_pending(conn, access_token, len(jobs), workers=workers, jobs=jobs)
+        result['checks'] += len(jobs)
+        left -= len(jobs)
+        if ebay_left is not None:
+            ebay_left -= sum(job[0].startswith('v1|') for job in jobs)
+        if stats.get('stopped'):
+            result['stopped'] = stats['stopped']
+            break
+    counts = fill.count_finds(conn, wardrobe, measure.garment_type_for)
+    for wid, c in counts.items():
+        reason = result['stopped'] or fill.why_stopped(wid, c[fill.FOUND], used.get(wid, 0), exhausted, left,
+                                                       goal, max_per_target)
+        result['targets'][wid] = (f"{wid} {names.get(wid, '')}: {c[fill.FOUND]} funn, {c[fill.NEAR]} nesten, "
+                                  f"{used.get(wid, 0)} sjekket nå ({reason})")
+    return result
 
 
 # --- Report ---------------------------------------------------------------------------
@@ -1385,6 +1452,13 @@ def main():
                         help='Most listings to text-check in one run (default 500; 0 turns the text check off)')
     parser.add_argument('--include-text-no', action='store_true',
                         help='Also analyse listings whose own measurements clearly miss your ranges (last in the queue)')
+    parser.add_argument('--fill-to', type=int, nargs='?', const=fill.GOAL, default=0, metavar='N',
+                        help=f'Text check, then DeepSeek-check each target until it has N finds whose key measurements '
+                             f'fit (default {fill.GOAL}): text-check yes first, then maybe. Replaces --analyze-limit')
+    parser.add_argument('--fill-checks', type=int, default=fill.MAX_CHECKS,
+                        help=f'Most DeepSeek checks in one --fill-to run, all targets together (default {fill.MAX_CHECKS})')
+    parser.add_argument('--fill-checks-per-target', type=int, default=fill.MAX_CHECKS_PER_TARGET,
+                        help=f'Most DeepSeek checks for one target in one --fill-to run (default {fill.MAX_CHECKS_PER_TARGET})')
     parser.add_argument('--tradera-shipping-limit', type=int, default=200,
                         help='With SWEDISH_PICKUP: most Tradera listings to look up shipping for in one run (default 200)')
     args = parser.parse_args()
@@ -1477,7 +1551,7 @@ def main():
         if EBAY_CALLS['used']:
             print(f"eBay calls so far this run: {EBAY_CALLS['used']}"
                   + (f" of {EBAY_CALLS['max']}" if EBAY_CALLS['max'] else ''))
-        if args.analyze_images or args.text_check:
+        if args.analyze_images or args.text_check or args.fill_to:
             if access_token is None and ebay_configured():
                 try:
                     access_token = token()
@@ -1489,7 +1563,14 @@ def main():
                 text_limit = ebay_calls_left()
                 print(f'Text check limited to {text_limit} listings by the eBay call budget; the rest follow next run')
             print('Text check:', triage_pending(conn, access_token, text_limit, wardrobe_ids=scope))
-            if args.analyze_images:
+            if args.fill_to:
+                filled = fill_targets(conn, access_token, wardrobe, goal=min(args.fill_to, fill.MAX_FINDS),
+                                      max_checks=args.fill_checks, max_per_target=args.fill_checks_per_target,
+                                      include_text_no=args.include_text_no)
+                print(f"Filling: {filled['checks']} DeepSeek check(s) in {filled['rounds']} round(s)")
+                for line in filled['targets'].values():
+                    print('  ' + line)
+            elif args.analyze_images:
                 analyze_limit = args.analyze_limit
                 if ebay_calls_left() is not None and analyze_limit > ebay_calls_left():
                     analyze_limit = ebay_calls_left()

@@ -53,6 +53,17 @@ With `--analyze-images`, each listing found for a jacket, coat, trousers, knitwe
 
 Each run analyses at most 100 listings, in the text-check order above (`--analyze-limit 200` to change it). Listings already analysed are not sent again (except once more for the fabric, if they were analysed before fabric reading was added), rejected listings are skipped, and accessories, shoes and basics are left out because they are bought by size. A failed analysis is shown in the app and retried on the next run, up to 3 times. A wrong key or an empty DeepSeek balance stops the analysis with a message.
 
+### Fill each target to 10 checked finds (`--fill-to`)
+
+```
+python watcher.py --only W005,W006 --fill-to          # search, text check, then DeepSeek until 10 finds per target
+python watcher.py --report-only --fill-to 12 --fill-checks 40
+```
+
+Instead of a fixed `--analyze-limit`, `--fill-to N` (default 10, at most 15) works per wardrobe target in rounds (`fill.py`): it counts the target's *finds*, sends as many of its next best candidates to DeepSeek as it still lacks (text-check *yes* first, then *maybe*), counts again, and stops when the target has N finds or no candidates left. A find is a listing DeepSeek has read (or you have measured yourself) whose key measurements are all read and where every read measurement is inside your range under **Mine mål** or within what a tailor can usually alter. A measurement that can't be altered (shoulders, back length, knitwear) that is even slightly outside never counts: fewer finds rather than ones that are too short. Finds are discovery results, not verified fit, and nothing is rejected.
+
+Caps: `--fill-checks` (default 60 DeepSeek checks per run, all targets) and `--fill-checks-per-target` (default 20), plus the eBay call budget (`--max-ebay-calls`, one full-listing call per check). The run prints, per target, how many finds it has, how many were just outside, how many were checked, and why it stopped. A failed listing is not retried in the same run; text-check *no* listings are only used with `--include-text-no`.
+
 `--only` narrows a search to some wardrobe targets, by ID (`W044`) or by category (`Knitwear`), comma-separated. A category searches the targets in it that you still want; a target named by ID is searched even if you already own enough of it, so you can look for one more without changing the plan.
 
 Blazer and sport coat searches also bring back coats. Before a result is stored under a jacket target, its title is checked (`garment_route.py`): duffle coats go to the duffle target, trench coats and raincoats to the raincoat target, overcoats to the overcoat target and waxed jackets to the waxed jacket target. Other outerwear (parkas, pea coats, field and utility jackets, cardigans, Swedish *jacka* and *kappa*) is left out unless the title also says blazer, sport coat or *kavaj*. Listings stored before this was added were sorted the same way once; those with no coat target were marked rejected. **Annonser** can be filtered by wardrobe target, and each listing shows which target it belongs to.
