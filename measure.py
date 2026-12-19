@@ -146,6 +146,43 @@ def listing_text(item):
     return '\n\n'.join(parts)
 
 
+# Condition read in the same request as the measurements (no extra call). Severity follows
+# brands.json condition_flags: cosmetic, repairable, structural; anything unclear stays unknown.
+CONDITION_SEVERITY = {
+    'stain': 'cosmetic', 'discolouration': 'cosmetic', 'pilling': 'cosmetic', 'fading': 'cosmetic',
+    'shine': 'cosmetic', 'odour': 'cosmetic',
+    'missing_button': 'repairable', 'loose_button': 'repairable', 'open_seam': 'repairable',
+    'lining_tear': 'repairable', 'repair': 'repairable', 'pocket_damage': 'repairable',
+    'hole': 'structural', 'moth': 'structural', 'thinning': 'structural', 'fraying': 'structural',
+    'felting': 'structural', 'burn': 'structural', 'tear': 'structural',
+    'other': 'unknown',
+}
+CONDITION_ISSUES = tuple(CONDITION_SEVERITY)
+CONDITION_OVERALL = ('no_damage_seen', 'issues_seen', 'cannot_judge')
+CONDITION_ALIASES = {'holes': 'hole', 'moth hole': 'moth', 'moth holes': 'moth', 'moth damage': 'moth', 'nibbles': 'moth',
+                     'stains': 'stain', 'mark': 'stain', 'marks': 'stain', 'spot': 'stain', 'discoloration': 'discolouration',
+                     'bobbling': 'pilling', 'worn': 'thinning', 'wear': 'thinning', 'thin': 'thinning', 'frayed': 'fraying',
+                     'button missing': 'missing_button', 'missing button': 'missing_button', 'seam': 'open_seam',
+                     'open seam': 'open_seam', 'split seam': 'open_seam', 'torn lining': 'lining_tear',
+                     'lining tear': 'lining_tear', 'repaired': 'repair', 'darn': 'repair', 'darning': 'repair',
+                     'faded': 'fading', 'rip': 'tear', 'smell': 'odour'}
+SEVERITY_ORDER = ('structural', 'repairable', 'cosmetic', 'unknown')
+CONDITION_TASK = (
+    'Also report the condition, which the buyer uses to avoid damaged garments:\n'
+    '- Look at every photo for holes (including small moth holes and nibbles), thin or worn areas (elbows, cuffs, '
+    'collar, pocket edges, seat, knees), fraying edges, stains or discoloured patches, pilling, felting, open seams, '
+    'torn lining, missing or loose buttons and visible repairs. Also use what the seller writes '
+    '(for example "small hole on sleeve", "finns hål och fläckar"). '
+    'Negations are not damage: "no holes", "no stains", "inga hål" and the word "buttonhole" are not issues.\n'
+    '- One entry per issue and place. "location" says where on the garment, "source" is "photo N" or "text". '
+    'Use confidence "low" when it could be a shadow, lint, the fabric pattern or a photo artefact, and say so in the note.\n'
+    '- Do not say whether a stain will wash or clean out, and do not estimate repair costs.\n'
+    '- "overall" is "issues_seen" when you report any issue, "no_damage_seen" only when the photos show the garment '
+    'clearly enough (front, back, sleeves, lining) and you see nothing, otherwise "cannot_judge". '
+    'Say in "reviewed" which areas the photos did not show well.\n\n'
+)
+
+
 def build_prompt(garment_type, title, text, strict=False):
     """(text before the photos, text after the photos) for one listing."""
     wanted = MEASUREMENTS[garment_type]
@@ -201,13 +238,18 @@ def build_prompt(garment_type, title, text, strict=False):
         'fibre named with "percent": null and add an entry with "fibre": "unknown" for the rest.\n'
         '- "source" is "photo N" for a label in a photo or "text". Report a label only when you can read it; '
         'if it is blurred or cut off, leave it out. Never guess a fibre from how the fabric looks.\n\n'
+        + CONDITION_TASK +
         'Reply with JSON only, in this form:\n'
         '{"measurements": [{"name": "pit_to_pit", "value": 21.5, "unit": "in", "flat": true, '
         '"source": "photo 3", "confidence": "high", "start_visible": true, "end_visible": true, "scale_legible": true, "evidence_status": "verified", "note": ""}], '
-        '"materials": [{"part": "shell", "fibre": "cotton", "percent": 100, "source": "photo 7", "confidence": "high"}]}\n'
+        '"materials": [{"part": "shell", "fibre": "cotton", "percent": 100, "source": "photo 7", "confidence": "high"}], '
+        '"condition": {"overall": "issues_seen", "issues": [{"issue": "hole", "location": "left sleeve near cuff", '
+        '"source": "photo 6", "confidence": "medium", "note": "small dark spot, could be a moth hole"}], '
+        '"reviewed": "elbows and lining not shown close up"}}\n'
         f'"name" is one of: {names}. "unit" is "in" or "cm". "source" is "photo N" or "text". '
         '"confidence" is "high", "medium" or "low". If the listing shows none of the measurements, '
         'use "measurements": []; if it shows no composition, use "materials": [].'
+        f' Condition "issue" is one of: {", ".join(CONDITION_ISSUES)}; "overall" is one of: {", ".join(CONDITION_OVERALL)}.'
     )
     return intro, task
 
@@ -322,6 +364,76 @@ def parse_materials(content):
     return sorted(found.values(), key=lambda m: (material.PARTS.index(m['part']), -(m['percent'] or 0)))
 
 
+def parse_condition(content):
+    """The condition from the model's JSON reply: (overall, issues, reviewed) or None when the reply has no
+    condition section (an analysis from before condition reading existed, or an unreadable reply).
+
+    issues: [{issue, severity, location, source, confidence, note}], most severe first. A reply that lists
+    issues always counts as issues_seen, whatever its "overall" says.
+    """
+    try:
+        data = _json_object(content)
+    except AnalysisError:
+        return None
+    section = data.get('condition') if isinstance(data, dict) else None
+    if not isinstance(section, dict):
+        return None
+    rank = {'high': 3, 'medium': 2, 'low': 1}
+    found = {}
+    for entry in section.get('issues') or []:
+        if not isinstance(entry, dict):
+            continue
+        raw = str(entry.get('issue') or '').strip().lower().replace('-', ' ')
+        if not raw:
+            continue
+        issue = raw.replace(' ', '_') if raw.replace(' ', '_') in CONDITION_SEVERITY else CONDITION_ALIASES.get(raw, 'other')
+        location = str(entry.get('location') or '').strip()[:120]
+        source = str(entry.get('source', '')).strip().lower()
+        photo = re.search(r'\d+', source)
+        source = f'photo {photo.group()}' if 'photo' in source and photo else 'text' if 'text' in source else ''
+        confidence = str(entry.get('confidence', '')).strip().lower()
+        confidence = confidence if confidence in rank else 'low'
+        note = str(entry.get('note') or '').strip()
+        if issue == 'other' and raw not in note.lower():
+            note = '; '.join(filter(None, [raw, note]))
+        key = (issue, location.lower(), source)
+        if key not in found or rank[confidence] > rank[found[key]['confidence']]:
+            found[key] = {'issue': issue, 'severity': CONDITION_SEVERITY[issue], 'location': location,
+                          'source': source, 'confidence': confidence, 'note': note[:300]}
+    issues = sorted(found.values(), key=lambda i: (SEVERITY_ORDER.index(i['severity']), -rank[i['confidence']]))
+    overall = str(section.get('overall') or '').strip().lower()
+    overall = 'issues_seen' if issues else overall if overall in ('no_damage_seen', 'cannot_judge') else 'cannot_judge'
+    return overall, issues, str(section.get('reviewed') or '').strip()[:300]
+
+
+CONDITION_LABELS = {
+    'stain': 'flekk', 'discolouration': 'misfarging', 'pilling': 'nupper', 'fading': 'falmet', 'shine': 'blankslitt',
+    'odour': 'lukt', 'missing_button': 'mangler knapp', 'loose_button': 'løs knapp', 'open_seam': 'åpen søm',
+    'lining_tear': 'rift i fôret', 'repair': 'reparert', 'pocket_damage': 'skadet lomme', 'hole': 'hull',
+    'moth': 'møllskade', 'thinning': 'slitt/tynt', 'fraying': 'frynset', 'felting': 'tovet', 'burn': 'brennmerke',
+    'tear': 'rift', 'other': 'annet'}
+SEVERITY_LABELS = {'structural': '🔴 strukturell skade', 'repairable': '🟠 kan repareres',
+                   'cosmetic': '🟡 kosmetisk', 'unknown': '⚪ uklar'}
+
+
+def condition_text(overall, issues, reviewed=''):
+    """One line for the app: the worst severity first, each issue with place, source and confidence."""
+    if overall is None:
+        return 'ikke vurdert ennå'
+    if not issues:
+        base = ('DeepSeek så ingen skader (grovsjekk, ikke bevis: se bildene og spør om hull og møll)'
+                if overall == 'no_damage_seen' else 'kan ikke vurderes fra bildene')
+        return base + (f' – ikke godt vist: {reviewed}' if reviewed else '')
+    worst = issues[0]['severity']
+    parts = []
+    for i in issues:
+        where = f" {i['location']}" if i['location'] else ''
+        src = i['source'].replace('photo', 'bilde').replace('text', 'teksten') if i['source'] else ''
+        unsure = ', usikkert' if i['confidence'] == 'low' else ''
+        parts.append(f"{CONDITION_LABELS[i['issue']]}{where}" + (f' ({src}{unsure})' if src or unsure else ''))
+    return f"{SEVERITY_LABELS[worst]}: " + '; '.join(parts) + ' (DeepSeek, grovsjekk: kontroller på bildene)'
+
+
 def _download(url):
     r = requests.get(url, headers=BROWSER_HEADERS, timeout=20)
     r.raise_for_status()
@@ -395,7 +507,7 @@ def read_measurements(photos, garment_type, title, text, api_key, model=DEFAULT_
             'model': model,
             'messages': [{'role': 'user', 'content': content}],
             'thinking': {'type': 'disabled'},
-            'max_tokens': 2000,
+            'max_tokens': 3000,
         })
     except requests.RequestException as exc:
         raise AnalysisError(f'could not reach DeepSeek ({type(exc).__name__})') from exc
