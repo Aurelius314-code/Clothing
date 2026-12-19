@@ -423,7 +423,7 @@ def condition_text(overall, issues, reviewed=''):
     if not issues:
         base = ('DeepSeek så ingen skader (grovsjekk, ikke bevis: se bildene og spør om hull og møll)'
                 if overall == 'no_damage_seen' else 'kan ikke vurderes fra bildene')
-        return base + (f' – ikke godt vist: {reviewed}' if reviewed else '')
+        return base + (f' – DeepSeek om bildene: {reviewed}' if reviewed else '')
     worst = issues[0]['severity']
     parts = []
     for i in issues:
