@@ -1,4 +1,5 @@
 """Safe SQLite snapshots, retention, and guarded restore for the local wardrobe database."""
+import gc
 import os
 import sqlite3
 import tempfile
@@ -28,6 +29,19 @@ def _copy(source_uri, target):
     """Copy a database with SQLite's online backup API and close both files."""
     with closing(sqlite3.connect(source_uri, uri=True)) as source, closing(sqlite3.connect(target)) as destination:
         source.backup(destination)
+
+
+def _replace(source, target, attempts=5, wait=0.2):
+    """os.replace, retried briefly: on Windows a virus scanner, the search indexer or OneDrive can hold a file that
+    was just written for a moment (PermissionError, WinError 5 or 32). A file another program keeps open still
+    fails after the last attempt, and the caller reports it."""
+    for attempt in range(attempts):
+        try:
+            return os.replace(source, target)
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(wait * (attempt + 1))
 
 
 def _remove_stale_temporaries(directory, prefix):
@@ -64,7 +78,7 @@ def create_backup(db, directory=None, *, force=False, now=None):
         _copy(f"file:{db.resolve().as_posix()}{read_only}", temporary)
         if not _integrity(temporary):
             raise RuntimeError("SQLite integrity check failed for new backup")
-        os.replace(temporary, target)
+        _replace(temporary, target)
         return target
     finally:
         if os.path.exists(temporary):
@@ -125,7 +139,8 @@ def restore_backup(db, snapshot):
         _copy(f"file:{snapshot.as_posix()}?mode=ro", temporary)
         if not _integrity(temporary):
             raise RuntimeError("Restored database failed integrity check")
-        os.replace(temporary, db)
+        gc.collect()  # a connection that is no longer used but not yet freed would keep the file open on Windows
+        _replace(temporary, db)
         for suffix in ("-wal", "-shm", "-journal"):  # an old journal would be replayed into the restored file
             sidecar = Path(str(db) + suffix)
             if sidecar.exists():
