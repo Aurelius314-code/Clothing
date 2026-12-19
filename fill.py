@@ -28,6 +28,9 @@ GOAL = 10            # finds wanted per target
 MAX_FINDS = 15       # never show more than this many per target
 MAX_CHECKS = 60      # DeepSeek checks per run, all targets together
 MAX_CHECKS_PER_TARGET = 20
+# Measurements that can't be altered and must also be read (when you have a range for them) before a listing
+# counts as a find. A jacket whose back length is unknown may be too short, and that can't be fixed.
+ALSO_REQUIRED = {'jacket': ('back_length',), 'coat': ('back_length',)}
 
 
 def grade(kind, name, value_cm, low=None, high=None):
@@ -50,6 +53,15 @@ def grade(kind, name, value_cm, low=None, high=None):
     return 'near' if off <= rule.near else 'miss'
 
 
+def required(kind, targets):
+    """The measurements that must be read before a listing of this kind can count as a find: the key
+    measurements (fit.KEY) and, for jackets and coats, the back length, each only where you have a range."""
+    wanted = {n for n, rng in targets.get(kind, {}).items()
+              if n in fit.RULES.get(kind, {}) and any(v is not None for v in rng)}
+    key = set(fit.KEY.get(kind, ())) & wanted
+    return key | (set(ALSO_REQUIRED.get(kind, ())) & wanted) if key else set()
+
+
 def status(kind, readings, targets):
     """found / near / miss / unknown for one analysed listing.
 
@@ -57,12 +69,13 @@ def status(kind, readings, targets):
     reading with high or medium confidence counts here, a DeepSeek photo reading included: this only decides
     when to stop checking more listings, it never rejects one. Low-confidence readings are ignored.
     found: every key measurement (fit.KEY) you have a range for is read, and every read measurement is inside
-    your range or alterable by a tailor. near: the only problem is a measurement just outside that can't be
+    your range or alterable by a tailor; for jackets and coats the back length must be read too, since a
+    back that may be too short can't be fixed. near: the only problem is a measurement just outside that can't be
     altered (not counted as a find). miss: a measurement clearly outside. unknown: a key measurement is unread.
     """
     wanted = {n: rng for n, rng in targets.get(kind, {}).items()
               if n in fit.RULES.get(kind, {}) and any(v is not None for v in rng)}
-    key = set(fit.KEY.get(kind, ())) & wanted.keys()
+    key = required(kind, targets)
     if not key:
         return UNKNOWN  # no range set for the key measurements: nothing to count against
     grades = {}
@@ -101,7 +114,7 @@ def count_finds(conn, items, garment_type_for):
         kind = kinds[wid]
         rows = readings.get(item_id, [])
         if item_id not in analysed:
-            key = set(fit.KEY.get(kind, ()))
+            key = required(kind, targets)
             checked = {r[0] for r in rows if r[3] == 'human_verified'}
             if not key or not key <= checked:
                 continue  # the seller's text alone is not a DeepSeek check

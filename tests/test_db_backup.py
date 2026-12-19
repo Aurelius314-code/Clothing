@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -7,14 +8,14 @@ import db_backup
 
 
 def _database(path, value):
-    with sqlite3.connect(path) as conn:
+    with closing(sqlite3.connect(path)) as conn, conn:
         conn.execute("CREATE TABLE IF NOT EXISTS notes (value TEXT)")
         conn.execute("DELETE FROM notes")
         conn.execute("INSERT INTO notes VALUES (?)", (value,))
 
 
 def _value(path):
-    with sqlite3.connect(path) as conn:
+    with closing(sqlite3.connect(path)) as conn, conn:
         return conn.execute("SELECT value FROM notes").fetchone()[0]
 
 

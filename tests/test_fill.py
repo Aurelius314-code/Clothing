@@ -14,8 +14,8 @@ TARGETS = {'knitwear': {'pit_to_pit': (59.0, 62.0), 'length': (68.0, 72.0)},
                       'back_length': (78.0, 81.0)}}
 ITEMS = [{'id': 'K', 'category': 'Knitwear', 'name': 'Jumpers', 'enabled': True},
          {'id': 'J', 'category': 'Tailoring', 'name': 'Sport coats', 'enabled': True}]
-FITS = {'K': [('pit_to_pit', 60.0), ('length', 70.0)], 'J': [('pit_to_pit', 61.0), ('shoulders', 47.0)]}
-MISSES = {'K': [('pit_to_pit', 52.0), ('length', 70.0)], 'J': [('pit_to_pit', 61.0), ('shoulders', 43.0)]}
+FITS = {'K': [('pit_to_pit', 60.0), ('length', 70.0)], 'J': [('pit_to_pit', 61.0), ('shoulders', 47.0), ('back_length', 79.0)]}
+MISSES = {'K': [('pit_to_pit', 52.0), ('length', 70.0)], 'J': [('pit_to_pit', 61.0), ('shoulders', 43.0), ('back_length', 79.0)]}
 
 
 @pytest.fixture
@@ -44,6 +44,9 @@ def add(conn, item_id, target, readings=(), first_seen='2026-12-01'):
     conn.commit()
 
 
+B = ('back_length', 79.0, 'high', 'provisional')   # a back length inside the range
+
+
 def row(name, value, confidence='high', status='provisional'):
     return (name, value, confidence, status)
 
@@ -51,15 +54,17 @@ def row(name, value, confidence='high', status='provisional'):
 # --- judging one checked listing ----------------------------------------------------------------
 
 @pytest.mark.parametrize('readings, expected', [
-    ([row('pit_to_pit', 61), row('shoulders', 47)], fill.FOUND),
-    ([row('pit_to_pit', 62.8), row('shoulders', 47)], fill.FOUND),                 # 0.8 cm too wide: can be taken in
-    ([row('pit_to_pit', 61), row('shoulders', 47), row('sleeve', 68)], fill.FOUND),  # 3 cm too long: can be shortened
+    ([row('pit_to_pit', 61), row('shoulders', 47), B], fill.FOUND),
+    ([row('pit_to_pit', 62.8), row('shoulders', 47), B], fill.FOUND),                 # 0.8 cm too wide: can be taken in
+    ([row('pit_to_pit', 61), row('shoulders', 47), row('sleeve', 68), B], fill.FOUND),  # 3 cm too long: can be shortened
     ([row('pit_to_pit', 61), row('shoulders', 47), row('back_length', 77)], fill.NEAR),  # 1 cm too short: can't be fixed
-    ([row('pit_to_pit', 61), row('shoulders', 47), row('sleeve', 62.5)], fill.FOUND),   # 0.5 cm short: within the fix
+    ([row('pit_to_pit', 61), row('shoulders', 47), row('sleeve', 62.5), B], fill.FOUND),   # 0.5 cm short: within the fix
     ([row('pit_to_pit', 61), row('shoulders', 47), row('sleeve', 59)], fill.MISS),      # 4 cm too short
-    ([row('pit_to_pit', 61), row('shoulders', 48.8)], fill.NEAR),                  # shoulders just outside
+    ([row('pit_to_pit', 61), row('shoulders', 48.8), B], fill.NEAR),                  # shoulders just outside
     ([row('pit_to_pit', 61), row('shoulders', 43)], fill.MISS),
     ([row('pit_to_pit', 61)], fill.UNKNOWN),                                       # shoulders not read
+    ([row('pit_to_pit', 61), row('shoulders', 47)], fill.UNKNOWN),                # back length not read: may be too short
+    ([row('pit_to_pit', 61), row('shoulders', 47), row('back_length', 77.5)], fill.NEAR),  # 0.5 cm short: never a find
     ([row('pit_to_pit', 61), row('shoulders', 43, 'low')], fill.UNKNOWN),           # an uncertain read is ignored
 ])
 def test_status_of_a_checked_jacket(readings, expected):
@@ -172,7 +177,7 @@ def test_too_few_confirmed_sends_more_candidates_until_the_goal(conn):
 def test_unalterable_near_misses_never_fill_the_shortlist(conn):
     add(conn, 'v1|1|0', 'J', FITS['J'])
     add(conn, 'v1|2|0', 'J', FITS['J'])
-    results = {'v1|1|0': FITS['J'] + [('back_length', 77.0)],      # 1 cm too short in the back
+    results = {'v1|1|0': FITS['J'][:2] + [('back_length', 77.0)],      # 1 cm too short in the back
                'v1|2|0': FITS['J'] + [('sleeve', 59.0)]}            # 4 cm too short in the sleeve
     result, calls = run_fill(conn, results, goal=10)
     assert len(calls) == 2

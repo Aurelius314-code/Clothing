@@ -40,11 +40,11 @@ def readings_from_text(text, garment_type):
     they never count against a listing)."""
     names = measure.MEASUREMENTS.get(garment_type, {})
     readings = []
-    for name, (cm, value, unit, raw) in text_measure.parse_detailed(text).items():
+    for name, (cm, value, unit, raw, flat) in text_measure.parse_detailed(text).items():
         key = text_measure.measurement_key(name, garment_type)
         if key not in names:
             continue
-        readings.append({'name': key, 'value_cm': cm, 'raw_value': value, 'raw_unit': unit, 'flat': True,
+        readings.append({'name': key, 'value_cm': cm, 'raw_value': value, 'raw_unit': unit, 'flat': flat,
                          'source': 'text', 'confidence': 'high', 'note': NOTE.format(raw[:80])})
     measure.flag_implausible(readings, garment_type)
     return readings

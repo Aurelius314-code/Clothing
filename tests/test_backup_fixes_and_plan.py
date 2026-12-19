@@ -1,6 +1,7 @@
 """Offline tests: a failed backup never stops the app, restore removes stale side files, and the
 wardrobe plan is grouped by main category."""
 import sqlite3
+from contextlib import closing
 
 import db_backup
 import plan_view
@@ -25,7 +26,7 @@ def test_failed_backup_warns_but_database_still_opens(tmp_path, monkeypatch, cap
 
 def test_restore_removes_an_old_journal(tmp_path):
     db = tmp_path / 'wardrobe.sqlite3'
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn, conn:
         conn.execute('CREATE TABLE notes (value TEXT)')
         conn.execute("INSERT INTO notes VALUES ('kept')")
     snapshot = db_backup.create_backup(db, force=True)
@@ -33,23 +34,23 @@ def test_restore_removes_an_old_journal(tmp_path):
     journal.write_bytes(b'left over from a crash')
     db_backup.restore_backup(db, snapshot)
     assert not journal.exists()
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn, conn:
         assert conn.execute('SELECT value FROM notes').fetchone() == ('kept',)
 
 
 def test_command_line_restore(tmp_path, monkeypatch, capsys):
     db = tmp_path / 'wardrobe.sqlite3'
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn, conn:
         conn.execute('CREATE TABLE notes (value TEXT)')
         conn.execute("INSERT INTO notes VALUES ('old')")
     snapshot = db_backup.create_backup(db, force=True)
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn, conn:
         conn.execute("UPDATE notes SET value='new'")
     monkeypatch.setattr(db_backup, '__file__', str(tmp_path / 'db_backup.py'))
     db_backup._main(['list'])
     assert snapshot.name in capsys.readouterr().out
     db_backup._main(['restore', snapshot.name])
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn, conn:
         assert conn.execute('SELECT value FROM notes').fetchone() == ('old',)
 
 
