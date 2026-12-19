@@ -8,13 +8,16 @@ from its item specifics and description with text_measure (no model call). Each 
 - no:    a key measurement the seller states is clearly outside your range.
 
 The verdict only decides the ORDER of the DeepSeek queue: yes first, then maybe, and no only when asked for
-(--include-text-no). Nothing is rejected or hidden: the seller's number can be wrong, and seller-stated
-measurements raise or lower priority without proving fit (CLAUDE.md). The readings are stored as the seller's
+(--include-text-no). The verdict itself rejects nothing: the seller's number can be wrong, and seller-stated
+measurements raise or lower priority without proving fit (CLAUDE.md). The one exception, at the user's request,
+is hard_miss(): an explicit number that misses by more than a tailor can fix sets the listing aside for good
+(watcher.triage_pending, off with --keep-wrong-sizes), so it is not fetched and discarded again every day. The readings are stored as the seller's
 unverified numbers, so the app shows them and the shortlist ranks by them straight away.
 """
 import re
 from collections import OrderedDict
 
+import fill
 import fit
 import measure
 import shortlist
@@ -58,6 +61,22 @@ def verdict(garment_type, readings, targets):
     if rank == 6:
         return NO, rank
     return MAYBE, rank
+
+
+def hard_miss(garment_type, readings, targets):
+    """'name value cm' for the first measurement the seller states explicitly (high confidence, read from the
+    text with name and unit) that is outside your range by more than a tailor can fix and more than a seller's
+    tape is usually off (fill.grade 'miss'), else None. Used to set such a listing aside for good after the
+    text check, at your request: reading it again every day only to discard it again wastes eBay calls.
+    readings: dicts from readings_from_text()."""
+    wanted = {n: rng for n, rng in targets.get(garment_type, {}).items()
+              if n in fit.RULES.get(garment_type, {}) and any(v is not None for v in rng)}
+    for reading in readings:
+        name = reading['name']
+        if name in wanted and reading.get('confidence') == 'high' and reading.get('value_cm') is not None:
+            if fill.grade(garment_type, name, reading['value_cm'], *wanted[name]) == 'miss':
+                return f"{name} {reading['value_cm']:g} cm"
+    return None
 
 
 def interleave(rows, group_of):
