@@ -190,6 +190,7 @@ with connect() as conn:
     types_by_target = {i['id']: measure.garment_type_for(i) for i in items}
     verdicts = fit.all_verdicts(conn, types)
     fabrics = material.all_statuses(conn)
+    conditions = watcher.all_conditions(conn)
     tab_home, tab_wardrobe, tab_targets, tab_listings, tab_add, tab_fit, tab_search, tab_groups, tab_inspect, tab_europe = st.tabs(
         ['🏠 Oversikt', '🧥 Garderobe', '📐 Mine mål', '🔎 Annonser', '➕ Legg til annonse', '📏 Passform og historikk', '⚙️ Søkefiltre', '🏷️ Gruppeprioritet', '🔗 Inspiser eBay', '🌍 Europeiske markeder'])
 
@@ -560,6 +561,8 @@ with connect() as conn:
                     fabric_from = ', '.join(s.replace('photo', 'bilde').replace('text', 'teksten') for s in fabric_sources)
                     st.markdown(f'Stoff: {material.LABELS[fabric_status]}' + (f' – {md(fabric_text)}' if fabric_text else '')
                                 + (f' ({fabric_from})' if fabric_from else ''))
+                    if iid in conditions:
+                        st.markdown(f'Tilstand: {md(measure.condition_text(*conditions[iid]))}')
                     shown_price = price_text(price, currency, options, current_bid, bid_count)
                     to_sweden = delivery == 'SE'
                     if ship is not None:

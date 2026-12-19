@@ -131,7 +131,8 @@ def _migrate_v04(conn):
 
 
 LISTING_TABLES = ('listings', 'price_history', 'matches', 'listing_reviews', 'listing_photos',
-                  'listing_analysis', 'listing_measurements', 'listing_materials', 'listing_source_snapshots')
+                  'listing_analysis', 'listing_measurements', 'listing_materials', 'listing_source_snapshots',
+                  'listing_condition')
 
 
 def _migrate_v08(conn):
@@ -239,6 +240,15 @@ def connect():
     _add_column(conn, 'listing_analysis', 'materials_read', 'INTEGER NOT NULL DEFAULT 0')
     # The seller's item specifics and description as sent to DeepSeek, shown in the app.
     _add_column(conn, 'listing_analysis', 'listing_text', "TEXT DEFAULT ''")
+    # Condition (holes, stains, wear) read from the photos and text in the same DeepSeek request.
+    # Additive: listings analysed before this have condition_read 0 and are not analysed again for it.
+    conn.execute('''CREATE TABLE IF NOT EXISTS listing_condition (
+        item_id TEXT NOT NULL, issue TEXT NOT NULL, severity TEXT NOT NULL, location TEXT DEFAULT '',
+        source TEXT DEFAULT '', confidence TEXT, note TEXT DEFAULT '')''')
+    conn.execute('CREATE INDEX IF NOT EXISTS listing_condition_item ON listing_condition(item_id)')
+    _add_column(conn, 'listing_analysis', 'condition_read', 'INTEGER NOT NULL DEFAULT 0')
+    _add_column(conn, 'listing_analysis', 'condition_overall', "TEXT DEFAULT ''")
+    _add_column(conn, 'listing_analysis', 'condition_reviewed', "TEXT DEFAULT ''")
     _migrate_v04(conn)
     _migrate_v08(conn)
     _reroute_coats(conn)
@@ -933,6 +943,31 @@ def save_analysis(conn, item_id, photos, readings=None, raw='', error=None, mode
         attempts=listing_analysis.attempts+1, photo_count=excluded.photo_count, model=excluded.model, error='', raw=excluded.raw,
         materials_read=1, listing_text=excluded.listing_text""",
                  (item_id, now, len(photos), model, (raw or '')[:20000], (text or '')[:8000]))
+    condition = measure.parse_condition(raw)
+    if condition is not None:  # a reply without a condition section leaves an earlier reading alone
+        overall, issues, reviewed = condition
+        conn.execute('DELETE FROM listing_condition WHERE item_id=?', (item_id,))
+        conn.executemany('INSERT INTO listing_condition(item_id,issue,severity,location,source,confidence,note) VALUES(?,?,?,?,?,?,?)',
+                         [(item_id, i['issue'], i['severity'], i['location'], i['source'], i['confidence'], i['note']) for i in issues])
+        conn.execute('UPDATE listing_analysis SET condition_read=1, condition_overall=?, condition_reviewed=? WHERE item_id=?',
+                     (overall, reviewed, item_id))
+
+
+def all_conditions(conn):
+    """item_id -> (overall, issues, reviewed) for every listing whose condition has been read."""
+    issues = {}
+    for item_id, issue, severity, location, source, confidence, note in conn.execute(
+            'SELECT item_id,issue,severity,location,source,confidence,note FROM listing_condition'):
+        issues.setdefault(item_id, []).append({'issue': issue, 'severity': severity, 'location': location,
+                                               'source': source, 'confidence': confidence, 'note': note})
+    order, rank = measure.SEVERITY_ORDER, {'high': 3, 'medium': 2, 'low': 1}
+    found = {}
+    for item_id, overall, reviewed in conn.execute(
+            "SELECT item_id,condition_overall,condition_reviewed FROM listing_analysis WHERE condition_read=1"):
+        listed = sorted(issues.get(item_id, []), key=lambda i: (order.index(i['severity']) if i['severity'] in order else 9,
+                                                               -rank.get(i['confidence'], 0)))
+        found[item_id] = (overall, listed, reviewed or '')
+    return found
 
 
 def _unverified_status(source):
