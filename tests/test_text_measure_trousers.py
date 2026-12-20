@@ -37,3 +37,19 @@ def test_trouser_readings_reach_the_text_check_and_total_length_is_not_inseam():
     assert readings == {'waist': 55.9, 'front_rise': 34.3, 'inseam': 81.3}
     jacket = {r['name'] for r in triage.readings_from_text('Pit to pit 25”\nCollar seam to hem 31”', 'jacket')}
     assert jacket == {'pit_to_pit', 'back_length'}
+
+
+def test_label_after_number_does_not_steal_the_next_measurement():
+    assert cm('Shoulders across 20"\nChest across 24"\nLength 31.5"\nSleeve from shoulder 25"') == {
+        'shoulders': 50.8, 'pit_to_pit': 61.0, 'length': 80.0, 'sleeve': 63.5}
+    assert cm('Rückenlänge/back length: ca. 76 cm  Brustweite/chest width: ca. 55 cm  '
+              'Schulterbreite/shoulder width: ca. 47 cm  Ärmellänge/sleeve length: ca. 64 cm') == {
+        'length': 76.0, 'pit_to_pit': 55.0, 'shoulders': 47.0, 'sleeve': 64.0}
+    assert cm('24 in across the chest') == {'pit_to_pit': 61.0}
+
+
+def test_more_seller_wordings():
+    assert cm('25.5" underarm to underarm') == {'pit_to_pit': 64.8}
+    assert cm('Brustweite einfach: 47 cm') == {'pit_to_pit': 47.0}
+    assert cm('Gesamtlänge des Sakkos 70 cm') == {'length': 70.0}
+    assert cm('Length from base of collar: 29.5"') == {'length': 74.9}

@@ -14,12 +14,12 @@ import re
 # the tag, not a measurement. A sleeve measured from the armpit (underarm, inside sleeve) is another
 # convention than the app's shoulder-seam sleeve, so it is not read.
 _NAMES = (
-    ('pit_to_pit', r'(?:arm)?pit[ \t-]*(?:to[ \t-]*)?(?:arm)?pit|p2p|across (?:the )?chest|'
+    ('pit_to_pit', r'(?:arm)?pit[ \t-]*(?:to[ \t-]*)?(?:arm)?pit|under ?arm[ \t-]*to[ \t-]*under ?arm|p2p|across (?:the )?chest|chest across|'
                    r'chest (?:width|flat|laid flat|\(flat\)|\((?:arm)?pit[ \t-]*(?:to[ \t-]*)?(?:arm)?pit\))|'
                    r'(?:bröstvidd|brystvidde)(?: \((?:från |fra )?(?:arm)?h(?:åla|ule) (?:till|til) (?:arm)?h(?:åla|ule)\)| \(?(?:liggande|platt|flat)\)?)?|'
                    r'armhåla till armhåla|armhule til armhule|'
                    # German, French and Italian, for the other European eBay sites
-                   r'achsel[ \t-]*(?:zu|bis)?[ \t-]*achsel|brustbreite|brustweite|'
+                   r'achsel[ \t-]*(?:zu|bis)?[ \t-]*achsel|brustbreite|brustweite einfach|brustweite|'
                    r"(?:d')?aisselle [àa] aisselle|largeur (?:de )?poitrine|"
                    r"(?:da )?ascella[ \t-]*(?:a )?ascella|larghezza (?:del )?petto"),
     ('chest', r'chest'),
@@ -30,10 +30,11 @@ _NAMES = (
                     r'chest circumference|chest (?:all (?:the way )?)?round|chest \((?:all (?:the way )?)?round\)|'
                     r'brustumfang|brustweite|tour de poitrine|circonferenza (?:del )?(?:petto|torace)'),
     ('sleeve', r'shoulder(?: seam)? to (?:the )?(?:end of (?:the )?)?(?:cuff|sleeve)(?: end)?|'
+               r'sleeves?(?: length)? from (?:the )?shoulder(?: seam)?|'
                r'sleeves?(?: length)?(?: \([^)\n]{0,30}\))?|ytterärmslängd|ytterärm|ärmlängd|ermelengde|'
                r'ärmellänge|armlänge|ärmel|longueur (?:de |des )?manches?|manches?|'
                r'lunghezza (?:della |delle )?manic(?:a|he)|manica|maniche'),
-    ('shoulders', r'shoulders?(?: width)?(?: \(?seam to seam\)?)?(?: to shoulder)?'
+    ('shoulders', r'(?<!from )(?<!from the )shoulders?(?: width| across)?(?: \(?seam to seam\)?)?(?: to shoulder)?'
                   r'(?![ \t]*(?:seam[ \t]*)?to[ \t]+(?:the[ \t]+)?(?:end|cuff|sleeve|hem|wrist|bottom))|'
                   r'axelbredd|axel[ \t-]*till[ \t-]*axel|skulderbredde|skulder[ \t-]*til[ \t-]*skulder|'
                   r'schulterbreite|schulter zu schulter|schultern?(?![ \t]*bis)|'
@@ -50,10 +51,11 @@ _NAMES = (
     ('inseam', r'inside leg(?: length)?|inseam|inner leg|innerbenslängd|innerbenlengde|schrittlänge|entrejambe'),
     ('leg_opening', r'width at (?:the )?hem|hem width|leg opening|leg width at hem|bottom width|benvidd(?: nertill)?|'
                     r'benåpning|benöppning|fußweite'),
-    ('length', r'(?:back |overall |total |body |front )?length(?: \([^)\n]{0,30}\))?|collar(?: seam)? to (?:the )?hem|'
+    ('length', r'length from (?:the )?(?:base|bottom) of (?:the )?collar(?: seam)?|'
+               r'(?:back |overall |total |body |front )?length(?: \([^)\n]{0,30}\))?|collar(?: seam)? to (?:the )?hem|'
                r'(?:back of (?:the )?)?neck(?: seam)? to (?:the )?hem|centre back(?: length)?|center back(?: length)?|'
                r'nape to hem|shoulder to hem|top to bottom|längd bak|lengde bak|längd|lengde|rygglängd|rygglengde|'
-               r'gesamtlänge|rückenlänge|länge|longueur(?: totale| dos)?|lunghezza(?: totale| schiena)?'),
+               r'gesamtlänge(?: des (?:sakkos|jacketts|mantels))?|rückenlänge|länge|longueur(?: totale| dos)?|lunghezza(?: totale| schiena)?'),
 )
 _NUMBER = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)(?:[ \t-]+(\d)/(\d))?'
 # A narrow range such as "approx 58 - 59 cm" is read as its middle; a wider one is left out as ambiguous.
@@ -72,8 +74,10 @@ _NOT_A_LETTER = r'(?<![^\W\d_])'
 # "Pit to pit: 24 in" (tried first) and "24 inches pit to pit" / "24 in across the chest", on one line.
 _PATTERNS = [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER}{_RANGE}{_UNIT}', re.IGNORECASE),
               re.compile(rf'{_NUMBER}{_RANGE}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
-                         rf'(?!{_SEPARATOR}\d)', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
+                         rf'(?!{_SEPARATOR}\d)(?=[ \t]*(?:$|[\n,;.)•|·]))', re.IGNORECASE))
              for name, words in _NAMES]
+# Number before name ("24 in across the chest") counts only when the name ends its clause: in "15 in Pit to pit:
+# 20 in" and "76 cm  Brustweite/chest width: 55 cm" the first number belongs to the measurement before.
 _OTHER_SLEEVE = re.compile(r'under ?arm|arm ?pit|inside|inner|inseam|'
                            r"ab achsel|von (?:der )?achsel|innen|sous (?:le )?bras|depuis l'aisselle|"
                            r"dall'ascella|sotto (?:l')?ascella", re.IGNORECASE)
