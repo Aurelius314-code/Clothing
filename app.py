@@ -23,6 +23,8 @@ import style
 import ship_from
 import group_priority
 import listing_inspector
+import luxury
+import luxury_view
 import marketplaces
 import owned_import
 import plan_view
@@ -180,6 +182,8 @@ with connect() as conn:
     names = {i['id']: i['name'] for i in items}
 
     def target_label(wid):
+        if wid == luxury.TARGET:
+            return luxury.TARGET_LABEL
         return 'Ikke tilordnet' if wid is None else names.get(wid, f'{wid} (finnes ikke i wardrobe.json)')
 
     def target_options(current=None):
@@ -191,8 +195,8 @@ with connect() as conn:
     verdicts = fit.all_verdicts(conn, types)
     fabrics = material.all_statuses(conn)
     conditions = watcher.all_conditions(conn)
-    tab_home, tab_wardrobe, tab_targets, tab_listings, tab_add, tab_fit, tab_search, tab_groups, tab_inspect, tab_europe = st.tabs(
-        ['🏠 Oversikt', '🧥 Garderobe', '📐 Mine mål', '🔎 Annonser', '➕ Legg til annonse', '📏 Passform og historikk', '⚙️ Søkefiltre', '🏷️ Gruppeprioritet', '🔗 Inspiser eBay', '🌍 Europeiske markeder'])
+    tab_home, tab_wardrobe, tab_targets, tab_listings, tab_add, tab_fit, tab_search, tab_groups, tab_inspect, tab_europe, tab_dream = st.tabs(
+        ['🏠 Oversikt', '🧥 Garderobe', '📐 Mine mål', '🔎 Annonser', '➕ Legg til annonse', '📏 Passform og historikk', '⚙️ Søkefiltre', '🏷️ Gruppeprioritet', '🔗 Inspiser eBay', '🌍 Europeiske markeder', '✨ Drømmesøk'])
 
     with tab_home:
         st.title('Vintage Wardrobe Watcher')
@@ -1009,3 +1013,6 @@ with connect() as conn:
                                 save_analysis(conn, key, urls[:24], error=str(exc), model=measure.model_name())
                                 conn.commit()
                                 st.error(f'DeepSeek-analysen mislyktes: {exc}')
+
+    with tab_dream:
+        luxury_view.render(price_text, md, safe_url)

@@ -117,6 +117,18 @@ With `--only`, the analysis queue is now restricted to matching wardrobe targets
 
 **Annonser** defaults to candidates not yet purchased/rejected and sorts promising seller-stated dimensions ahead of unknown listings, with heritage title hints as a tiebreaker for knitwear. This ranking is NOT a verified fit verdict or proof of origin, material or quality; the existing traffic lights are unchanged. Low-confidence and AI-only readings do not downrank a listing. Old listings remain in the archive; check availability on the marketplace before buying.
 
+## Dream search by cloth producer (✨ Drømmesøk)
+
+Window-shopping, kept apart from the wardrobe plan. Pick one or more producers (Loro Piana, Fox Brothers, Kiton ...),
+and optionally a garment, and the tab shows matching listings as a picture wall. It first looks through the listings
+already in your database, titles and seller text, which costs nothing. **Hent flere fra eBay** asks eBay for the
+producers you picked, one API call each, and stores the finds as `✨ Drømmesøk` in the archive. They are never
+text-checked or sent to DeepSeek. Sizes are shown regardless unless you turn on *Skjul tydelig feil størrelse*.
+
+The producers are in `luxury_mills.json`; add your own there. The three levels are a judgement, not a measurement, and
+the exchange rates in the file are rough and only used for sorting. A seller naming a producer proves neither the cloth
+nor that the garment is genuine.
+
 ## Tradera
 
 Tradera is searched as well when `TRADERA_APP_ID` and `TRADERA_APP_KEY` are in `.env`. Both are free: make a developer account at https://api.tradera.com/register and create an application there. Tradera allows 10,000 calls a day per method, which is far more than one run uses.

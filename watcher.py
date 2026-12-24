@@ -409,8 +409,9 @@ def get_item(item_id, access_token):
     return r.json()
 
 
-def fetch(query, access_token, limit=100, filters=None, country=None, marketplace=None, sort=None):
-    """Search results for sellers who ship to `country` (default EBAY_SHIP_TO_COUNTRY), with shipping quoted there."""
+def fetch(query, access_token, limit=100, filters=None, country=None, marketplace=None, sort=None, category=None):
+    """Search results for sellers who ship to `country` (default EBAY_SHIP_TO_COUNTRY), with shipping quoted there.
+    category: an eBay category ID to search in, or None for all of them."""
     country = country or _ship_to_country()
     headers = _ebay_headers(access_token, country, marketplace)
     for offset in range(0, limit, 200):
@@ -419,6 +420,8 @@ def fetch(query, access_token, limit=100, filters=None, country=None, marketplac
                   'filter': filters or f'deliveryCountry:{country}'}
         if sort:
             params['sort'] = sort
+        if category:
+            params['category_ids'] = category
         _count_ebay_call(search=True)
         r = requests.get('https://api.ebay.com/buy/browse/v1/item_summary/search', headers=headers, params=params, timeout=45)
         r.raise_for_status()
