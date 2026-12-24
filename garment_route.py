@@ -22,7 +22,7 @@ COATS = (
      r'\bmantel\b|wollmantel|herrenmantel|wintermantel|manteau|pardessus|cappotto|paletot', 'W001'),
     (r'wax(?:ed)? jacket|vaxjacka|vaxad jacka|bedale|beaufort|wachsjacke|veste cir[ée]e|giacca cerata', 'W003'),
 )
-OPT_IN = {'PC001'}  # targets added by an opt-in installer: only routed to when they are in the plan
+OPT_IN = {'PC001', 'RL001'}  # targets added by an opt-in installer: only routed to when they are in the plan
 # Outerwear with no target of its own. "jacka" and "kappa" are Swedish for jacket and coat; a blazer
 # is "kavaj". \b keeps KappAhl (a Swedish shop that also sells blazers) out.
 OUTERWEAR = (r'parka|pea ?coat|pea jacket|caban|bomber|field jacket|fältjacka|utility|workwear|chore jacket|'
