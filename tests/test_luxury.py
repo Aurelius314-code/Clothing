@@ -35,6 +35,8 @@ def test_ambiguous_names_need_context_and_comparisons_do_not_count():
     assert named('Cappello coda di drago wool') == set()
     assert named('Nino Colombo cashmere sweater') == set()
     assert named('Cashmere scarf Loro Piana style') == set()
+    assert named('Luciano Barbera wool blazer') == set()
+    assert named('Luciano Barbera blazer, Carlo Barbera cloth') == {'carlo_barbera'}
     assert named('Jacket like Kiton, cloth by Loro Piana') == {'loro_piana'}
 
 
@@ -50,7 +52,7 @@ def test_garment_kinds():
     kinds = {'Kiton sport coat 42R': 'jacket', 'Loro Piana wool overcoat': 'coat', 'Brioni 3 piece suit': 'suit',
              'Zegna cashmere v neck sweater': 'knitwear', 'Fox Brothers flannel fabric 4 metres': 'cloth',
              'Scabal Herren Cordhose': 'trousers', 'Loro Piana cashmere scarf': 'accessory',
-             'Zegna tweed jacket': 'jacket', 'Kiton': 'other'}
+             'Zegna tweed jacket': 'jacket', 'Maglione Piacenza lana Veste 50': 'knitwear', 'Veste Kiton': 'jacket', 'Kiton': 'other'}
     assert {title: luxury.kind_of(title) for title in kinds} == kinds
 
 
@@ -72,6 +74,24 @@ def test_find_reads_titles_and_seller_text_and_keeps_your_rejections_out(tmp_pat
     assert ids[1] not in {x['item_id'] for x in in_titles}
     mine = luxury.select(listings, CONFIG, {'loro_piana'}, wrong_size=lambda title, kind: None)
     assert [x['item_id'] for x in mine] == [ids[0]]
+
+
+def test_womens_clothes_and_loose_labels_are_left_out_but_dress_trousers_stay():
+    for title in ('Hawico cashmere jumper dress size M', 'Ballantyne cashmere sweater with wool skirt',
+                  'Cartellino tag card Ballantyne cashmere', 'Loro Piana coat womens'):
+        assert CONFIG.excludes(title), title
+    assert not CONFIG.excludes('Zegna wool dress pants 34')
+    assert not CONFIG.excludes('Brioni dress shirt')
+
+
+def test_a_seller_text_listing_many_producers_does_not_count(tmp_path, monkeypatch):
+    with open_db(tmp_path, monkeypatch) as conn:
+        for number, title in enumerate(['Plain blazer', 'Kiton blazer'], 300000000001):
+            watcher.ingest(conn, item(number, title), 'W005')
+            conn.execute("INSERT INTO listing_triage VALUES(?,'ok','2026-01-01',0,'Not Zegna: Kiton Brioni Scabal Dormeuil')",
+                         (f'v1|{number}|0',))
+        found = luxury.find(conn, CONFIG)
+    assert [(x['title'], x['producers']) for x in found] == [('Kiton blazer', {'kiton': luxury.TITLE})]
 
 
 def test_price_order_compares_currencies():

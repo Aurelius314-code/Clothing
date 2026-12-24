@@ -3,7 +3,7 @@
   "groups": {"cloth": "Veverier og stoffhus", "knit": "Kasjmir og strikk", "house": "Luksusmerker (ferdige plagg)"},
   "levels": {"1": "Drøm", "2": "Topp", "3": "God hverdagsluksus"},
   "rough_nok": {"_note": "Grove kurser, bare for å sortere etter pris. Vises aldri som en pris.", "NOK": 1, "GBP": 13.5, "EUR": 11.5, "USD": 10, "SEK": 1.05, "DKK": 1.55, "CHF": 12.5, "PLN": 2.7, "AUD": 6.6, "CAD": 7.2},
-  "exclude_words": ["women", "womens", "woman", "ladies", "lady", "ladys", "damen", "donna", "femme", "dam", "dame", "girls", "boys", "kids", "replica", "inspired"],
+  "exclude_words": ["women", "womens", "woman", "ladies", "lady", "ladys", "damen", "donna", "femme", "dam", "dame", "girls", "boys", "kids", "replica", "inspired", "skirt", "blouse", "twinset", "twin set", "jumper dress", "sweater dress", "knit dress", "dress size", "tag card", "cartellino"],
   "producers": [
     {"id": "loro_piana", "name": "Loro Piana", "group": "cloth", "level": 1, "country": "IT", "words": ["loro piana"], "note": "Italiensk veveri kjent for de fineste råvarene: kasjmir, babykasjmir og vicuña. Lager også egne plagg."},
     {"id": "holland_sherry", "name": "Holland & Sherry", "group": "cloth", "level": 1, "country": "GB", "words": ["holland and sherry", "holland sherry"], "note": "Britisk stoffhus, fast inventar hos skredderne i Savile Row."},
@@ -17,7 +17,7 @@
     {"id": "porter_harding", "name": "Porter & Harding", "group": "cloth", "level": 2, "country": "GB", "words": ["porter and harding", "porter harding"], "note": "Tyngre skotsk tweed for friluftsliv."},
     {"id": "colombo", "name": "Lanificio Colombo", "group": "cloth", "level": 1, "country": "IT", "words": ["lanificio colombo", "luigi colombo", "colombo"], "context": ["cashmere", "kaschmir", "cachemire", "vicuna", "lanificio", "camel", "guanaco", "chinchilla"], "not": ["nino colombo"], "search": "Colombo cashmere", "note": "Spesialist på kasjmir og de sjeldneste fibrene."},
     {"id": "piacenza", "name": "Piacenza", "group": "cloth", "level": 1, "country": "IT", "words": ["piacenza"], "context": ["cashmere", "kaschmir", "cachemire", "wool", "wolle", "lana", "fratelli", "fabric", "cloth", "1733"], "search": "Piacenza cashmere", "note": "Veveri i Biella, sterkt på kasjmir og jakkestoffer."},
-    {"id": "carlo_barbera", "name": "Carlo Barbera", "group": "cloth", "level": 1, "country": "IT", "words": ["carlo barbera", "barbera"], "context": ["carlo", "wool", "cashmere", "lana", "fabric", "cloth"], "not": ["barbera wine"], "search": "Carlo Barbera", "note": "Lite veveri i Biella, kjøpt opp av Kiton."},
+    {"id": "carlo_barbera", "name": "Carlo Barbera", "group": "cloth", "level": 1, "country": "IT", "words": ["carlo barbera", "barbera"], "context": ["carlo", "wool", "cashmere", "lana", "fabric", "cloth"], "not": ["luciano barbera", "barbera wine"], "search": "Carlo Barbera", "note": "Lite veveri i Biella, kjøpt opp av Kiton."},
     {"id": "zegna", "name": "Ermenegildo Zegna", "group": "cloth", "level": 2, "country": "IT", "words": ["zegna"], "note": "Veveri og motehus i ett. Stoffene brukes også av mange andre merker."},
     {"id": "taylor_lodge", "name": "Taylor & Lodge", "group": "cloth", "level": 1, "country": "GB", "words": ["taylor and lodge", "taylor lodge"], "note": "Fin kamgarn fra Huddersfield."},
     {"id": "joshua_ellis", "name": "Joshua Ellis", "group": "cloth", "level": 1, "country": "GB", "words": ["joshua ellis"], "note": "Kasjmir fra Yorkshire, vever også for motehusene."},

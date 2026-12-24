@@ -19,6 +19,7 @@ TARGET = 'LUX'
 TARGET_LABEL = '✨ Drømmesøk'
 MENS_CATEGORY = '260012'  # eBay's "Men" under Clothes, Shoes & Accessories: clothing and accessories
 TITLE, TEXT = 'title', 'text'
+NAME_DROPPING = 4  # a seller text naming this many producers lists search words, not the cloth
 # Automatic rejections because of size (watcher.SIZE_NOTE, TEXT_SIZE_NOTE, TEXT_MISS_NOTE). The dream view can show
 # these; everything else rejected stays out.
 SIZE_REJECTIONS = ('Feil størrelse i ', 'Selgerens mål bommer')
@@ -26,7 +27,7 @@ SIZE_REJECTIONS = ('Feil størrelse i ', 'Selgerens mål bommer')
 # Garment kinds, by words in the normalised title. The first match wins: a "sport coat" is a jacket, not a coat.
 # kind -> (name shown, title words, words for the eBay search)
 KINDS = {
-    'jacket': ('Blazere og jakker', r'sports? ?coats?|sports? ?jackets?|blazers?|sakko|giacca|kavaj|veste|hacking jacket',
+    'jacket': ('Blazere og jakker', r'sports? ?coats?|sports? ?jackets?|blazers?|sakko|giacca|kavaj|hacking jacket',
                '(blazer,"sport coat",jacket)'),
     'suit': ('Dresser', r'suits?|anzug|abito|completo|kostym|costume', 'suit'),
     'coat': ('Frakker', r'\w*coats?|\w*mantel|cappotto|soprabito|manteau|\w*rock|trench|parka', '(overcoat,topcoat,coat)'),
@@ -37,7 +38,7 @@ KINDS = {
     'accessory': ('Skjerf, slips og tilbehør', r'scar(?:f|ves)|ties?|neckties?|gloves?|hats?|caps?|sciarpa|cravatta|schal|krawatte|'
                                                r'halsduk|slips|echarpe|cravate|beanie', '(scarf,tie,gloves)'),
     'cloth': ('Stoff i metervare', r'fabric|suit length|cloth length|metres?|meters?|yards?|\d+m|stoff|tessuto|tyg', None),
-    'other': ('Annet', r'jackets?|jacke|jacka', None),
+    'other': ('Annet', r'jackets?|jacke|jacka|veste', None),
 }
 _KIND_WORDS = [(kind, re.compile(rf'(?<!\w)(?:{words})(?!\w)')) for kind, (_, words, _) in KINDS.items()]
 _KIND_WORDS = [pair for pair in _KIND_WORDS if pair[0] != 'other']
@@ -112,18 +113,26 @@ def _shown(status, notes):
     return status != 'purchased'
 
 
-def find(conn, config):
-    """Every stored listing that names a producer: a list of dicts with the listing's fields, 'kind', and
-    'producers', {producer id: 'title' or 'text'} for where the name was read. Reads the database only."""
+def signature(conn):
+    """Changes when listings or seller texts are added, so names() has something new to read."""
+    return tuple(conn.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
+                 for table in ('listings', 'listing_triage', 'listing_analysis'))
+
+
+def names(conn, config):
+    """{item ID: {producer ID: 'title' or 'text'}} for every stored listing that names a producer, by where the
+    name was read. The slow part of find(): it goes through every title and seller text."""
     likes = [pattern for producer in config.producers for pattern in producer.like()]
     found = {}
 
     def scan(rows, where):
         for item_id, text in rows:
             normalized = brands.normalize(text)
-            for producer in config.producers:
-                if producer.named_in(normalized):
-                    found.setdefault(item_id, {}).setdefault(producer.id, where)
+            named_here = [p.id for p in config.producers if p.named_in(normalized)]
+            if not named_here or (where == TEXT and len(named_here) >= NAME_DROPPING):
+                continue
+            for producer_id in named_here:
+                found.setdefault(item_id, {}).setdefault(producer_id, where)
 
     def named(column):
         return '(' + ' OR '.join([f'{column} LIKE ?'] * len(likes)) + ')'
@@ -131,7 +140,13 @@ def find(conn, config):
     scan(conn.execute(f'SELECT item_id, title FROM listings WHERE {named("title")}', likes), TITLE)
     for table in ('listing_triage', 'listing_analysis'):
         scan(conn.execute(f'SELECT item_id, listing_text FROM {table} WHERE {named("listing_text")}', likes), TEXT)
+    return found
 
+
+def find(conn, config, found=None):
+    """The listings in `found` (default names()) worth showing: a list of dicts with the listing's fields, 'kind'
+    and 'producers'. Reads the database only."""
+    found = names(conn, config) if found is None else found
     listings = []
     ids = list(found)
     for start in range(0, len(ids), 500):

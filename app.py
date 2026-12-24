@@ -1015,4 +1015,4 @@ with connect() as conn:
                                 st.error(f'DeepSeek-analysen mislyktes: {exc}')
 
     with tab_dream:
-        luxury_view.render(conn, price_text, md, safe_url)
+        luxury_view.render(price_text, md, safe_url)

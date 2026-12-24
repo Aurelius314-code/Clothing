@@ -1,6 +1,7 @@
 """The ✨ Drømmesøk tab: listings by cloth producer as a picture wall. The logic is in luxury.py."""
+import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import requests
 import streamlit as st
@@ -19,15 +20,15 @@ ORDERS = {'price': 'Dyreste først', 'level': 'Gjeveste produsent først', 'newe
 
 
 @st.cache_data(show_spinner='Leter etter fine stoffer i databasen ...', max_entries=2)
-def _found(db, db_changed, config_changed):
-    """Cached until the database or the producer list changes, since every click in the app reruns the page."""
-    with watcher.sqlite3.connect(db) as conn:
-        return luxury.find(conn, luxury.load())
+def _names(db, signature, config_changed):
+    """Cached until listings are added or the producer list changes: reading every title takes seconds."""
+    with closing(sqlite3.connect(db)) as conn:
+        return luxury.names(conn, luxury.load())
 
 
-def _listings():
-    stamps = [Path(p).stat().st_mtime_ns for p in (watcher.DB, luxury.CONFIG)]
-    return _found(str(watcher.DB), *stamps)
+def _listings(conn, config):
+    found = _names(str(watcher.DB), luxury.signature(conn), luxury.CONFIG.stat().st_mtime_ns)
+    return luxury.find(conn, config, found)
 
 
 def _photo(url):
@@ -72,10 +73,18 @@ def _card(conn, config, listing, price_text, md, safe_url):
             st.caption('⭐ Lagret')
         elif st.button('⭐ Lagre', key=f"dream_save_{listing['item_id']}"):
             luxury.save(conn, listing['item_id'])
-            st.rerun()
+            st.rerun(scope='fragment')
 
 
-def render(conn, price_text, md, safe_url):
+@st.fragment
+def render(price_text, md, safe_url):
+    """A fragment: a click here reruns only this tab, not the whole app. Reruns can come on another thread than the
+    app's own connection was opened on, so the tab opens its own."""
+    with closing(sqlite3.connect(watcher.DB)) as conn:
+        _render(conn, price_text, md, safe_url)
+
+
+def _render(conn, price_text, md, safe_url):
     st.header('Drømmesøk')
     st.caption('Vindusshopping etter hvem som har laget stoffet. Funnene kommer fra databasen din, og du kan hente flere '
                'fra eBay. At selgeren nevner en produsent, beviser ikke at stoffet er ekte: se etter lappen på bildene.')
@@ -109,7 +118,7 @@ def render(conn, price_text, md, safe_url):
         calls = 'ett oppslag' if len(chosen) == 1 else f'{len(chosen)} oppslag'
         if st.button(f'🔎 Hent flere fra eBay ({calls})', key='dream_search'):
             st.session_state['dream_notice'] = _search_ebay(conn, config, chosen, kind)
-            st.rerun()
+            st.rerun(scope='fragment')
     else:
         st.caption('Velg én eller flere produsenter for å hente nye annonser fra eBay.')
 
@@ -118,7 +127,7 @@ def render(conn, price_text, md, safe_url):
     if my_size and not body_values:
         st.info('Legg inn kroppsmålene under 📐 Mine mål for å skjule feil størrelser.')
     wrong_size = title_size.rejecter(body_values, search_prefilter.load_config()) if body_values else None
-    shown = luxury.select(_listings(), config, set(chosen) or set(offered), set(kinds), order, since, title_only,
+    shown = luxury.select(_listings(conn, config), config, set(chosen) or set(offered), set(kinds), order, since, title_only,
                           wrong_size)
     if not shown:
         st.info('Ingen treff med disse valgene.')
