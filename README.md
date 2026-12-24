@@ -98,6 +98,7 @@ python heritage_knitwear.py --apply           # append HK001; existing plan and 
 python watcher.py --only HK001 --source ebay --limit-per-query 20 --analyze-images --analyze-limit 30
 python peacoat.py                             # preview the pea coat target
 python peacoat.py --apply                     # append PC001 (pea coat) the same way
+python ralph_lauren.py --apply                # append RL001 (vintage Ralph Lauren sport coats) the same way
 ```
 
 For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's Browse API sorts by item origin date). The HK001 defaults include William Lockie camelhair and camel hair searches. If HK001 was installed before those terms were added, append both terms to its existing local search_terms rather than replacing the target. Initial searches retain Best Match; periodically repeat a Best Match search for older unsold stock. Analysis now also reports elapsed seconds and queued listings.
@@ -105,6 +106,8 @@ For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's
 `peacoat.py` works the same way for a pea coat target, PC001 (Outerwear, judged by your coat ranges), with its own `wardrobe.json.before-peacoat.bak`. Once it is in the plan, pea coats that a blazer search finds are moved to it instead of being left out as outerwear, and Tradera uses its Swedish words from `tradera.json`. Without it nothing changes.
 
 **Required title words.** eBay's search also matches the seller's item details ("Style: Pea Coat"), so a pea coat search can bring back overcoats, fleeces and women's coats. A wardrobe target can therefore list words of which one must be in the title (`"require_title_words"` in `wardrobe.json`; whole words, any case). PC001 has pea coat, peacoat, pea jacket, P-coat, pea, reefer, caban, sjömansjacka and 740N; `python peacoat.py --apply` adds the list to an installed PC001 and keeps it if you have edited it. A result without one of the words is moved to another coat target in the plan when its title names one (overcoat, trench), and otherwise left out. Listings already stored are sorted the same way on every run; those left over are marked rejected with a note, unless you have reviewed them. The trade-off: a real pea coat whose title only says "navy double breasted wool coat" is left out too.
+
+`ralph_lauren.py` adds RL001 (Tailoring, judged by your jacket ranges): Ralph Lauren sport coats in corduroy, tweed, flannel and similar cloth. A title must name the brand, a tailored jacket and one of the cloths (`"require_title_groups"`: one word from every list), and none of `"exclude_title_words"`: women's and children's clothes, and the department-store lines Lauren Ralph Lauren, Ralph by Ralph Lauren and Chaps. Remove words from that list to let a line in. With `"collect_stored": true`, listings already found by other jacket searches are added to RL001 on the next run, including `--report-only`, and also stay where they were. "Vintage" is only a search word: a listing's era stays unknown unless its label shows it.
 
 To pause a target, such as the waxed jacket, untick *Aktivt søk* under **Garderobe**: a category search then skips it, and waxed jackets found by blazer searches are left out.
 
