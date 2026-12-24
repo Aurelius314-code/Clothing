@@ -3,7 +3,7 @@
   "groups": {"cloth": "Veverier og stoffhus", "knit": "Kasjmir og strikk", "house": "Luksusmerker (ferdige plagg)"},
   "levels": {"1": "Drøm", "2": "Topp", "3": "God hverdagsluksus"},
   "rough_nok": {"_note": "Grove kurser, bare for å sortere etter pris. Vises aldri som en pris.", "NOK": 1, "GBP": 13.5, "EUR": 11.5, "USD": 10, "SEK": 1.05, "DKK": 1.55, "CHF": 12.5, "PLN": 2.7, "AUD": 6.6, "CAD": 7.2},
-  "exclude_words": ["women", "womens", "woman", "ladies", "lady", "ladys", "damen", "donna", "femme", "dam", "dame", "girls", "boys", "kids", "replica", "inspired", "skirt", "blouse", "twinset", "twin set", "jumper dress", "sweater dress", "knit dress", "dress size", "tag card", "cartellino"],
+  "exclude_words": ["women", "womens", "woman", "ladies", "lady", "ladys", "damen", "donna", "femme", "dam", "dame", "girls", "boys", "kids", "replica", "inspired", "skirt", "blouse", "twinset", "twin set", "tunic", "tag card", "cartellino"],
   "producers": [
     {"id": "loro_piana", "name": "Loro Piana", "group": "cloth", "level": 1, "country": "IT", "words": ["loro piana"], "note": "Italiensk veveri kjent for de fineste råvarene: kasjmir, babykasjmir og vicuña. Lager også egne plagg."},
     {"id": "holland_sherry", "name": "Holland & Sherry", "group": "cloth", "level": 1, "country": "GB", "words": ["holland and sherry", "holland sherry"], "note": "Britisk stoffhus, fast inventar hos skredderne i Savile Row."},

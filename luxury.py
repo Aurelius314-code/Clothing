@@ -45,6 +45,13 @@ _KIND_WORDS = [pair for pair in _KIND_WORDS if pair[0] != 'other']
 _PLAIN_JACKET = re.compile(rf'(?<!\w)(?:{KINDS["other"][1]})(?!\w)')
 
 
+# "Jumper dress size M" is a woman's dress; "dress pants" and "dress shirt" are not.
+_DRESS = re.compile(r'(?<!\w)dress(?! (?:pants?|trousers?|slacks|chinos|shirts?|shoes?|boots?|suits?|coats?|jackets?|blazers?|'
+                    r'scar(?:f|ves)|gloves?|ties?|socks?|belts?|vests?|waistcoats?)(?!\w))(?!\w)')
+# UK 6 to 22 on knitwear is a woman's size; men's knitwear is S to XL or a chest size.
+_WOMENS_UK = re.compile(r'(?<!\w)uk ?(?:6|8|10|12|14|16|18|20|22)(?!\w)')
+
+
 def _any_word(words):
     words = [brands.normalize(word) for word in words or ()]
     return re.compile(r'(?<!\w)(?:' + '|'.join(map(re.escape, words)) + r')(?!\w)') if words else None
@@ -87,7 +94,9 @@ class Config:
         self.excluded = _any_word(data.get('exclude_words'))
 
     def excludes(self, title):
-        return bool(self.excluded and self.excluded.search(brands.normalize(title)))
+        text = brands.normalize(title)
+        return bool((self.excluded and self.excluded.search(text)) or _DRESS.search(text)
+                    or (_WOMENS_UK.search(text) and kind_of(title) == 'knitwear'))
 
     def rough_value(self, price, currency):
         """Price in very rough kroner, for sorting only. None when the price or currency is unknown."""

@@ -78,10 +78,14 @@ def test_find_reads_titles_and_seller_text_and_keeps_your_rejections_out(tmp_pat
 
 def test_womens_clothes_and_loose_labels_are_left_out_but_dress_trousers_stay():
     for title in ('Hawico cashmere jumper dress size M', 'Ballantyne cashmere sweater with wool skirt',
-                  'Cartellino tag card Ballantyne cashmere', 'Loro Piana coat womens'):
+                  'Cartellino tag card Ballantyne cashmere', 'Loro Piana coat womens',
+                  'Barrie cashmere knit panel dress M', 'Hawico jumper tunic', 'Johnstons cardigan size 34/UK6',
+                  'Ballantyne cashmere jumper UK 8'):
         assert CONFIG.excludes(title), title
     assert not CONFIG.excludes('Zegna wool dress pants 34')
     assert not CONFIG.excludes('Brioni dress shirt')
+    assert not CONFIG.excludes('Loro Piana suede loafers UK 8')
+    assert not CONFIG.excludes('Ballantyne cashmere jumper UK 42')
 
 
 def test_a_seller_text_listing_many_producers_does_not_count(tmp_path, monkeypatch):
