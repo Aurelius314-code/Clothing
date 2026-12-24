@@ -601,13 +601,40 @@ def reject_off_target(conn, items=None):
                 conn.execute('INSERT OR IGNORE INTO matches(item_id,wardrobe_id) VALUES(?,?)', (item_id, other))
                 counts['moved'] += 1
             continue
-        note = OFF_TARGET_NOTE.format(', '.join(item['require_title_words'][:3]))
+        words = item.get('require_title_words') or [w for g in item.get('require_title_groups') or [] for w in g]
+        note = OFF_TARGET_NOTE.format(', '.join(words[:3]))
         conn.execute("""INSERT INTO listing_reviews(item_id,status,notes) VALUES(?, 'rejected', ?)
             ON CONFLICT(item_id) DO UPDATE SET status='rejected', notes=excluded.notes
             WHERE listing_reviews.status='unreviewed'""", (item_id, note))
         counts['rejected'] += 1
     conn.commit()
     return counts
+
+
+def collect_stored(conn, items=None):
+    """Listings already stored for another target that also belong to a target with "collect_stored": true in
+    wardrobe.json (ralph_lauren.py): a Polo corduroy blazer a general corduroy search found. They are added to that
+    target and stay in the first one. Only within the same garment type, and not listings marked rejected.
+    Such a target must have title words, or it would take everything. Runs every time. Returns {target: added}."""
+    items = items if items is not None else catalog()
+    kinds_by_id = garment_route.kinds(items)
+    added = {}
+    for item in items:
+        if not (item.get('collect_stored') and item.get('enabled', True) and item.get('require_title_words')):
+            continue
+        same_type = [wid for wid, kind in kinds_by_id.items() if kind == kinds_by_id[item['id']] and wid != item['id']]
+        marks = ','.join('?' * len(same_type))
+        rows = conn.execute(f"""SELECT DISTINCT l.item_id, l.title FROM listings l JOIN matches m ON m.item_id=l.item_id
+            LEFT JOIN listing_reviews r ON r.item_id=l.item_id
+            WHERE m.wardrobe_id IN ({marks}) AND COALESCE(r.status,'unreviewed')<>'rejected'
+            AND NOT EXISTS (SELECT 1 FROM matches own WHERE own.item_id=l.item_id AND own.wardrobe_id=?)""",
+                            (*same_type, item['id'])).fetchall()
+        new = [(item_id, item['id']) for item_id, title in rows if search_prefilter.target_accepts(title, item)]
+        conn.executemany('INSERT OR IGNORE INTO matches(item_id,wardrobe_id) VALUES(?,?)', new)
+        if new:
+            added[item['id']] = len(new)
+    conn.commit()
+    return added
 
 
 def reject_blacklisted(conn):
@@ -1626,6 +1653,8 @@ def main():
         if any(off_target.values()):
             print(f"Required title words (wardrobe.json): {off_target['rejected']} stored listing(s) marked "
                   f"rejected, {off_target['moved']} moved to another coat target")
+        for target, count in collect_stored(conn).items():
+            print(f'{target}: {count} listing(s) already stored for other targets added')
         if args.only:
             try:
                 wardrobe = group_priority.only(catalog(), group_priority.load(), args.only)
