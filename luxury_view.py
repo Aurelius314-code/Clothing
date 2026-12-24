@@ -127,7 +127,7 @@ def render(conn, price_text, md, safe_url):
     if st.session_state.get('dream_page', 1) > pages:
         st.session_state['dream_page'] = pages
     page = min(int(st.number_input('Side', min_value=1, step=1, key='dream_page')), pages) if pages > 1 else 1
-    st.caption(f'{len(shown)} annonser' + (f' · side {page} av {pages}' if pages > 1 else '')
+    st.caption(f"{len(shown)} annonse{'r' if len(shown) != 1 else ''}" + (f' · side {page} av {pages}' if pages > 1 else '')
                + ' · prisrekkefølgen bruker grove valutakurser')
     on_page = shown[(page - 1) * PER_PAGE:page * PER_PAGE]
     for start in range(0, len(on_page), COLUMNS):
