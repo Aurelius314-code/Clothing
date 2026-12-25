@@ -9,7 +9,9 @@ here becomes a measurement or changes the traffic light.
 
 Numbers: trousers by waist label (W42, 42W, 42x32, waist 42) and European size words (storlek 60, Gr. 58,
 taglia 60 ...); jackets, suits, coats and waistcoats by chest label (46R, 48 long, chest 46, 46") and European
-size words. Letters (S ... XXXL) are read for every top, from your chest.
+size words. Letters (S ... XXXL) are read for every top, from your chest. Short and stout sizes are read for
+jackets, coats and waistcoats too: German untersetzt sizes after a size word ("Gr. 29", "Größe 28 untersetzt")
+and Swedish D sizes ("D116"), from size_search.py's untersetzt / sv_d sizes.
 """
 import re
 
@@ -19,6 +21,11 @@ import size_search
 _EU = re.compile(r'\b(?:storlek|stl|strl|str|gr|größe|grösse|groesse|taglia|tg|taille|maat|eu|it|de|c)\.?'
                  r'[ \t:]*(\d{2})\b', re.IGNORECASE)
 _EITHER = re.compile(r'\b(?:size|sz)\.?[ \t:]*(\d{2})\b', re.IGNORECASE)
+# Short and stout sizes: a German untersetzt size after a size word (Gr. 29, Größe 28), a Swedish D size (D116).
+_SHORT = re.compile(r'\b(?:gr|größe|grösse|groesse|size|sz|untersetzt)\.?[ \t:]*(2\d|3[0-6])\b(?![ \t]?(?:cm|mm|"|”|in\b))',
+                    re.IGNORECASE)
+_SHORT_AFTER = re.compile(r'\b(2\d|3[0-6])[ \t]*\(?untersetzt', re.IGNORECASE)
+_SV_D = re.compile(r'\bD[ \t]?(\d{3})\b')
 _TROUSER_INCH = re.compile(r'\bw[ \t]?(\d{2})\b|\b(\d{2})[ \t]?w\b|\b(\d{2})[ \t]?[x/][ \t]?\d{2}\b|'
                            r'\bwaist[ \t:]*(\d{2})\b', re.IGNORECASE)
 _CHEST_INCH = re.compile(r'\b(\d{2})[ \t]?(?:r|s|l|xl|reg|regular|long|short)\b|\bchest[ \t:]*(\d{2})\b|'
@@ -46,6 +53,17 @@ def _numbers(pattern, title):
             for n in (match if isinstance(match, tuple) else (match,)) if n]
 
 
+def short_matches(title, near):
+    """(found, near yours) for short and stout sizes in a title: German untersetzt and Swedish D sizes."""
+    if not near.get('untersetzt'):
+        return False, False
+    german = _numbers(_SHORT, title) + _numbers(_SHORT_AFTER, title)
+    swedish = [n for n in _numbers(_SV_D, title) if 80 <= n <= 160 and n % 4 == 0]
+    mine = set(near['untersetzt']) | {int(d[1:]) for d in near.get('sv_d', [])}
+    found = german + swedish
+    return bool(found), any(n in mine for n in found)
+
+
 def reader(body_values):
     """A function (title, garment type) -> 'yours' / 'other' / None for these body measurements."""
     chest = body_values.get('chest')
@@ -65,6 +83,9 @@ def reader(body_values):
             found |= bool(inch or eu)
             yours |= any(low <= n <= high for n in inch)
             yours |= any(near['eu'][0] <= n <= near['eu'][-1] for n in eu)
+            short_found, short_yours = short_matches(title, near)
+            found |= short_found
+            yours |= short_yours
         if kind in _LETTER_TYPES and letters:
             found_letters = {_LETTERS[m.lower()] for m in _LETTER.findall(title)}
             found |= bool(found_letters)
@@ -159,6 +180,7 @@ def rejecter(body_values, config=None):
                     near_found |= any(ways)
                     if not any(ways):
                         far.append(str(n))
+            near_found |= short_matches(text, near)[1]   # "Gr. 29" untersetzt is your size, never far
         if kind in _LETTER_TYPES and letters:
             found = [_STRICT_LETTERS[m.lower()] for m in _STRICT_LETTER.findall(text)]
             found += [_WORD_LETTER[re.sub(r'[ -]', '', m.lower())] for m in _LETTER_WORDS.findall(text)]
