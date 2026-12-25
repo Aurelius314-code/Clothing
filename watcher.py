@@ -355,8 +355,9 @@ def _ebay_passes(wardrobe_items, regions, sizes_for=None, sites=(), marketplace=
                 if item.get('require_title_words') and extra_words.get(item['id']):
                     item = {**item, 'require_title_words': [*item['require_title_words'], *extra_words[item['id']]]}
                 site_searches += [(item, term) for term in site.get('terms', {}).get(item['id'], [])]
-            if sizes_for:
-                site_searches = size_search.expand(site_searches, sizes_for, 'eu')
+            if sizes_for:  # untersetzt sizes too where the site says "short_sizes": true (eBay DE)
+                site_searches = size_search.expand(site_searches, sizes_for,
+                                                   ('eu', 'untersetzt') if site.get('short_sizes') else 'eu')
             if max_queries:
                 site_searches = site_searches[:max_queries]
             exclude = tuple(site.get('exclude_title_terms', []))
@@ -1494,8 +1495,8 @@ def search_tradera(conn, wardrobe_items, limit_per_query=40, filter_config=None,
     currency, so a GBP limit does not stop SEK listings). Returns counts like the eBay search.
     """
     searches = tradera.searches(wardrobe_items)
-    if sizes_for:  # European size words from your body measurements (size_search.py)
-        searches = size_search.expand(searches, sizes_for, 'eu')
+    if sizes_for:  # European size words from your body measurements (size_search.py), and Swedish D sizes
+        searches = size_search.expand(searches, sizes_for, ('eu', 'sv_d'))
     if max_queries:
         searches = searches[:max_queries]
     stats = {'returned': 0, 'rejected': 0, 'excluded_brand': 0, 'not_a_jacket': 0, 'not_this_target': 0, 'moved': 0,
