@@ -93,7 +93,7 @@ def test_load_sites_reads_the_shipped_file_and_refuses_a_bad_marketplace(tmp_pat
 
 
 def test_shipped_site_terms_name_only_targets_in_the_plan():
-    plan = {item['id'] for item in watcher.catalog()} | {'HK001', 'PC001', 'RL001'}  # the opt-in local targets
+    plan = {item['id'] for item in watcher.catalog()} | {'HK001', 'PC001', 'RL001', 'BN001'}  # the opt-in local targets
     for site in watcher.load_sites():
         assert set(site['terms']) <= plan, site['marketplace']
 

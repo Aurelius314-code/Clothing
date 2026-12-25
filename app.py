@@ -373,7 +373,7 @@ with connect() as conn:
                 must = ' Må være kjent for grønt lys.' if name in fit.KEY[kind] else ''
                 info, low_col, high_col = st.columns([3, 1, 1])
                 info.markdown(f'**{label}**')
-                info.caption(f'{measure.HELP[name]}. {fit.rule_hint(kind, name)}.{must}')
+                info.caption(f'{measure.help_for(kind, name)}. {fit.rule_hint(kind, name)}.{must}')
                 # The fields start empty (value=None) and are filled from the saved targets, because a
                 # field that starts with a number can't be emptied again in the browser.
                 for key, saved in zip((f't_{kind}_{name}_lo', f't_{kind}_{name}_hi'), current.get(name, (None, None))):

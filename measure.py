@@ -19,11 +19,13 @@ BROWSER_HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
 
 # Wardrobe categories in wardrobe.json -> the kind of measurements to look for.
 # Coats are worn over a jacket, so they get their own targets. Accessories, footwear and
-# basics are sold by size, so they are not analysed.
+# basics are sold by size, so they are not analysed, except scarves: their length is read (SCARF_WORDS).
 CATEGORY_TYPES = {'Outerwear': 'coat', 'Tailoring': 'jacket', 'Trousers': 'trousers',
                   'Knitwear': 'knitwear', 'Shirts': 'shirt'}
 TYPE_LABELS = {'jacket': 'Jakker og dresser', 'coat': 'Frakker og yttertøy', 'waistcoat': 'Vester',
-               'trousers': 'Bukser', 'knitwear': 'Strikk', 'shirt': 'Skjorter'}
+               'trousers': 'Bukser', 'knitwear': 'Strikk', 'shirt': 'Skjorter', 'scarf': 'Skjerf'}
+# An accessory target whose name has one of these is a scarf, judged by its length under Mine mål.
+SCARF_WORDS = ('scarf', 'skjerf', 'halsduk', 'muffler')
 
 # Measurement key -> how it is taken, as explained to the model (same method as the measuring sheet).
 MEASUREMENTS = {
@@ -63,6 +65,10 @@ MEASUREMENTS = {
 }
 
 MEASUREMENTS['coat'] = dict(MEASUREMENTS['jacket'])
+MEASUREMENTS['scarf'] = {
+    'length': 'end to end along the scarf laid flat and straight, without the fringes; if the listing or tape '
+              'includes the fringes, or you cannot tell, say so in the note and use confidence "low"',
+}
 
 # Measurements taken across the garment. All-round values are halved so every width is stored flat.
 WIDTHS = {'pit_to_pit', 'waist', 'seat', 'thigh', 'leg_opening'}
@@ -75,6 +81,12 @@ HELP = {'pit_to_pit': 'Rett over fra armhule til armhule, knappet', 'shoulders':
         'thigh': 'Over ett ben, ca. 2,5 cm under skrittet', 'inseam': 'Fra skrittsømmen ned langs innsiden til kanten',
         'leg_opening': 'Rett over benåpningen nederst', 'length': 'Fra høyeste punkt ved kragen rett ned til kanten',
         'collar': 'Kragen brettet ut: fra midten av knappen til ytterenden av knapphullet'}
+HELP_BY_TYPE = {('scarf', 'length'): 'Ende til ende, lagt rett ut, uten frynsene'}
+
+
+def help_for(garment_type, name):
+    """How a measurement is taken for this garment type, for the Mine mål tab."""
+    return HELP_BY_TYPE.get((garment_type, name), HELP[name])
 
 LABELS = {'pit_to_pit': 'Brystvidde', 'shoulders': 'Skulderbredde', 'sleeve': 'Ermelengde',
           'back_length': 'Rygglengde', 'waist': 'Livvidde', 'seat': 'Setevidde',
@@ -87,8 +99,11 @@ EBAY_PHOTO = re.compile(r'^https://i\.ebayimg\.com/(?:thumbs/)?images/g/([^/?#]+
 
 def garment_type_for(wardrobe_item):
     """The measurement type for a wardrobe.json item, or None for things bought by size."""
-    if 'waistcoat' in wardrobe_item.get('name', '').lower():
+    name = wardrobe_item.get('name', '').lower()
+    if 'waistcoat' in name:
         return 'waistcoat'
+    if wardrobe_item.get('category') == 'Accessories' and any(word in name for word in SCARF_WORDS):
+        return 'scarf'
     return CATEGORY_TYPES.get(wardrobe_item.get('category'))
 
 
@@ -462,6 +477,7 @@ PLAUSIBLE_CM = {
                  'inseam': (45, 100), 'leg_opening': (12, 40)},
     'knitwear': {'pit_to_pit': (38, 85), 'length': (48, 100), 'sleeve': (40, 100), 'shoulders': (30, 70)},
     'shirt': {'collar': (33, 53), 'pit_to_pit': (38, 85), 'sleeve': (50, 100), 'back_length': (60, 100)},
+    'scarf': {'length': (100, 300)},
 }
 IMPLAUSIBLE_NOTE = 'usannsynlig verdi ({value:g} cm) – sjekk enheten og om målet er flatt eller rundt'
 
