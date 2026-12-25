@@ -233,3 +233,22 @@ def test_backlog_is_read_before_this_runs_new_listings(conn):
     assert list(order) == ['backlog: your size, elsewhere', 'backlog: no size in the title, elsewhere',
                            'new: your size, elsewhere']
     assert [j[0] for j in watcher.pending_triage(conn, 10)][0] == 'v1|1|0'   # without it: newest first, as before
+
+
+# --- Short and stout sizes are read as yours, never as far ---------------------------------------------
+_STOUT = {'chest': 121.0, 'trouser_waist': 112.0}  # synthetic: EU 60/62, untersetzt 29/30/31
+
+
+def test_untersetzt_and_d_sizes_read_as_yours():
+    read = title_size.reader(_STOUT)
+    assert read('Cord Sakko Herren Gr. 30 braun', 'jacket') == 'yours'
+    assert read('Tweed Sakko 31 untersetzt', 'jacket') == 'yours'
+    assert read('Manchesterkavaj D120 brun', 'jacket') == 'yours'
+    assert read('Sakko Gr. 25 untersetzt', 'jacket') == 'other'
+    assert read('Cordhose Gr. 29', 'trousers') != 'yours'
+
+
+def test_untersetzt_size_is_never_rejected_as_far():
+    reject = title_size.rejecter(_STOUT)
+    assert reject('Sakko Gr. 30 untersetzt size S', 'jacket') is None
+    assert reject('Cord Sakko Gr. 30', 'jacket') is None

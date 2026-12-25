@@ -1,8 +1,9 @@
 {
-  "_about": "Other European eBay sites, searched in the 'sites' pass (watcher.py --regions, default gb,eu,sites,world) after the UK and EU passes on eBay UK and before the worldwide one. Each site is searched only for sellers in its own country ('country', default the marketplace's: EBAY_DE -> DE), sent to your delivery country, with these local-language terms per wardrobe ID (targets without terms here are not searched on that site). European size words (size_search.py) are added as on Tradera. 'exclude_title_terms' are added to search_filters.json's for that site (substring match, any case). 'require_title_words' adds local words to a target's own list (wardrobe.json), so a target that requires English words still accepts local titles.",
+  "_about": "Other European eBay sites, searched in the 'sites' pass (watcher.py --regions, default gb,eu,sites,world) after the UK and EU passes on eBay UK and before the worldwide one. Each site is searched only for sellers in its own country ('country', default the marketplace's: EBAY_DE -> DE), sent to your delivery country, with these local-language terms per wardrobe ID (targets without terms here are not searched on that site). European size words (size_search.py) are added as on Tradera; 'short_sizes': true adds the German untersetzt sizes too (54 -> 27). 'exclude_title_terms' are added to search_filters.json's for that site (substring match, any case). 'require_title_words' adds local words to a target's own list (wardrobe.json), so a target that requires English words still accepts local titles.",
   "sites": [
     {
       "marketplace": "EBAY_DE",
+      "short_sizes": true,
       "name": "eBay DE",
       "exclude_title_terms": ["damen", "frauen", "kinder", "mädchen"],
       "require_title_words": {"PC001": ["colani", "cabanjacke", "caban jacke", "marinejacke", "pea coat", "peacoat"],
