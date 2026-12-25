@@ -934,11 +934,11 @@ def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None, 
     reviewed = {row[0] for row in conn.execute("SELECT item_id FROM listing_reviews WHERE status='saved'")}
     stopped = None
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(_fetch_full, item_id, title, access_token, item_id not in reviewed, False): (item_id, kind)
+        futures = {pool.submit(_fetch_full, item_id, title, access_token, item_id not in reviewed, False): (item_id, kind, title)
                    for item_id, title, kind in jobs}
         protected = {row[0] for row in conn.execute("SELECT item_id FROM listing_reviews WHERE status<>'unreviewed'")}
         for done, future in enumerate(as_completed(futures), 1):
-            item_id, kind = futures[future]
+            item_id, kind, title = futures[future]
             try:
                 photos, text = future.result()
             except brands.Excluded as exc:
@@ -964,7 +964,7 @@ def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None, 
             except (requests.RequestException, tradera.TraderaError):
                 stats['failed'] += 1  # a network error is not an ended listing: checked again next run
                 continue
-            readings = triage.readings_from_text(text, kind)
+            readings = triage.readings_from_text(text, kind, title)
             _save_triage(conn, item_id, 'ok', readings, text, photos)
             verdict, _ = triage.verdict(kind, [(r['name'], r['value_cm'], r['confidence'], 'seller_unverified')
                                                for r in readings], targets)

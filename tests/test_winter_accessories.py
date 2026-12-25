@@ -114,3 +114,16 @@ def test_bn001_and_long_scarf_terms_reach_an_installed_plan(tmp_path):
     by_id = {i['id']: i for i in json.loads(path.read_text(encoding='utf-8'))['items']}
     assert by_id['BN001']['search_terms'][0] == 'my beanie term' and 'black wool beanie' in by_id['BN001']['search_terms']
     assert {'long black cashmere scarf', 'purple cashmere scarf'} <= set(by_id['W028']['search_terms'])
+
+
+def test_scarf_length_written_as_dimensions_in_the_title_is_read():
+    [reading] = triage.readings_from_text('Item specifics: Material: Cashmere', 'scarf', 'Medici cashmere scarf 200x44 cm')
+    assert (reading['value_cm'], reading['confidence']) == (200.0, 'high')
+    [reading] = triage.readings_from_text('Size 30 × 180 cm', 'scarf')
+    assert reading['value_cm'] == 180.0
+    assert triage.readings_from_text('Scarf 72 x 12"', 'scarf')[0]['value_cm'] == 182.9
+    assert triage.readings_from_text('Scarf 200x44', 'scarf') == []  # no unit
+    assert triage.readings_from_text('Scarf 200x30 cm, also 160x30 cm', 'scarf') == []  # conflict
+    assert triage.readings_from_text('Cardigan 200x44 cm', 'knitwear') == []  # only scarves
+    [reading] = triage.readings_from_text('Fringed scarf', 'scarf', 'Wool scarf 180 x 30 cm')
+    assert reading['confidence'] == 'low'  # may include the fringes
