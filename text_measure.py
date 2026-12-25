@@ -124,6 +124,27 @@ def parse_detailed(text, garment_type=None):
     return found
 
 
+# "200 x 30 cm", "72x12 in", "180 × 25cm": a scarf's length and width written without names. Only with a unit.
+_DIMENSIONS = re.compile(r'(?<![\d.,])(\d{1,3}(?:[.,]\d)?)[ \t]*(?:cm)?[ \t]*[x×*][ \t]*(\d{1,3}(?:[.,]\d)?)[ \t]*'
+                         r'(cm\b|in\b|inch(?:es)?\b|"|”|″)', re.IGNORECASE)
+
+
+def scarf_length(text):
+    """(length in cm, value as written, unit, text read) from "200 x 30 cm" in text, or None. The longer side is
+    the length. Values outside the scarf bounds, or two different lengths in the text, are not read."""
+    low, high = TYPE_BOUNDS_CM['scarf']['length']
+    found = {}
+    for match in _DIMENSIONS.finditer(text or ''):
+        first, second, unit = match.groups()
+        value = max(float(first.replace(',', '.')), float(second.replace(',', '.')))
+        cm = _to_cm(f'{value:g}', unit)
+        if low <= cm <= high:
+            found.setdefault(cm, (cm, value, 'cm' if unit.lower().startswith('c') else 'in', match.group(0).strip()))
+    if len({round(cm) for cm in found}) != 1:
+        return None  # none, or a conflict: never silently chosen
+    return next(iter(found.values()))
+
+
 def parse_measurements(text):
     """{name: (cm, text read)}: parse_detailed without the value and unit as written."""
     return {name: (cm, raw) for name, (cm, value, unit, raw, flat) in parse_detailed(text).items()}

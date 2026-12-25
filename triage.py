@@ -40,7 +40,7 @@ _WITHOUT_FRINGE = re.compile(r'(?:excl\w*|excluding|without|not including|plus|\
                              re.IGNORECASE)
 
 
-def readings_from_text(text, garment_type):
+def readings_from_text(text, garment_type, title=''):
     """The seller's measurements as readings in the format watcher.save_analysis uses. Only measurements the
     garment type has are kept; values outside the plausible range for the type are marked low confidence (so
     they never count against a listing)."""
@@ -52,13 +52,25 @@ def readings_from_text(text, garment_type):
             continue
         reading = {'name': key, 'value_cm': cm, 'raw_value': value, 'raw_unit': unit, 'flat': flat,
                    'source': 'text', 'confidence': 'high', 'note': NOTE.format(raw[:80])}
-        if garment_type == 'scarf' and _FRINGE.search(text) and not _WITHOUT_FRINGE.search(text):
-            # The length may include the fringes: not counted for or against the listing.
-            reading['confidence'] = 'low'
-            reading['note'] += '; usikkert om lengden er med eller uten frynser'
+        if garment_type == 'scarf':
+            _flag_fringes(reading, text)
         readings.append(reading)
+    if garment_type == 'scarf' and not any(r['name'] == 'length' for r in readings):
+        dimensions = text_measure.scarf_length(f'{title}\n{text}')
+        if dimensions:
+            cm, value, unit, raw = dimensions
+            readings.append({'name': 'length', 'value_cm': cm, 'raw_value': value, 'raw_unit': unit, 'flat': True,
+                             'source': 'text', 'confidence': 'high', 'note': NOTE.format(raw[:80])})
+            _flag_fringes(readings[-1], f'{title}\n{text}')
     measure.flag_implausible(readings, garment_type)
     return readings
+
+
+def _flag_fringes(reading, text):
+    """A scarf length that may include the fringes is not counted for or against the listing."""
+    if _FRINGE.search(text) and not _WITHOUT_FRINGE.search(text):
+        reading['confidence'] = 'low'
+        reading['note'] += '; usikkert om lengden er med eller uten frynser'
 
 
 def verdict(garment_type, readings, targets):
