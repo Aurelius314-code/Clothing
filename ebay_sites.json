@@ -54,6 +54,7 @@
         "W046": ["Henley Shirt Herren langarm"],
         "W047": ["Ledersneaker Herren weiß"],
         "HK001": ["William Lockie Pullover", "Johnstons Kaschmir Pullover", "Ballantyne Kaschmir Pullover", "Pringle Kaschmir Pullover"],
+        "RL001": ["Ralph Lauren Cord Sakko", "Ralph Lauren Tweed Sakko"],
         "PC001": ["Colani Jacke Herren", "Cabanjacke Wolle Herren"]
       }
     },
@@ -109,6 +110,7 @@
         "W046": ["henley manches longues homme"],
         "W047": ["baskets cuir homme blanc"],
         "HK001": ["William Lockie pull", "Johnstons cachemire pull", "Ballantyne cachemire", "Pringle cachemire pull"],
+        "RL001": ["Ralph Lauren blazer velours côtelé homme", "Ralph Lauren blazer tweed homme"],
         "PC001": ["caban laine homme", "caban marine homme"]
       }
     },
@@ -164,6 +166,7 @@
         "W046": ["henley manica lunga uomo"],
         "W047": ["sneakers pelle uomo bianche"],
         "HK001": ["William Lockie maglione", "Johnstons cashmere maglione", "Ballantyne cashmere", "Pringle cashmere maglione"],
+        "RL001": ["Ralph Lauren blazer velluto coste uomo", "Ralph Lauren blazer tweed uomo"],
         "PC001": ["peacoat uomo lana", "caban uomo lana"]
       }
     }

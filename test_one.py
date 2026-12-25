@@ -53,4 +53,6 @@ for r in readings:
           f"{'flat' if r['flat'] else 'round'})  {r['source']}, {r['confidence']}  {r['note']}")
 if not readings:
     print('  No measurements found.')
+condition = measure.parse_condition(raw)
+print('\nCondition: ' + measure.condition_text(*condition) if condition else '\nCondition: not in the reply')
 print('\nRaw reply from DeepSeek:\n' + raw)

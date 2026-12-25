@@ -93,7 +93,7 @@ def test_load_sites_reads_the_shipped_file_and_refuses_a_bad_marketplace(tmp_pat
 
 
 def test_shipped_site_terms_name_only_targets_in_the_plan():
-    plan = {item['id'] for item in watcher.catalog()} | {'HK001', 'PC001', 'BN001'}  # the opt-in local targets
+    plan = {item['id'] for item in watcher.catalog()} | {'HK001', 'PC001', 'RL001', 'BN001'}  # the opt-in local targets
     for site in watcher.load_sites():
         assert set(site['terms']) <= plan, site['marketplace']
 
@@ -126,8 +126,9 @@ def test_text_measurements_in_german_french_and_italian():
     assert cm(italian) == {'pit_to_pit': 64.0, 'shoulders': 51.0, 'sleeve': 63.0, 'length': 81.0}
 
 
-def test_sleeves_measured_from_the_armpit_and_circumferences_are_not_read():
+def test_sleeves_measured_from_the_armpit_are_not_read_and_circumferences_are_halved():
     assert 'sleeve' not in text_measure.parse_measurements('Ärmellänge ab Achsel: 48 cm')
     assert 'sleeve' not in text_measure.parse_measurements("Manches depuis l'aisselle : 47 cm")
-    assert 'pit_to_pit' not in text_measure.parse_measurements('Brustweite: 116 cm')    # all the way round: too big to be flat
+    # all the way round (too big to be flat on a man's garment): halved to the flat width
+    assert text_measure.parse_measurements('Brustweite: 116 cm')['pit_to_pit'][0] == 58.0
     assert text_measure.parse_measurements('Schulter bis Saum: 80 cm').get('shoulders') is None

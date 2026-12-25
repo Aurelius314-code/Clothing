@@ -40,7 +40,15 @@ Before every `--analyze-images` run (or alone with `--text-check`), the app fetc
 
 **The photo analysis never reads an eBay thumbnail alone.** It fetches the full listing first. If eBay refuses (429: the day's calls are used) the analysis stops; if the listing can't be fetched for another reason it stays in the queue; without eBay access at all, eBay listings wait. Only a listing that has ended (eBay 404) is read from the photos stored before, and it's then marked as ended so it isn't fetched again. Analyses saved without the full eBay listing (before this rule) are queued once more.
 
-`--text-check-limit` (default 500) caps how many listings are checked per run. A network error is not treated as an ended listing (it is checked again next run), and eBay's "slow down" answer (429) stops the check until the next run. On a copy of a real database with 1,015 analysed listings, `python eval/triage_benchmark.py` found that the first 80 analyses in the new order reach 19 of the 31 fits (5–6 in newest-first order), 264 listings (26%) would not have been sent, and none of those 264 was a fit. Most sellers give measurements only in photos, so most listings stay *maybe*; the size label ordering is what helps there.
+### Saving eBay calls: wrong sizes set aside, budget shared
+
+eBay allows 5,000 calls a day. Three rules keep them for listings worth reading:
+
+- **Wrong size, never fetched.** With body measurements under **Mine mål**, a title that shows *only* sizes clearly far from yours ("extra small" when you wear L, a 46R jacket when you wear 38–40, W40 trousers when you wear W32–34) is not stored by the search, and stored listings not measured yet with such a title are marked rejected at the start of every run (`title_size.rejecter`). Unclear words are not read as sizes ("small check", "1940s", "30 inch length", "waist 42 cm"), one size near yours anywhere in the title keeps the listing, a title with no size is kept, and letters one step off are kept (vintage runs small). The gaps (`letter_gap` 2 steps, `inch_gap` 3 inches, `eu_gap` 4 European sizes) can be changed with a `"size_reject"` object in `search_filters.json`, for example `"size_reject": {"inch_gap": 4}`, or `{"enabled": false}`.
+- **Read once, then set aside for good.** The text check fetches each listing once. Afterwards a listing is marked rejected when its *Size* field shows only a size clearly far from yours and the text states no measurement, or when a measurement the seller states explicitly (name and unit) misses your range by more than a tailor can alter and more than a seller's tape is usually off. A rejected listing is never text-checked, analysed, stored or matched again when a search finds it; the note in **Annonser** says why, and you can undo it there. Listings you have saved or reviewed are never touched. `--keep-wrong-sizes` turns all of this off for a run. This is a deliberate exception to "seller numbers only change priority": reading such listings every day only to discard them costs calls.
+- **Budget shared.** When a run also reads listings (`--text-check`, `--fill-to`, `--analyze-images`), the searches may use only `--search-share` (default 0.3) of `--max-ebay-calls`; the search stops there and the rest goes to the text check, keeping enough for the DeepSeek checks (`--fill-checks` or `--analyze-limit`). The backlog (listings found before this run) is read before the listings this run found. `--search-share 1` removes the cap. The search passes run Europe first (UK, EU countries, other eBay sites, worldwide), so a small share can leave the worldwide pass for a later run.
+
+`--text-check-limit` caps how many listings are checked per run; by default it is what the eBay budget leaves (500 without a budget). A network error is not treated as an ended listing (it is checked again next run), and eBay's "slow down" answer (429) stops the check until the next run. On a copy of a real database with 1,015 analysed listings, `python eval/triage_benchmark.py` found that the first 80 analyses in the new order reach 19 of the 31 fits (5–6 in newest-first order), 264 listings (26%) would not have been sent, and none of those 264 was a fit. Most sellers give measurements only in photos, so most listings stay *maybe*; the size label ordering is what helps there.
 
 With `--analyze-images`, each listing found for a jacket, coat, trousers, knitwear or shirt is read once by DeepSeek:
 
@@ -51,7 +59,18 @@ With `--analyze-images`, each listing found for a jacket, coat, trousers, knitwe
 - In the same request DeepSeek reads the fabric composition: from care and composition labels in the photos, and from the item specifics and description ("Material: Polyester"). Only the outer fabric counts; a polyester lining is fine. Each listing gets one of 🟢 *Naturfiber*, 🟡 *Med viskose e.l.*, 🔴 *Syntetisk* (any polyester, nylon, acrylic, elastane … in the outer fabric) or ⚪ *Stoff ukjent – sjekk lappen*. **Annonser** hides synthetic listings by default; change the *Stoff* filter to see them.
 - The seller's description and item specifics are saved with the analysis; **Vis selgerens beskrivelse** on the listing shows them.
 
-Each run analyses at most 100 listings, in the text-check order above (`--analyze-limit 200` to change it). Listings already analysed are not sent again (except once more for the fabric, if they were analysed before fabric reading was added), rejected listings are skipped, and accessories, shoes and basics are left out because they are bought by size. A failed analysis is shown in the app and retried on the next run, up to 3 times. A wrong key or an empty DeepSeek balance stops the analysis with a message.
+Each run analyses at most 100 listings, in the text-check order above (`--analyze-limit 200` to change it). Listings already analysed are not sent again (except once more for the fabric, if they were analysed before fabric reading was added), rejected listings are skipped (and never read again, see above), and accessories, shoes and basics are left out because they are bought by size. A failed analysis is shown in the app and retried on the next run, up to 3 times. A wrong key or an empty DeepSeek balance stops the analysis with a message.
+
+### Fill each target to 10 checked finds (`--fill-to`)
+
+```
+python watcher.py --only W005,W006 --fill-to          # search, text check, then DeepSeek until 10 finds per target
+python watcher.py --report-only --fill-to 12 --fill-checks 40
+```
+
+Instead of a fixed `--analyze-limit`, `--fill-to N` (default 10, at most 15) works per wardrobe target in rounds (`fill.py`): it counts the target's *finds*, sends as many of its next best candidates to DeepSeek as it still lacks (text-check *yes* first, then *maybe*), counts again, and stops when the target has N finds or no candidates left. A find is a listing DeepSeek has read (or you have measured yourself) whose key measurements are all read and where every read measurement is inside your range under **Mine mål** or within what a tailor can usually alter. A measurement that can't be altered (shoulders, back length, knitwear) that is even slightly outside never counts: fewer finds rather than ones that are too short. Finds are discovery results, not verified fit, and nothing is rejected.
+
+Caps: `--fill-checks` (default 60 DeepSeek checks per run, all targets) and `--fill-checks-per-target` (default 20), plus the eBay call budget (`--max-ebay-calls`, one full-listing call per check). The run prints, per target, how many finds it has, how many were just outside, how many were checked, and why it stopped. A failed listing is not retried in the same run; text-check *no* listings are only used with `--include-text-no`.
 
 `--only` narrows a search to some wardrobe targets, by ID (`W044`) or by category (`Knitwear`), comma-separated. A category searches the targets in it that you still want; a target named by ID is searched even if you already own enough of it, so you can look for one more without changing the plan.
 
@@ -79,6 +98,7 @@ python heritage_knitwear.py --apply           # append HK001; existing plan and 
 python watcher.py --only HK001 --source ebay --limit-per-query 20 --analyze-images --analyze-limit 30
 python peacoat.py                             # preview the pea coat target
 python peacoat.py --apply                     # append PC001 (pea coat) the same way
+python ralph_lauren.py --apply                # append RL001 (vintage Ralph Lauren sport coats) the same way
 python winter_accessories.py --apply          # append BN001 (beanie), more hat/scarf/glove terms
 python watcher.py --only BN001,W026,W028,W029,W030,W031 --source ebay
 ```
@@ -91,6 +111,8 @@ For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's
 
 **Required title words.** eBay's search also matches the seller's item details ("Style: Pea Coat"), so a pea coat search can bring back overcoats, fleeces and women's coats. A wardrobe target can therefore list words of which one must be in the title (`"require_title_words"` in `wardrobe.json`; whole words, any case). PC001 has pea coat, peacoat, pea jacket, P-coat, pea, reefer, caban, sjömansjacka and 740N; `python peacoat.py --apply` adds the list to an installed PC001 and keeps it if you have edited it. A result without one of the words is moved to another coat target in the plan when its title names one (overcoat, trench), and otherwise left out. Listings already stored are sorted the same way on every run; those left over are marked rejected with a note, unless you have reviewed them. The trade-off: a real pea coat whose title only says "navy double breasted wool coat" is left out too.
 
+`ralph_lauren.py` adds RL001 (Tailoring, judged by your jacket ranges): Ralph Lauren sport coats in corduroy, tweed, flannel and similar cloth. A title must name the brand, a tailored jacket and one of the cloths (`"require_title_groups"`: one word from every list), and none of `"exclude_title_words"`: women's and children's clothes, and the department-store lines Lauren Ralph Lauren, Ralph by Ralph Lauren and Chaps. Remove words from that list to let a line in. With `"collect_stored": true`, listings already found by other jacket searches are added to RL001 on the next run, including `--report-only`, and also stay where they were. "Vintage" is only a search word: a listing's era stays unknown unless its label shows it.
+
 To pause a target, such as the waxed jacket, untick *Aktivt søk* under **Garderobe**: a category search then skips it, and waxed jackets found by blazer searches are left out.
 
 The installer creates a local `wardrobe.json.before-heritage.bak` (a later reinstall gets `-2`, `-3` and so on; no backup is overwritten) and does not replace any existing targets. Adjust the wanted quantity or disable the new target under **Garderobe**. The 20 brand/garment queries deliberately omit unreliable size and vintage filters; they do not prove the garment is fine-gauge or British-made. For Tradera, add Swedish terms in your local `tradera.json` if desired. The new target is broad and may overlap existing knitwear targets; avoid counting the same garment twice in the plan.
@@ -98,6 +120,18 @@ The installer creates a local `wardrobe.json.before-heritage.bak` (a later reins
 With `--only`, the analysis queue is now restricted to matching wardrobe targets (including report-only runs), and skips purchased/rejected listings. Knitwear-only runs use heritage brand/fibre title hints from the existing brands.json as a tiebreaker within the text-check order (cashmere, merino, Geelong, lambswool and camel hair count; "pure new wool" does not, since it says nothing about fineness; an edited brands.json is picked up without a restart). `--source` selects the search provider, not the analysis provider. The analysis limit still caps the number of attempted listings, not individual image requests.
 
 **Annonser** defaults to candidates not yet purchased/rejected and sorts promising seller-stated dimensions ahead of unknown listings, with heritage title hints as a tiebreaker for knitwear. This ranking is NOT a verified fit verdict or proof of origin, material or quality; the existing traffic lights are unchanged. Low-confidence and AI-only readings do not downrank a listing. Old listings remain in the archive; check availability on the marketplace before buying.
+
+## Dream search by cloth producer (✨ Drømmesøk)
+
+Window-shopping, kept apart from the wardrobe plan. Pick one or more producers (Loro Piana, Fox Brothers, Kiton ...),
+and optionally a garment, and the tab shows matching listings as a picture wall. It first looks through the listings
+already in your database, titles and seller text, which costs nothing. **Hent flere fra eBay** asks eBay for the
+producers you picked, one API call each, and stores the finds as `✨ Drømmesøk` in the archive. They are never
+text-checked or sent to DeepSeek. Sizes are shown regardless unless you turn on *Skjul tydelig feil størrelse*.
+
+The producers are in `luxury_mills.json`; add your own there. The three levels are a judgement, not a measurement, and
+the exchange rates in the file are rough and only used for sorting. A seller naming a producer proves neither the cloth
+nor that the garment is genuine.
 
 ## Tradera
 

@@ -78,12 +78,21 @@ def _words(text):
     return ' ' + re.sub(r'[\W_]+', ' ', (text or '').casefold()).strip() + ' '
 
 
+def _has_any(text, words):
+    return any(_words(str(word)) in text for word in words if str(word).strip())
+
+
 def target_accepts(title, wardrobe_item):
-    """A wardrobe target can list title words of which one must appear ("require_title_words" in wardrobe.json,
-    e.g. pea coat). eBay's search also matches the seller's item details ("Style: Pea Coat"), so a navy overcoat
-    can come back from a pea coat search. Targets without the list accept every title. Whole words, any case."""
-    required = [w for w in (wardrobe_item or {}).get('require_title_words') or [] if str(w).strip()]
-    if not required:
-        return True
+    """Whether a listing title fits the wardrobe target's own title rules in wardrobe.json. Whole words, any case.
+
+    require_title_words: one of these must appear (pea coat). eBay's search also matches the seller's item details
+    ("Style: Pea Coat"), so a navy overcoat can come back from a pea coat search.
+    require_title_groups: lists of words; one word from every list must appear (a cloth and a jacket word).
+    exclude_title_words: none of these may appear (women's).
+    Targets without these accept every title."""
+    item = wardrobe_item or {}
     text = _words(title)
-    return any(_words(str(word)) in text for word in required)
+    groups = [item.get('require_title_words') or [], *(item.get('require_title_groups') or [])]
+    if any(any(str(w).strip() for w in group) and not _has_any(text, group) for group in groups):
+        return False
+    return not _has_any(text, item.get('exclude_title_words') or [])
