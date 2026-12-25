@@ -62,6 +62,8 @@ _OTHER_SLEEVE = re.compile(r'under ?arm|arm ?pit|inside|inner|inseam|'
 _CLAUSE_BREAK = re.compile(r'[\n,;•|·]')
 _BOUNDS_CM = {'pit_to_pit': (25, 80), 'chest': (25, 80), 'chest_round': (80, 170), 'shoulders': (30, 65), 'sleeve': (35, 75),
               'length': (40, 130)}
+# Garment types whose measurements are outside the clothing bounds above: a scarf is often 150-200 cm long.
+TYPE_BOUNDS_CM = {'scarf': {'length': (100, 300)}}
 _CONFLICT_CM = 1.5
 
 
@@ -73,14 +75,15 @@ def _to_cm(number, unit, numerator=None, denominator=None):
     return round(value, 1) if unit.startswith('c') else round(value * 2.54, 1)
 
 
-def parse_detailed(text):
+def parse_detailed(text, garment_type=None):
     """Seller-stated measurements in `text`: {name: (cm, value as written, unit, text read, flat)}. flat is False
     for a chest given all the way round ("Bröstomfång ca 118 cm"): cm is then half the value as written. Only values with an explicit unit
     (cm, in, ") on the same line as the measurement's name are read. A measurement stated twice with
     different values is left out as a conflict, so it is never silently chosen. Values outside sensible
     bounds for a flat garment measurement (a circumference, a tag size, a shirt sleeve from the centre back)
-    are not read."""
+    are not read. garment_type: a type in TYPE_BOUNDS_CM (scarf) uses its own bounds instead."""
     text = text or ''
+    bounds = {**_BOUNDS_CM, **TYPE_BOUNDS_CM.get(garment_type, {})}
     found, conflicts, taken = {}, set(), []
     for name, forward, backward in _PATTERNS:
         for match in [*forward.finditer(text), *backward.finditer(text)]:
@@ -103,7 +106,7 @@ def parse_detailed(text):
             cm = _to_cm(number, unit, numerator, denominator)
             flat = name != 'chest_round'
             value = float(number.replace(',', '.')) + (int(numerator) / int(denominator) if numerator and denominator and int(denominator) else 0)
-            low, high = _BOUNDS_CM[name]
+            low, high = bounds[name]
             if not low <= cm <= high:
                 continue
             taken.append(span)

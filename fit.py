@@ -48,11 +48,14 @@ RULES = {
         'sleeve': Rule(1, 5, 'kan kortes', 0, ''),
         'back_length': Rule(2, 10, 'går fint når skjorta stappes ned', 0, ''),
     },
+    # A scarf can't be lengthened. Set only a lower limit under Mine mål if any length above it is fine.
+    'scarf': {'length': HARD(3)},
 }
 
 # These must be known (and not wrong) before a listing can be green.
 KEY = {'jacket': ('pit_to_pit', 'shoulders'), 'coat': ('pit_to_pit', 'shoulders'), 'waistcoat': ('pit_to_pit',),
-       'trousers': ('waist', 'front_rise'), 'knitwear': ('pit_to_pit', 'length'), 'shirt': ('collar', 'pit_to_pit')}
+       'trousers': ('waist', 'front_rise'), 'knitwear': ('pit_to_pit', 'length'), 'shirt': ('collar', 'pit_to_pit'),
+       'scarf': ('length',)}
 
 _WORDS = {'shoulders': ('for bred', 'for smal'), 'collar': ('for vid', 'for trang')}
 for _name in measure.WIDTHS:

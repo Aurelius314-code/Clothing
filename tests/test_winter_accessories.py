@@ -64,3 +64,53 @@ def test_tradera_and_ebay_sites_have_bn001_words():
     sites = json.load(open('ebay_sites.json', encoding='utf-8'))['sites']
     for site in sites:
         assert site['terms'].get('BN001') and site['require_title_words'].get('BN001')
+
+
+# --- Scarves are judged by length --------------------------------------------------------------------------
+
+import fill
+import fit
+import text_measure
+import triage
+
+
+def test_scarf_targets_get_the_scarf_type_and_other_accessories_stay_unmeasured():
+    scarf = {'id': 'W028', 'category': 'Accessories', 'name': 'Heavy lambswool / cashmere scarf'}
+    assert measure.garment_type_for(scarf) == 'scarf'
+    assert measure.garment_type_for({**scarf, 'name': 'Langt skjerf'}) == 'scarf'
+    assert measure.garment_type_for({**scarf, 'name': 'Lined leather gloves'}) is None
+    assert measure.garment_type_for({**scarf, 'category': 'Knitwear', 'name': 'Scarf-neck jumper'}) == 'knitwear'
+    assert fit.KEY['scarf'] == ('length',) and 'length' in measure.MEASUREMENTS['scarf']
+
+
+def test_scarf_length_is_read_from_text_with_its_own_bounds():
+    assert triage.readings_from_text('Cashmere scarf. Length: 180 cm', 'knitwear') == []  # too long for a jumper
+    [reading] = triage.readings_from_text('Cashmere scarf. Length: 72 inches excluding fringe', 'scarf')
+    assert (reading['name'], reading['value_cm'], reading['confidence']) == ('length', 182.9, 'high')
+    assert text_measure.parse_detailed('Length: 180 cm') == {}  # unchanged for clothing
+
+
+def test_a_scarf_length_that_may_include_fringes_is_low_confidence():
+    [reading] = triage.readings_from_text('Lambswool scarf with fringes. Length 170 cm', 'scarf')
+    assert reading['confidence'] == 'low' and 'frynser' in reading['note']
+    [reading] = triage.readings_from_text('Length 170 cm plus fringes', 'scarf')
+    assert reading['confidence'] == 'high'
+
+
+def test_a_long_enough_scarf_counts_as_a_find_and_a_short_one_does_not():
+    targets = {'scarf': {'length': (180, None)}}
+    assert fill.status('scarf', [('length', 190, 'medium', 'unverified')], targets) == fill.FOUND
+    assert fill.status('scarf', [('length', 178, 'high', 'unverified')], targets) == fill.NEAR  # can't be lengthened
+    assert fill.status('scarf', [('length', 150, 'high', 'unverified')], targets) == fill.MISS
+    assert fill.status('scarf', [], targets) == fill.UNKNOWN
+    assert fill.status('scarf', [('length', 190, 'high', 'unverified')], {}) == fill.UNKNOWN  # no range set
+
+
+def test_bn001_and_long_scarf_terms_reach_an_installed_plan(tmp_path):
+    old_bn = {**wa.TARGET, 'search_terms': ['my beanie term']}
+    path = plan(tmp_path, [old_bn, {'id': 'W028', 'category': 'Accessories', 'name': 'Scarf', 'enabled': True,
+                                    'search_terms': ['vintage cashmere scarf navy']}])
+    wa.update(path)
+    by_id = {i['id']: i for i in json.loads(path.read_text(encoding='utf-8'))['items']}
+    assert by_id['BN001']['search_terms'][0] == 'my beanie term' and 'black wool beanie' in by_id['BN001']['search_terms']
+    assert {'long black cashmere scarf', 'purple cashmere scarf'} <= set(by_id['W028']['search_terms'])

@@ -1,8 +1,9 @@
 """Opt-in: a knitted beanie target (BN001) and more search terms for hats, scarves and gloves in your LOCAL plan.
 
 Close the app, then run   python winter_accessories.py --apply   (without --apply it only shows what it would do).
-- BN001 (wool beanie / watch cap) is appended to wardrobe.json if it is not there.
-- The hat, scarf and glove targets you already have (W026, W028, W029, W030, W031) get the default search terms
+- BN001 (warm wool or cotton beanie, black first) is appended to wardrobe.json if it is not there; an installed
+  BN001 gets the default search terms it doesn't have yet.
+- The hat, scarf (long; black, navy or purple first) and glove targets you already have (W026, W028, W029, W030, W031) get the default search terms
   they don't have yet. Your own terms, names, quantities and settings are kept. A target you removed from the plan
   is not added back, and a paused target (Aktivt søk off) is not switched on; both are listed in the output.
 wardrobe.json is backed up first as wardrobe.json.before-accessories.bak. Run it again after an update; it only
@@ -18,9 +19,11 @@ import heritage_knitwear
 TARGET = {
     'id': 'BN001', 'category': 'Accessories', 'name': 'Knitted wool beanie / watch cap',
     'target_quantity': 1, 'owned_quantity': 0, 'priority': 2, 'optional': False, 'enabled': True,
-    'notes': 'Plain wool, merino, lambswool or cashmere; navy, grey, charcoal or brown. Check the label for '
-             'the fibre; the title is only the seller\'s word.',
+    'notes': 'Warm and plain: black first, also navy or charcoal. Wool, merino, lambswool, cashmere or thick '
+             'cotton. Check the label for the fibre; the title is only the seller\'s word.',
     'search_terms': [
+        'black wool beanie', 'black merino beanie', 'black cashmere beanie', 'black cotton beanie',
+        'black wool watch cap', 'black ribbed wool beanie',
         'wool beanie hat', 'merino wool beanie', 'lambswool beanie', 'cashmere beanie', 'wool watch cap',
         'navy wool watch cap', 'fisherman beanie wool', 'Johnstons cashmere beanie', 'Shetland wool beanie',
     ],
@@ -34,7 +37,10 @@ TARGET = {
 # Default search terms for the hat, scarf and glove targets in the repository's plan. Only appended when missing.
 EXTRA_TERMS = {
     'W026': ['vintage felt fedora hat', 'Christys felt trilby', 'Lock felt hat vintage', 'Borsalino felt hat'],
-    'W028': ['Johnstons cashmere scarf', 'Begg cashmere scarf', 'Scottish lambswool scarf'],
+    # Long scarves in black, navy or purple first; a standard scarf is often too short to wrap twice.
+    'W028': ['long black cashmere scarf', 'long navy cashmere scarf', 'purple cashmere scarf',
+             'black cashmere scarf', 'navy cashmere scarf', 'long cashmere scarf', 'long lambswool scarf',
+             'Johnstons cashmere scarf', 'Begg cashmere scarf', 'Scottish lambswool scarf'],
     'W029': ['Lochcarron tartan scarf', 'Scottish tartan lambswool scarf'],
     'W030': ['Dents cashmere lined gloves', 'Chester Jefferies gloves', 'Pittards leather gloves'],
     'W031': ['Dents wool gloves', 'Shetland wool gloves', 'ragg wool gloves'],
@@ -48,7 +54,7 @@ def plan_changes(data):
     if heritage_knitwear.add_target(data, TARGET):
         changed.append('BN001')
     by_id = {item.get('id'): item for item in data['items']}
-    for target_id, terms in EXTRA_TERMS.items():
+    for target_id, terms in {TARGET['id']: TARGET['search_terms'], **EXTRA_TERMS}.items():
         item = by_id.get(target_id)
         if item is None:
             notes.append(f'{target_id} er ikke i planen (ikke lagt til igjen)')

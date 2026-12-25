@@ -34,18 +34,29 @@ LABELS = {YES: '✅ Tekstsjekk: selgerens mål passer – først i køen til bil
 NOTE = 'tekstsjekk: «{}»'
 
 
+_FRINGE = re.compile(r'fring|frynse|frans|fransen|frange|frangia|tassel|dusk', re.IGNORECASE)
+_WITHOUT_FRINGE = re.compile(r'(?:excl\w*|excluding|without|not including|plus|\+|uten|utan|exkl\w*|ohne|zzgl\.?|sans|'
+                             r'senza|escluse?)[ \t]+(?:the[ \t]+)?(?:\w+[ \t]+)?(?:fring|frynse|frans|fransen|frange|frangia|tassel)',
+                             re.IGNORECASE)
+
+
 def readings_from_text(text, garment_type):
     """The seller's measurements as readings in the format watcher.save_analysis uses. Only measurements the
     garment type has are kept; values outside the plausible range for the type are marked low confidence (so
     they never count against a listing)."""
     names = measure.MEASUREMENTS.get(garment_type, {})
     readings = []
-    for name, (cm, value, unit, raw, flat) in text_measure.parse_detailed(text).items():
+    for name, (cm, value, unit, raw, flat) in text_measure.parse_detailed(text, garment_type).items():
         key = text_measure.measurement_key(name, garment_type)
         if key not in names:
             continue
-        readings.append({'name': key, 'value_cm': cm, 'raw_value': value, 'raw_unit': unit, 'flat': flat,
-                         'source': 'text', 'confidence': 'high', 'note': NOTE.format(raw[:80])})
+        reading = {'name': key, 'value_cm': cm, 'raw_value': value, 'raw_unit': unit, 'flat': flat,
+                   'source': 'text', 'confidence': 'high', 'note': NOTE.format(raw[:80])}
+        if garment_type == 'scarf' and _FRINGE.search(text) and not _WITHOUT_FRINGE.search(text):
+            # The length may include the fringes: not counted for or against the listing.
+            reading['confidence'] = 'low'
+            reading['note'] += '; usikkert om lengden er med eller uten frynser'
+        readings.append(reading)
     measure.flag_implausible(readings, garment_type)
     return readings
 
