@@ -844,6 +844,34 @@ def _fetch_full(item_id, title, access_token, check_brand=True, quiet=True):
     return [], ''
 
 
+TEXT_CHECK_NOTE_PREFIX = triage.NOTE.split('{')[0]  # 'tekstsjekk: «'
+
+
+def restore_text_readings(conn, wardrobe_ids=None):
+    """Read the stored text-check text (and title) of listings DeepSeek has analysed again, and add the seller's
+    measurements the analysis did not keep. Before this was fixed, an analysis replaced them, so a scarf whose
+    length was only in the title lost it. No API calls. A measurement already stored (read by DeepSeek or
+    checked by you) is never replaced. Returns how many readings were added."""
+    kinds = {item['id']: measure.garment_type_for(item) for item in catalog()}
+    rows = conn.execute("""SELECT DISTINCT t.item_id, t.listing_text, l.title, m.wardrobe_id FROM listing_triage t
+        JOIN listing_analysis a ON a.item_id=t.item_id AND a.status='ok' JOIN listings l ON l.item_id=t.item_id
+        JOIN matches m ON m.item_id=t.item_id WHERE t.status='ok' AND COALESCE(t.listing_text,'')<>''""").fetchall()
+    added, done = 0, set()
+    for item_id, text, title, wardrobe_id in rows:
+        kind = kinds.get(wardrobe_id)
+        if item_id in done or kind is None or (wardrobe_ids and wardrobe_id not in wardrobe_ids):
+            continue
+        done.add(item_id)
+        before = conn.total_changes
+        conn.executemany("""INSERT INTO listing_measurements(item_id,name,value_cm,raw_value,raw_unit,flat,source,confidence,note,verification_status)
+            VALUES(?,?,?,?,?,?,?,?,?,'seller_unverified') ON CONFLICT(item_id,name) DO NOTHING""",
+                         [(item_id, r['name'], r['value_cm'], r['raw_value'], r['raw_unit'], int(r['flat']), r['source'],
+                           r['confidence'], r['note']) for r in triage.readings_from_text(text, kind, title)])
+        added += conn.total_changes - before
+    conn.commit()
+    return added
+
+
 def _save_triage(conn, item_id, status, readings=(), text='', photos=()):
     """Store one text check: the full photo set, the seller's numbers (never over a value already stored, so an
     analysis or your own check always wins) and the text."""
@@ -1041,11 +1069,18 @@ def save_analysis(conn, item_id, photos, readings=None, raw='', error=None, mode
             analyzed_at=excluded.analyzed_at, attempts=listing_analysis.attempts+1, error=excluded.error""",
                      (item_id, now, len(photos), model, error))
         return
-    # Measurements you have checked yourself are kept; a new analysis only replaces the others.
+    # Measurements you have checked yourself are kept; a new analysis only replaces the others. A text-check
+    # reading (the seller's own number, e.g. a scarf length only in the title) is kept where the analysis
+    # read nothing for that measurement.
+    text_checked = conn.execute("""SELECT name,value_cm,raw_value,raw_unit,flat,source,confidence,note,verification_status
+        FROM listing_measurements WHERE item_id=? AND verification_status != 'human_verified' AND note LIKE ?""",
+                                (item_id, TEXT_CHECK_NOTE_PREFIX + '%')).fetchall()
     conn.execute("DELETE FROM listing_measurements WHERE item_id=? AND verification_status != 'human_verified'", (item_id,))
     conn.executemany("""INSERT INTO listing_measurements(item_id,name,value_cm,raw_value,raw_unit,flat,source,confidence,note,verification_status)
         VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(item_id,name) DO NOTHING""", [(item_id, r['name'], r['value_cm'], r['raw_value'], r['raw_unit'], int(r['flat']),
                                         r['source'], r['confidence'], r['note'], _unverified_status(r.get('source', ''))) for r in readings or []])
+    conn.executemany("""INSERT INTO listing_measurements(item_id,name,value_cm,raw_value,raw_unit,flat,source,confidence,note,verification_status)
+        VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(item_id,name) DO NOTHING""", [(item_id, *row) for row in text_checked])
     conn.execute('DELETE FROM listing_materials WHERE item_id=?', (item_id,))
     conn.executemany("""INSERT INTO listing_materials(item_id,part,fibre,percent,source,confidence,raw)
         VALUES(?,?,?,?,?,?,?) ON CONFLICT(item_id,part,fibre) DO NOTHING""",
@@ -1560,6 +1595,9 @@ def text_check_limit(requested, calls_left, reserve=0):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--report-only', action='store_true', help='No search; with --analyze-images, only analyse')
+    parser.add_argument('--restore-text-readings', action='store_true',
+                        help='Add back the seller\'s measurements from the text check that an earlier DeepSeek analysis '
+                             'replaced (no API calls; scoped by --only). Run once after updating')
     parser.add_argument('--source', choices=('all', 'ebay', 'tradera'), default='all',
                         help='Where to search (default: every source with keys in .env)')
     parser.add_argument('--limit-per-query', type=int, default=40)
@@ -1716,6 +1754,9 @@ def main():
         if EBAY_CALLS['used']:
             print(f"eBay calls so far this run: {EBAY_CALLS['used']}"
                   + (f" of {EBAY_CALLS['max']}" if EBAY_CALLS['max'] else ''))
+        if args.restore_text_readings:
+            scope = {item['id'] for item in wardrobe} if args.only else None
+            print('Seller measurements added back from the text check:', restore_text_readings(conn, scope))
         if args.analyze_images or args.text_check or args.fill_to:
             if access_token is None and ebay_configured():
                 try:
