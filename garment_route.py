@@ -14,6 +14,10 @@ COATS = (
     # the plan this line is skipped, so everything is routed as before (pea coats are left out as outerwear).
     # German, French and Italian words are for the other European eBay sites (ebay_sites.json).
     (r'\bpea ?coat|\bpea jacket|\breefer|\bcaban(?:jacke|jacka)?\b|sjömansjacka|colani|marinejacke', 'PC001'),
+    # The opt-in ulster coat target (ulster.py): only when the title also says coat, so an "Ulster" tweed jacket
+    # stays a jacket. Without UL001 in the plan this line is skipped and ulster coats stay overcoats (W001).
+    (r'ulstermantel|ulsterrock|\bulster\b.*\b(?:coat|overcoat|topcoat|greatcoat|mantel|manteau|cappotto|rock)\b',
+     'UL001'),
     (r'duffle|duffel|montgomery(?! ward)', 'W002'),  # Italian montgomery; Montgomery Ward is a US shop
     (r'trench|raincoat|rain coat|mackintosh|balmacaan|regnrock|regnkappa|regenmantel|imperm[eé]able|impermeabile',
      'W004'),
@@ -22,8 +26,8 @@ COATS = (
      r'\bmantel\b|wollmantel|herrenmantel|wintermantel|manteau|pardessus|cappotto|paletot', 'W001'),
     (r'wax(?:ed)? jacket|vaxjacka|vaxad jacka|bedale|beaufort|wachsjacke|veste cir[ée]e|giacca cerata', 'W003'),
 )
-OPT_IN = {'PC001', 'RL001', 'BN001'}  # targets added by an opt-in installer (peacoat.py, ralph_lauren.py,
-# winter_accessories.py), not in the repository's wardrobe.json; a coat target here is only routed to when it is in the plan
+OPT_IN = {'PC001', 'UL001', 'RL001', 'BN001'}  # targets added by an opt-in installer (peacoat.py, ulster.py,
+# ralph_lauren.py, winter_accessories.py), not in the repository's wardrobe.json; a coat target here is only routed to when it is in the plan
 # Outerwear with no target of its own. "jacka" and "kappa" are Swedish for jacket and coat; a blazer
 # is "kavaj". \b keeps KappAhl (a Swedish shop that also sells blazers) out.
 OUTERWEAR = (r'parka|pea ?coat|pea jacket|caban|bomber|field jacket|fältjacka|utility|workwear|chore jacket|'

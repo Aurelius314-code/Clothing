@@ -98,6 +98,7 @@ python heritage_knitwear.py --apply           # append HK001; existing plan and 
 python watcher.py --only HK001 --source ebay --limit-per-query 20 --analyze-images --analyze-limit 30
 python peacoat.py                             # preview the pea coat target
 python peacoat.py --apply                     # append PC001 (pea coat) the same way
+python ulster.py --apply                      # append UL001 (wool overcoat with an ulster collar)
 python ralph_lauren.py --apply                # append RL001 (vintage Ralph Lauren sport coats) the same way
 python winter_accessories.py --apply          # append BN001 (beanie), more hat/scarf/glove terms
 python watcher.py --only BN001,W026,W028,W029,W030,W031 --source ebay
@@ -106,6 +107,8 @@ python watcher.py --only BN001,W026,W028,W029,W030,W031 --source ebay
 For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's Browse API sorts by item origin date). The HK001 defaults include William Lockie camelhair and camel hair searches. If HK001 was installed before those terms were added, append both terms to its existing local search_terms rather than replacing the target. Initial searches retain Best Match; periodically repeat a Best Match search for older unsold stock. Analysis now also reports elapsed seconds and queued listings.
 
 `peacoat.py` works the same way for a pea coat target, PC001 (Outerwear, judged by your coat ranges), with its own `wardrobe.json.before-peacoat.bak`. Once it is in the plan, pea coats that a blazer search finds are moved to it instead of being left out as outerwear, and Tradera uses its Swedish words from `tradera.json`. Without it nothing changes.
+
+`ulster.py` adds UL001 (Outerwear, judged by your coat ranges): a heavy wool overcoat with an ulster collar, searched on eBay UK, Germany, France and Italy and on Tradera. A title must say ulster (ulstermantel, ulsterrock) and name a coat, and none of the excluded words (women's and children's clothes, Ulster Rugby merchandise), so an "Ulster" tweed jacket is left out. With `"collect_stored": true`, overcoats already stored that say ulster are added to UL001 on the next run, including `--report-only`, and also stay under the overcoat target. Ulster coats that a blazer search finds go to UL001. The trade-off: a coat with an ulster collar whose title doesn't say ulster is not found; check the collar in the photos. Backup: `wardrobe.json.before-ulster.bak`.
 
 `winter_accessories.py` adds a knitted beanie / watch cap target, BN001 (Accessories), with required title words (beanie, watch cap, mössa, Mütze, bonnet, berretto...) so scarves and caps from the same search are left out, plus Swedish, German, French and Italian terms. It also appends default search terms to the hat (W026), scarf (W028, W029) and glove (W030, W031) targets you already have, keeping your own terms; a target you removed is not added back and a paused one stays paused (both are printed). Backup: `wardrobe.json.before-accessories.bak`. BN001 looks for warm black wool or cotton beanies first; the scarf target W028 for long black, navy or purple cashmere and lambswool scarves first. Hats, beanies and gloves are bought by size, so they are searched and listed but not measured from photos; check head and hand size against the listing yourself.
 
