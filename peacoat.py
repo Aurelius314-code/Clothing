@@ -22,6 +22,10 @@ TARGET = {
         'vintage wool pea coat', 'vintage navy peacoat wool', 'Royal Navy pea coat', 'US Navy peacoat vintage',
         'Schott 740N peacoat', 'wool reefer jacket navy', 'melton wool pea coat', 'melton peacoat navy',
         'kersey wool pea coat',
+        # Military issue: mass-produced in heavy melton, often cheaper than fashion brands. WWII originals are
+        # collector's items; post-war surplus (1950s-80s) is the usual bargain. The era is the seller's word.
+        'WWII US Navy pea coat', 'USN 10 button peacoat', 'US Navy issue peacoat 32 oz', 'Naval Clothing Factory peacoat',
+        'Sterlingwear US Navy peacoat', 'military surplus pea coat wool', 'Royal Navy reefer jacket wool',
     ],
     # eBay's search also matches the seller's item details ("Style: Pea Coat"), so other coats come back too.
     # Only listings whose title says what they are are kept.
