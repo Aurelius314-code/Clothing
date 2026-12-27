@@ -22,7 +22,7 @@ usually 3-4 cm shorter in the back, so the back length still has to be checked a
 """
 import math
 
-BODY_KEY = {'trousers': 'trouser_waist', 'jacket': 'chest', 'coat': 'chest', 'waistcoat': 'chest'}
+BODY_KEY = {'trousers': 'trouser_waist', 'shorts': 'trouser_waist', 'jacket': 'chest', 'coat': 'chest', 'waistcoat': 'chest'}
 SHORT_TYPES = {'jacket', 'coat', 'waistcoat'}
 
 
@@ -40,7 +40,7 @@ def label_sizes(garment_type, body):
         value = value.get('value_cm')
     if not value or value <= 0:
         return {}
-    eu = _two_sizes(value / 2 + 6 if garment_type == 'trousers' else value / 2)
+    eu = _two_sizes(value / 2 + 6 if key == 'trouser_waist' else value / 2)
     sizes = {'inch': _two_sizes(value / 2.54), 'eu': eu}
     if garment_type in SHORT_TYPES:
         short = [eu[0] // 2 - 1, eu[0] // 2, eu[-1] // 2]

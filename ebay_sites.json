@@ -57,6 +57,11 @@
         "HK001": ["William Lockie Pullover", "Johnstons Kaschmir Pullover", "Ballantyne Kaschmir Pullover", "Pringle Kaschmir Pullover"],
         "RL001": ["Ralph Lauren Cord Sakko", "Ralph Lauren Tweed Sakko"],
         "PC001": ["Colani Jacke Herren", "Cabanjacke Wolle Herren", "Bundeswehr Marine Colani", "US Navy Peacoat Wolle"],
+        "SP001": ["John Smedley Poloshirt", "Strickpolo Herren Baumwolle", "Gran Sasso Polo Strick"],
+        "SS001": ["Leinenhemd Herren", "Oxford Hemd Herren kurzarm", "Seersucker Hemd Herren"],
+        "SB001": ["Leinenhose Herren Bundfalten", "Chino Herren beige Bundfalten"],
+        "SH001": ["Leinenshorts Herren", "Bermuda Herren Baumwolle Bundfalten"],
+        "SJ001": ["Leinensakko Herren", "Seersucker Sakko Herren", "Baumwolle Sakko Herren"],
         "UL001": ["Ulster Mantel Herren", "Ulstermantel Herren Wolle"]
       }
     },
@@ -114,6 +119,11 @@
         "HK001": ["William Lockie pull", "Johnstons cachemire pull", "Ballantyne cachemire", "Pringle cachemire pull"],
         "RL001": ["Ralph Lauren blazer velours côtelé homme", "Ralph Lauren blazer tweed homme"],
         "PC001": ["caban laine homme", "caban marine homme"],
+        "SP001": ["polo maille coton homme", "polo John Smedley"],
+        "SS001": ["chemise lin homme", "chemise seersucker homme"],
+        "SB001": ["pantalon lin homme pinces"],
+        "SH001": ["bermuda lin homme", "bermuda chino homme coton"],
+        "SJ001": ["veste lin homme", "blazer coton homme", "veste seersucker homme"],
         "UL001": ["manteau ulster homme", "pardessus col ulster"]
       }
     },
@@ -171,6 +181,11 @@
         "HK001": ["William Lockie maglione", "Johnstons cashmere maglione", "Ballantyne cashmere", "Pringle cashmere maglione"],
         "RL001": ["Ralph Lauren blazer velluto coste uomo", "Ralph Lauren blazer tweed uomo"],
         "PC001": ["peacoat uomo lana", "caban uomo lana"],
+        "SP001": ["polo maglia cotone uomo", "polo Gran Sasso cotone", "polo Zanone", "polo Fedeli cotone"],
+        "SS001": ["camicia lino uomo", "camicia seersucker uomo"],
+        "SB001": ["pantaloni lino uomo pinces"],
+        "SH001": ["bermuda lino uomo", "bermuda cotone uomo pinces"],
+        "SJ001": ["giacca lino uomo", "giacca cotone uomo sfoderata", "giacca seersucker uomo"],
         "UL001": ["cappotto ulster uomo", "cappotto collo ulster"]
       }
     }

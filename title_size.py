@@ -35,6 +35,7 @@ _LETTER = re.compile(r"(?<![\w'’&-])(xxs|xs|s|small|m|medium|l|large|xl|xxl|2x
                      r"extra[ -]large)(?![\w'’&-])", re.IGNORECASE)
 _LETTERS = {'xxs': 0, 'xs': 1, 's': 2, 'small': 2, 'm': 3, 'medium': 3, 'l': 4, 'large': 4, 'xl': 5,
             'extra large': 5, 'extra-large': 5, 'xxl': 6, '2xl': 6, 'xxxl': 7, '3xl': 7, 'xxxxl': 8, '4xl': 8}
+_WAIST_TYPES = {'trousers', 'shorts'}   # sized by the waist
 _LETTER_TYPES = {'jacket', 'coat', 'waistcoat', 'knitwear', 'shirt'}
 # Chest (cm) where each letter starts, as clothing makers roughly use them: S from 88, M 96, L 104, XL 112 ...
 _LETTER_START = {2: 88, 3: 96, 4: 104, 5: 112, 6: 120, 7: 128, 8: 136}
@@ -77,7 +78,7 @@ def reader(body_values):
         near = sizes.get(kind) or {}
         if near:
             either = _numbers(_EITHER, title)
-            inch = _numbers(_TROUSER_INCH if kind == 'trousers' else _CHEST_INCH, title) + either
+            inch = _numbers(_TROUSER_INCH if kind in _WAIST_TYPES else _CHEST_INCH, title) + either
             eu = [n for n in _numbers(_EU, title) + either if 40 <= n <= 70]
             low, high = near['inch'][0], near['inch'][-1] + 1   # 42/44 -> 42 to 45
             found |= bool(inch or eu)
@@ -127,7 +128,7 @@ _STRICT_CHEST = re.compile(rf'\b(\d{{2}})[ \t]?(?:r|l|reg|regular|long)\b|\bches
 _STRICT_EU = re.compile(rf'\b(?:storlek|størrelse|stl|strl|str|gr|größe|grösse|groesse|taglia|tg|taille|maat|eu)\.?'
                         rf'[ \t:]*(\d{{2}})\b{_NO_CM}', re.IGNORECASE)
 _STRICT_EITHER = re.compile(rf'\b(?:size|sz)\.?[ \t:]*(\d{{2}})\b{_NO_CM}', re.IGNORECASE)
-_INCH_RANGE = {'trousers': (24, 60)}          # anything else in inches: chest 30 to 60
+_INCH_RANGE = {'trousers': (24, 60), 'shorts': (24, 60)}          # anything else in inches: chest 30 to 60
 _SIZE_FIELD = re.compile(r"^[^:\n]*\bsize\b[^:\n]*:[ \t]*([^\n]{1,40})$", re.IGNORECASE | re.MULTILINE)
 
 
@@ -160,7 +161,7 @@ def rejecter(body_values, config=None):
             low, high = near['inch'][0], near['inch'][-1] + 1
             eu_low, eu_high = near['eu'][0], near['eu'][-1]
             plausible = _INCH_RANGE.get(kind, (30, 60))
-            inch = [n for n in _numbers(_STRICT_TROUSER if kind == 'trousers' else _STRICT_CHEST, text)
+            inch = [n for n in _numbers(_STRICT_TROUSER if kind in _WAIST_TYPES else _STRICT_CHEST, text)
                     if plausible[0] <= n <= plausible[1]]
             eu = [n for n in _numbers(_STRICT_EU, text) if 40 <= n <= 70]
             either = _numbers(_STRICT_EITHER, text)
