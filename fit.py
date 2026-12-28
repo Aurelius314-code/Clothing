@@ -40,6 +40,15 @@ RULES = {
         'inseam': Rule(1, 15, 'kan kortes', 3, 'kan kanskje forlenges hvis det er stoff i kanten'),
         'leg_opening': Rule(1, 3, 'kan smalnes', 0, ''),
     },
+    'shorts': {
+        'waist': Rule(1, 3, 'kan tas inn', 2, 'kan slippes ut hvis det er nok stoff i bakre søm'),
+        'seat': Rule(1, 2, 'kan tas inn', 1, 'kan kanskje slippes ut'),
+        'front_rise': HARD(1),
+        'back_rise': HARD(1.5),
+        'thigh': Rule(1, 2, 'kan smalnes', 0, ''),
+        'inseam': Rule(1, 10, 'kan kortes', 0, ''),
+        'leg_opening': Rule(1, 3, 'kan smalnes', 0, ''),
+    },
     # Knitwear can't really be altered, but it gives a little.
     'knitwear': {name: HARD(1.5) for name in measure.MEASUREMENTS['knitwear']},
     'shirt': {
@@ -54,7 +63,7 @@ RULES = {
 
 # These must be known (and not wrong) before a listing can be green.
 KEY = {'jacket': ('pit_to_pit', 'shoulders'), 'coat': ('pit_to_pit', 'shoulders'), 'waistcoat': ('pit_to_pit',),
-       'trousers': ('waist', 'front_rise'), 'knitwear': ('pit_to_pit', 'length'), 'shirt': ('collar', 'pit_to_pit'),
+       'trousers': ('waist', 'front_rise'), 'shorts': ('waist', 'inseam'), 'knitwear': ('pit_to_pit', 'length'), 'shirt': ('collar', 'pit_to_pit'),
        'scarf': ('length',)}
 
 _WORDS = {'shoulders': ('for bred', 'for smal'), 'collar': ('for vid', 'for trang')}

@@ -23,9 +23,11 @@ BROWSER_HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
 CATEGORY_TYPES = {'Outerwear': 'coat', 'Tailoring': 'jacket', 'Trousers': 'trousers',
                   'Knitwear': 'knitwear', 'Shirts': 'shirt'}
 TYPE_LABELS = {'jacket': 'Jakker og dresser', 'coat': 'Frakker og yttertøy', 'waistcoat': 'Vester',
-               'trousers': 'Bukser', 'knitwear': 'Strikk', 'shirt': 'Skjorter', 'scarf': 'Skjerf'}
+               'trousers': 'Bukser', 'shorts': 'Shorts', 'knitwear': 'Strikk', 'shirt': 'Skjorter', 'scarf': 'Skjerf'}
 # An accessory target whose name has one of these is a scarf, judged by its length under Mine mål.
 SCARF_WORDS = ('scarf', 'skjerf', 'halsduk', 'muffler')
+# A trouser target whose name has this word is shorts: measured like trousers, with its own ranges (the inside leg).
+SHORTS_WORD = 'shorts'
 
 # Measurement key -> how it is taken, as explained to the model (same method as the measuring sheet).
 MEASUREMENTS = {
@@ -65,6 +67,7 @@ MEASUREMENTS = {
 }
 
 MEASUREMENTS['coat'] = dict(MEASUREMENTS['jacket'])
+MEASUREMENTS['shorts'] = dict(MEASUREMENTS['trousers'])
 MEASUREMENTS['scarf'] = {
     'length': 'end to end along the scarf laid flat and straight, without the fringes; if the listing or tape '
               'includes the fringes, or you cannot tell, say so in the note and use confidence "low"',
@@ -104,6 +107,8 @@ def garment_type_for(wardrobe_item):
         return 'waistcoat'
     if wardrobe_item.get('category') == 'Accessories' and any(word in name for word in SCARF_WORDS):
         return 'scarf'
+    if wardrobe_item.get('category') == 'Trousers' and SHORTS_WORD in name:
+        return 'shorts'
     return CATEGORY_TYPES.get(wardrobe_item.get('category'))
 
 
@@ -475,6 +480,8 @@ PLAUSIBLE_CM = {
     'waistcoat': {'pit_to_pit': (38, 80), 'back_length': (45, 80), 'waist': (35, 75)},
     'trousers': {'waist': (28, 80), 'seat': (35, 90), 'front_rise': (18, 48), 'back_rise': (25, 60), 'thigh': (20, 50),
                  'inseam': (45, 100), 'leg_opening': (12, 40)},
+    'shorts': {'waist': (28, 80), 'seat': (35, 90), 'front_rise': (18, 48), 'back_rise': (25, 60), 'thigh': (20, 50),
+               'inseam': (5, 45), 'leg_opening': (18, 50)},
     'knitwear': {'pit_to_pit': (38, 85), 'length': (48, 100), 'sleeve': (40, 100), 'shoulders': (30, 70)},
     'shirt': {'collar': (33, 53), 'pit_to_pit': (38, 85), 'sleeve': (50, 100), 'back_length': (60, 100)},
     'scarf': {'length': (100, 300)},
