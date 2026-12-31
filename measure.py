@@ -486,6 +486,7 @@ PLAUSIBLE_CM = {
     'shirt': {'collar': (33, 53), 'pit_to_pit': (38, 85), 'sleeve': (50, 100), 'back_length': (60, 100)},
     'scarf': {'length': (100, 300)},
 }
+MAX_INPUT_CM = 400.0  # the measurement fields in the app: must hold any stored value, or Streamlit stops the page
 IMPLAUSIBLE_NOTE = 'usannsynlig verdi ({value:g} cm) – sjekk enheten og om målet er flatt eller rundt'
 
 
