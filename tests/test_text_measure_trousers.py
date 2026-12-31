@@ -26,6 +26,14 @@ def read(text, kind='trousers'):
     ('Tour de taille : 92 cm\nEntrejambe : 80 cm', {'waist': 46.0, 'inseam': 80.0}),
     ('Vita 46 cm\nInterno gamba 80 cm\nCavallo 30 cm', {'waist': 46.0, 'inseam': 80.0}),
     ('Tag size 38. Waist: 18 in', {'waist': 45.7}),
+    ('Die Bundweite-74cm(einfache)', {'waist': 74.0}),
+    ('Bundweite einfach: ca. 64 cm', {'waist': 64.0}),
+    ('Bund einfach gemessen: 47 cm', {'waist': 47.0}),
+    ('Bundweite beträgt ca 92 cm', {'waist': 46.0}),
+    ('Midjebredd (enkel): ca 45–46 cm', {'waist': 45.5}),
+    ('Midja (rakt över) ca 46 cm, grenhöjd inkl. linning ca 30 cm', {'waist': 46.0, 'front_rise': 30.0}),
+    ('Largeur taille a plat 66 cm', {'waist': 66.0}),
+    ('Waist\xa0 46 cm\nRise: 12½"', {'waist': 46.0, 'front_rise': 31.8}),
     ('High waist: 12 in rise', {'front_rise': 30.5}),
 ])
 def test_reads_named_trouser_measurements(text, expected):
@@ -39,6 +47,9 @@ def test_reads_named_trouser_measurements(text, expected):
     'Item specifics:\nWaist Size: 36 in\nInside Leg: 32 in\nSize: 36',
     'Hem to waist 104 cm', 'Altezza vita 30 cm', 'Waist 18 in\nlater: waist 20 in',
     '2 in waist seam allowance',
+    'Model measurements: height 187cm; chest 95cm; hips 91cm; waist 77cm', 'Model is 5ft 6 tall, waist 28"',
+    "J'en ai 2 autres en taille 58 cm",
+    '24" waist / xxs-xs', 'Item specifics:\nWaist Size: 24 in\n\nDescription:\n24" waist', 'Waist: 22", hips 31"',
 ])
 def test_labels_and_ambiguous_numbers_are_not_read(text):
     assert read(text) == {}
@@ -66,7 +77,9 @@ def judge(text):
     ('Waist 15 in flat, rise 12 in', triage.NO, True),
     ('Waist 30 in, rise 12 in', triage.NO, False),                         # may be the label size
     ('Waist 16 in with 3 in to let out', triage.NO, False),
-    ('Waist 18 in, rise 9 in', triage.NO, False),                          # may be measured to the end of the fly
+    ('Waist 18 in, rise 10 in', triage.MAYBE, False),                      # may be measured to the end of the fly
+    ('Waist 18 in, rise 8 in', triage.NO, False),
+    ('Waist 18 in, inseam 25 in, thigh 9 in', triage.NO, False),           # only the waist sets trousers aside
 ])
 def test_verdict_and_what_may_be_set_aside(text, verdict, rejected):
     got, miss = judge(text)

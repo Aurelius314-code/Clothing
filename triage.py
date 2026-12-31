@@ -88,8 +88,23 @@ def verdict(garment_type, readings, targets):
     if rank == 1:
         return YES, rank
     if rank == 6:
+        if garment_type in ('trousers', 'shorts') and _only_rise_short(garment_type, readings, targets):
+            return MAYBE, 4
         return NO, rank
     return MAYBE, rank
+
+
+RISE_TO_FLY_CM = 6  # how much shorter a front rise can be when the seller measured to the end of the fly
+
+
+def _only_rise_short(garment_type, readings, targets):
+    """True when the only miss is a seller's front rise short by no more than RISE_TO_FLY_CM: it may have been
+    measured to the end of the fly instead of the crotch seam, so a photo check is worth it."""
+    low = targets.get(garment_type, {}).get('front_rise', (None, None))[0]
+    rest = [r for r in readings if not (r[0] == 'front_rise' and r[3] == 'seller_unverified'
+                                        and low is not None and low - RISE_TO_FLY_CM <= r[1] < low)]
+    unknown = fit.Verdict(fit.GREY, [], {})
+    return len(rest) < len(readings) and shortlist.discovery_rank(garment_type, rest, targets, unknown) != 6
 
 
 def hard_miss(garment_type, readings, targets):
@@ -97,7 +112,8 @@ def hard_miss(garment_type, readings, targets):
     text with name and unit) that is outside your range by more than a tailor can fix and more than a seller's
     tape is usually off (fill.grade 'miss'), else None. Used to set such a listing aside for good after the
     text check, at your request: reading it again every day only to discard it again wastes eBay calls.
-    A rise never sets trousers aside: sellers often measure it to the end of the fly, not to the crotch seam.
+    For trousers and shorts only the waist does: sellers often measure the rise to the end of the fly, and the
+    inseam, seat and thigh in ways that differ more than the fit does.
     A sleeve never sets a coat, shirt or jumper aside: sellers measure those in several ways.
     readings: dicts from readings_from_text()."""
     wanted = {n: rng for n, rng in targets.get(garment_type, {}).items()
@@ -106,7 +122,7 @@ def hard_miss(garment_type, readings, targets):
         name = reading['name']
         if name == 'sleeve' and garment_type in fit.OTHER_SLEEVE_TYPES:
             continue
-        if name in ('front_rise', 'back_rise'):
+        if garment_type in ('trousers', 'shorts') and name != 'waist':
             continue
         if name in wanted and reading.get('confidence') == 'high' and reading.get('value_cm') is not None:
             if fill.grade(garment_type, name, reading['value_cm'], *wanted[name]) == 'miss':

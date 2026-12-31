@@ -999,8 +999,10 @@ def triage_pending(conn, access_token, limit=500, workers=6, wardrobe_ids=None, 
             stats[verdict] += 1
             stats['checked'] += 1
             if item_id not in protected:
+                # For trousers only a stated waist outweighs the size field; an inseam says nothing about it.
+                measured = (any(r['name'] == 'waist' for r in readings) if kind in ('trousers', 'shorts') else readings)
                 size_reason = (size_reject(title_size.size_field_text(text), kind)
-                               if size_reject and not readings else None)
+                               if size_reject and not measured else None)
                 miss = triage.hard_miss(kind, readings, targets) if reject_misses and not size_reason else None
                 if size_reason:
                     _auto_reject(conn, item_id, TEXT_SIZE_NOTE.format(size_reason))
