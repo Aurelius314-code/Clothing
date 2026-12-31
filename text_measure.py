@@ -53,11 +53,13 @@ _SEPARATOR = r'[ \t:=\-–—~]*(?:(?:is|are|beträgt)[ \t]+)?(?:mellan[ \t]+)?(
 _NOT_A_LETTER = r'(?<![^\W\d_])'
 
 
-def _compile(names):
+def _compile(names, columns=False):
+    # columns: '15" back rise     31" inseam', where a wide gap separates one number-first pair from the next
+    gap = r'(?=[ \t]{3,}\d)|' if columns else ''
     # "Pit to pit: 24 in" (tried first) and "24 inches pit to pit" / "24 in across the chest", on one line.
     return [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER}{_RANGE}{_UNIT}', re.IGNORECASE),
              re.compile(rf'{_NUMBER}{_RANGE}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
-                        rf'(?!{_SEPARATOR}\d)', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
+                        rf'(?:{gap}(?!{_SEPARATOR}\d))', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
             for name, words in names]
 
 
@@ -66,10 +68,12 @@ def _compile(names):
 # read (_TROUSER_BOUNDS_CM). "Cavallo" (Italian) can be the rise or the inside leg, so it is not read. A bare "rise"
 # is the front rise.
 _HOW = r'(?: (?:width|measurement|measures|measured|across|flat|laid flat))*(?: \([^)\n]{0,30}\))?'
-_NOT_TO = r'(?<!to )(?<!to the )(?<!altezza )(?<!hauteur )(?<!hauteur de )(?<!inkl )(?<!inkl\. )'  # "hem to waist 104 cm" is no waist
+_NOT_TO = r'(?<!to )(?<!to the )(?<!from )(?<!from the )(?<!altezza )(?<!hauteur )(?<!hauteur de )(?<!inkl )(?<!inkl\. )'  # "hem to waist 104 cm" is no waist
 _WAIST = (_NOT_TO + rf'(?:waist(?:band)?(?: circumference)?{_HOW}|midjemått|midjevidd|midjevidde|midjebredd|midjebredde|midjemål|midja|midje|'
-          r'livvidde|linning|(?:bundweite|bundbreite|bund|taillenweite)(?: (?:einfach|liegend|flach|gemessen))*|'
-          r'tour de taille|largeur (?:de )?(?:la )?taille(?: [àa] plat)?|taille [àa] plat|'
+          r'livvidde|linning|(?:bundweite|bundbreite|bund|taillenweite)(?: (?:einfach|liegend|flach|gemessen|ungedehnt))*|'
+          r'tour de taille|largeur (?:de |[àa] )?(?:la )?taille(?: [àa] plat)?|taille [àa] plat|'
+          # "en taille 58 cm" is a size; with a colon, or beside other trouser measurements, it is the waist
+          r'(?<!en )taille(?=(?: ?\([^)\n]{0,30}\))? ?:|[^\n]{0,60}(?:cuisse|entre-?jambe|longueur|fourche))|'
           r'girovita|giro vita|vita)(?: \([^)\n]{0,30}\))?')
 _SEAT = _NOT_TO + rf'(?:seat{_HOW}|hips?{_HOW}|stussvidd|stuss|sätesvidd|höftvidd|höft|hoftevidde|hofte|gesäß|hüftweite|hüfte|hanches|fianchi)'
 _THIGH = _NOT_TO + rf'(?:thighs?{_HOW}|lårvidd|lårvidde|lår|oberschenkelweite|oberschenkel|cuisses?|coscia)'
@@ -84,7 +88,7 @@ _TROUSER_NAMES = (
     ('seat', _SEAT), ('seat_round', _SEAT),
     ('waist', _WAIST), ('waist_round', _WAIST),
 )
-_PATTERNS, _TROUSER_PATTERNS = _compile(_NAMES), _compile(_TROUSER_NAMES)
+_PATTERNS, _TROUSER_PATTERNS = _compile(_NAMES), _compile(_TROUSER_NAMES, columns=True)
 _TROUSER_BOUNDS_CM = {'back_rise': (25, 60), 'front_rise': (18, 48), 'inseam': (45, 100), 'leg_opening': (12, 30),
                       'thigh': (20, 45), 'thigh_round': (52, 100), 'seat': (35, 75), 'seat_round': (84, 170),
                       'waist': (28, 62), 'waist_round': (66, 160)}
@@ -98,8 +102,12 @@ _SPECIFICS = re.compile(r'\AItem specifics:\n(.*?)(?=\n\nDescription:|\Z)', re.D
 # A width said to be one layer is flat however large it is; the words stand in the name or right after the number.
 _FLAT = re.compile(r'\b(?:flat|across|einfache?|liegend|flach|enkel|[àa] plat|liggande|platt)\b', re.IGNORECASE)
 _FLAT_MAX_CM = {'waist': 85, 'seat': 90, 'thigh': 50}
+# In inches a "flat" width above this is all the way round ("waist across 42 in"); in cm it is kept as stated.
+_FLAT_MAX_INCHES_CM = 76.2
+_NUMBER_FIRST = re.compile(rf'^[ \t]*{_NUMBER}{_UNIT}.*(?:cm|in|inch|inches|"|“|”|″)[ \t]+$', re.IGNORECASE)
+_SIZE_LIST = re.compile(r'[ \t]*[,/][ \t]*\d{2}[ \t]*(?:cm|in|["“”″])[ \t]*[,/][ \t]*\d{2}')  # 27", 29", 31": sizes on offer
 _MODEL = re.compile(r"\b(?:model|model's|modell|modellen|mannequin)\b", re.IGNORECASE)  # the model's body, not the garment
-_WAIST_FIELD = re.compile(r'^Waist Size: (\d{2}(?:\.\d)?) ?(?:in|"|$)', re.IGNORECASE | re.MULTILINE)
+_WAIST_FIELD = re.compile(r'^Waist Size: (\d{2}(?:\.\d)?) ?(?:in|["“”″]|$)', re.IGNORECASE | re.MULTILINE)
 _FRACTIONS = {'½': '1/2', '¼': '1/4', '¾': '3/4', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8'}
 
 
@@ -174,8 +182,11 @@ def parse_detailed(text, garment_type=None):
                     continue
             layer = name.removesuffix('_round')
             said_flat = trousers and layer in _FLAT_MAX_CM and bool(
-                _FLAT.search(match.group(0) + re.split(r'[\n,;|•·]|\.\s', text[span[1]:span[1] + 20])[0]))
+                _FLAT.search(match.group(0) + re.split(r'[\n,;|•·\d]|\.\s', text[span[1]:span[1] + 20])[0]))
             if trousers and _MODEL.search(re.split(r'\n|\.\s', text[:span[0]])[-1]):
+                continue
+            if trousers and (_SIZE_LIST.match(text, span[1]) or re.match(r'[ \t]+to\b', text[span[1]:]) or (
+                    match.re is forward and _NUMBER_FIRST.match(re.split(r'[\n,;|•·]', text[:span[0]])[-1]))):
                 continue
             number, numerator, denominator, upper, unit = match.groups()
             if upper:
@@ -190,7 +201,7 @@ def parse_detailed(text, garment_type=None):
             low, high = bounds[name]
             if layer == 'seat':
                 hips.append(cm)
-            if said_flat:
+            if said_flat and (unit.lower()[0] == 'c' or cm <= _FLAT_MAX_INCHES_CM):
                 if not flat:
                     continue
                 high = _FLAT_MAX_CM[layer]

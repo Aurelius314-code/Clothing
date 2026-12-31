@@ -26,6 +26,14 @@ def read(text, kind='trousers'):
     ('Tour de taille : 92 cm\nEntrejambe : 80 cm', {'waist': 46.0, 'inseam': 80.0}),
     ('Vita 46 cm\nInterno gamba 80 cm\nCavallo 30 cm', {'waist': 46.0, 'inseam': 80.0}),
     ('Tag size 38. Waist: 18 in', {'waist': 45.7}),
+    ('Waist: 36" (18" flat)', {'waist': 45.7}), ('Waist: 36in / 91cm (18in flat)', {'waist': 45.7}),
+    ('Waist (Flat Lay): 36 in', {'waist': 45.7}), ('36" Waist Across', {'waist': 45.7}),
+    ('Largeur à la taille (ceinture à plat) : 46 cm', {'waist': 46.0}), ('Taille (waist) : 40 cm', {'waist': 40.0}),
+    ('taille 46 cm, cuisse 34 cm', {'waist': 46.0, 'thigh': 34.0}),
+    ('Waist circumference : ca. 92 cm\nHorse from the waist : ca. 29 cm\nTotal length from waist : ca. 106 cm', {'waist': 46.0}),
+    ('15" back rise     31" inseam     36" waist', {'back_rise': 38.1, 'inseam': 78.7, 'waist': 45.7}),
+    ('15" back rise     31" inseam     42" waist to hem', {'back_rise': 38.1, 'inseam': 78.7}),
+    ('Waist 18" rise 12" inseam 31"', {'waist': 45.7, 'front_rise': 30.5, 'inseam': 78.7}),
     ('Die Bundweite-74cm(einfache)', {'waist': 74.0}),
     ('Bundweite einfach: ca. 64 cm', {'waist': 64.0}),
     ('Bund einfach gemessen: 47 cm', {'waist': 47.0}),
@@ -49,6 +57,8 @@ def test_reads_named_trouser_measurements(text, expected):
     '2 in waist seam allowance',
     'Model measurements: height 187cm; chest 95cm; hips 91cm; waist 77cm', 'Model is 5ft 6 tall, waist 28"',
     "J'en ai 2 autres en taille 58 cm",
+    'Item specifics:\nWaist Size: 24”\n\nDescription:\n24” waist', 'Hips: 31” (15.5” flat)',
+    'Inside Leg  27",29", 31", 33"',
     '24" waist / xxs-xs', 'Item specifics:\nWaist Size: 24 in\n\nDescription:\n24" waist', 'Waist: 22", hips 31"',
 ])
 def test_labels_and_ambiguous_numbers_are_not_read(text):

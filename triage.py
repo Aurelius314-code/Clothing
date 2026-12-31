@@ -40,7 +40,7 @@ _WITHOUT_FRINGE = re.compile(r'(?:excl\w*|excluding|without|not including|plus|\
                              re.IGNORECASE)
 
 
-_ADJUSTABLE = re.compile(r'\blet(?:ting)?[ -](?:it |them )?(?:out|down)\b|\b(?:seam|hem) allowance|elastic|expand|stretche[sd]|'
+_ADJUSTABLE = re.compile(r'\blet(?:ting)?[ -](?:it |them )?(?:out|down)\b|\b(?:seam|hem) allowance|\balterations?\b|elastic|expand|stretche[sd]|'
                          r'läggas? ut|legges? ut|auslassen', re.IGNORECASE)
 
 
