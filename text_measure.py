@@ -51,11 +51,54 @@ _RANGE_MAX = {'cm': 3.0, 'in': 1.0}
 _UNIT = r'[ \t]*(cm\b|centimet(?:er|re)s?\b|in\b|inch(?:es)?\b|tum\b|"|”|“|″|\'\')'
 _SEPARATOR = r'[ \t:=\-–—~]*(?:(?:is|are)[ \t]+)?(?:approx(?:imately)?\.?[ \t]*|about[ \t]*|ca\.?[ \t]*)?'
 _NOT_A_LETTER = r'(?<![^\W\d_])'
-# "Pit to pit: 24 in" (tried first) and "24 inches pit to pit" / "24 in across the chest", on one line.
-_PATTERNS = [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER}{_RANGE}{_UNIT}', re.IGNORECASE),
-              re.compile(rf'{_NUMBER}{_RANGE}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
-                         rf'(?!{_SEPARATOR}\d)', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
-             for name, words in _NAMES]
+
+
+def _compile(names):
+    # "Pit to pit: 24 in" (tried first) and "24 inches pit to pit" / "24 in across the chest", on one line.
+    return [(name, re.compile(rf'{_NOT_A_LETTER}(?:{words}){_SEPARATOR}{_NUMBER}{_RANGE}{_UNIT}', re.IGNORECASE),
+             re.compile(rf'{_NUMBER}{_RANGE}{_UNIT}[ \t]+(?:in |of |across )?(?:the )?(?:{words})(?![^\W\d_])'
+                        rf'(?!{_SEPARATOR}\d)', re.IGNORECASE))  # "15 in Pit to pit: 20 in": the 15 is not it
+            for name, words in names]
+
+
+# Trousers and shorts have their own names, used instead of the ones above. A waist, seat or thigh is given flat or
+# all the way round; without a word for it, the size of the number decides, and values that could be either are not
+# read (_TROUSER_BOUNDS_CM). "Cavallo" (Italian) can be the rise or the inside leg, so it is not read. A bare "rise"
+# is the front rise.
+_HOW = r'(?: (?:width|measurement|measures|measured|across|flat|laid flat))*(?: \([^)\n]{0,30}\))?'
+_NOT_TO = r'(?<!to )(?<!to the )(?<!altezza )(?<!hauteur )(?<!hauteur de )'  # "hem to waist 104 cm" is no waist
+_WAIST = (_NOT_TO + rf'(?:waist(?:band)?(?: circumference)?{_HOW}|midjemått|midjevidd|midjevidde|midjemål|midja|midje|'
+          r'livvidde|linning|bundweite|bundbreite|bund|taillenweite|taille|tour de taille|largeur (?:de )?taille|'
+          r'girovita|giro vita|vita)(?: \([^)\n]{0,30}\))?')
+_SEAT = _NOT_TO + rf'(?:seat{_HOW}|hips?{_HOW}|stussvidd|stuss|sätesvidd|höftvidd|höft|hoftevidde|hofte|gesäß|hüftweite|hüfte|hanches|fianchi)'
+_THIGH = _NOT_TO + rf'(?:thighs?{_HOW}|lårvidd|lårvidde|lår|oberschenkelweite|oberschenkel|cuisses?|coscia)'
+_TROUSER_NAMES = (
+    ('back_rise', rf'(?:back|rear) rise{_HOW}|rise \((?:back|rear)\)|gren(?:höjd)? bak|livhøyde bak|leibhöhe hinten'),
+    ('front_rise', rf'(?:front )?rise{_HOW}|grenhöjd(?: fram)?|gren fram|livhøyde(?: foran)?|skritthøyde|'
+                   r'leibhöhe(?: vorne?)?|hauteur (?:de )?fourche'),
+    ('inseam', rf'(?:inseam|inside[ -]leg|inner leg|inside seam)(?: length| seam)?{_HOW}|innerbenslängd|innerbenslengde|'
+               r'innerben|innersöm|innersøm|innenbeinlänge|innenbein|schrittlänge|entrejambes?|entre-jambes?|interno gamba'),
+    ('leg_opening', rf'(?:leg|hem|cuff|ankle) (?:opening|width){_HOW}|benvidd|benöppning|benåpning|fußweite|saumweite'),
+    ('thigh', _THIGH), ('thigh_round', _THIGH),
+    ('seat', _SEAT), ('seat_round', _SEAT),
+    ('waist', _WAIST), ('waist_round', _WAIST),
+)
+_PATTERNS, _TROUSER_PATTERNS = _compile(_NAMES), _compile(_TROUSER_NAMES)
+_TROUSER_BOUNDS_CM = {'back_rise': (25, 60), 'front_rise': (18, 48), 'inseam': (45, 100), 'leg_opening': (12, 30),
+                      'thigh': (20, 45), 'thigh_round': (52, 100), 'seat': (35, 75), 'seat_round': (84, 170),
+                      'waist': (28, 62), 'waist_round': (66, 160)}
+# "Size 36 in waist", "tagged 34 in inseam": the label, not a measurement. Only words in the same clause count.
+_TAG = re.compile(r'\b(?:size|sized|tag|tagged|label|labell?ed|marked|storlek|størrelse|größe|taglia)\b', re.IGNORECASE)
+_SENTENCE_BREAK = re.compile(r'[\n,;•|·()]|\.\s')
+# eBay's item specifics "Inside Leg: 32 in" and "Waist Size: 36 in" are chosen from a size list; only a rise is measured.
+_SPECIFICS = re.compile(r'\AItem specifics:\n(.*?)(?=\n\nDescription:|\Z)', re.DOTALL)
+
+
+def _without_size_fields(text):
+    return _SPECIFICS.sub(lambda m: '\n'.join(line for line in m.group(1).split('\n')
+                                              if re.match(r'(?:front |back )?rise\b', line, re.IGNORECASE)), text)
+
+
 _OTHER_SLEEVE = re.compile(r'under ?arm|arm ?pit|inside|inner|inseam|'
                            r"ab achsel|von (?:der )?achsel|innen|sous (?:le )?bras|depuis l'aisselle|"
                            r"dall'ascella|sotto (?:l')?ascella", re.IGNORECASE)
@@ -63,7 +106,8 @@ _CLAUSE_BREAK = re.compile(r'[\n,;•|·]')
 _BOUNDS_CM = {'pit_to_pit': (25, 80), 'chest': (25, 80), 'chest_round': (80, 170), 'shoulders': (30, 65), 'sleeve': (35, 75),
               'length': (40, 130)}
 # Garment types whose measurements are outside the clothing bounds above: a scarf is often 150-200 cm long.
-TYPE_BOUNDS_CM = {'scarf': {'length': (100, 300)}}
+TYPE_BOUNDS_CM = {'scarf': {'length': (100, 300)}, 'trousers': _TROUSER_BOUNDS_CM,
+                  'shorts': {**_TROUSER_BOUNDS_CM, 'inseam': (5, 45), 'leg_opening': (18, 40)}}
 _CONFLICT_CM = 1.5
 
 
@@ -77,15 +121,19 @@ def _to_cm(number, unit, numerator=None, denominator=None):
 
 def parse_detailed(text, garment_type=None):
     """Seller-stated measurements in `text`: {name: (cm, value as written, unit, text read, flat)}. flat is False
-    for a chest given all the way round ("Bröstomfång ca 118 cm"): cm is then half the value as written. Only values with an explicit unit
+    for a chest (or a trouser waist, seat or thigh) given all the way round ("Bröstomfång ca 118 cm"): cm is then half the value as written. Only values with an explicit unit
     (cm, in, ") on the same line as the measurement's name are read. A measurement stated twice with
     different values is left out as a conflict, so it is never silently chosen. Values outside sensible
     bounds for a flat garment measurement (a circumference, a tag size, a shirt sleeve from the centre back)
-    are not read. garment_type: a type in TYPE_BOUNDS_CM (scarf) uses its own bounds instead."""
+    are not read. garment_type: a type in TYPE_BOUNDS_CM (scarf, trousers, shorts) uses its own bounds instead, and
+    trousers and shorts their own names; without one, trouser measurements are not read."""
     text = text or ''
     bounds = {**_BOUNDS_CM, **TYPE_BOUNDS_CM.get(garment_type, {})}
     found, conflicts, taken = {}, set(), []
-    for name, forward, backward in _PATTERNS:
+    trousers = garment_type in ('trousers', 'shorts')
+    if trousers:
+        text = _without_size_fields(text)
+    for name, forward, backward in _TROUSER_PATTERNS if trousers else _PATTERNS:
         for match in [*forward.finditer(text), *backward.finditer(text)]:
             span = match.span()
             if any(start < span[1] and span[0] < end for start, end in taken):
@@ -96,6 +144,10 @@ def parse_detailed(text, garment_type=None):
                 after = _CLAUSE_BREAK.split(text[span[1]:], maxsplit=1)[0]
                 if _OTHER_SLEEVE.search(clause + match.group(0) + after):
                     continue  # measured from the armpit: not the shoulder-seam sleeve the app uses
+            if trousers and name in ('waist', 'waist_round', 'inseam'):
+                clause = _SENTENCE_BREAK.split(text[:span[0]])[-1]
+                if _TAG.search(clause + match.group(0)):
+                    continue
             number, numerator, denominator, upper, unit = match.groups()
             if upper:
                 low_value, high_value = float(number.replace(',', '.')), float(upper.replace(',', '.'))
@@ -104,7 +156,7 @@ def parse_detailed(text, garment_type=None):
                     continue  # a wide or odd range: ambiguous, so not read
                 number = f'{(low_value + high_value) / 2:g}'
             cm = _to_cm(number, unit, numerator, denominator)
-            flat = name != 'chest_round'
+            flat = not name.endswith('_round')
             value = float(number.replace(',', '.')) + (int(numerator) / int(denominator) if numerator and denominator and int(denominator) else 0)
             low, high = bounds[name]
             if not low <= cm <= high:
@@ -112,7 +164,7 @@ def parse_detailed(text, garment_type=None):
             taken.append(span)
             if not flat:
                 cm = round(cm / 2, 1)
-            key = 'pit_to_pit' if name in ('chest', 'chest_round') else name
+            key = 'pit_to_pit' if name in ('chest', 'chest_round') else name.removesuffix('_round')
             raw = re.sub(r'\s+', ' ', match.group(0)).strip()
             if key in found:
                 if abs(found[key][0] - cm) > _CONFLICT_CM and name not in ('chest', 'chest_round'):

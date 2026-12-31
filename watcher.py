@@ -848,13 +848,13 @@ TEXT_CHECK_NOTE_PREFIX = triage.NOTE.split('{')[0]  # 'tekstsjekk: «'
 
 
 def restore_text_readings(conn, wardrobe_ids=None):
-    """Read the stored text-check text (and title) of listings DeepSeek has analysed again, and add the seller's
-    measurements the analysis did not keep. Before this was fixed, an analysis replaced them, so a scarf whose
-    length was only in the title lost it. No API calls. A measurement already stored (read by DeepSeek or
+    """Read the stored text-check text (and title) of every text-checked listing again, and add the seller's
+    measurements that are missing: ones the text check could not read when the listing was checked (trousers),
+    or ones an earlier DeepSeek analysis replaced. No API calls, and nothing is rejected. A measurement already stored (read by DeepSeek or
     checked by you) is never replaced. Returns how many readings were added."""
     kinds = {item['id']: measure.garment_type_for(item) for item in catalog()}
     rows = conn.execute("""SELECT DISTINCT t.item_id, t.listing_text, l.title, m.wardrobe_id FROM listing_triage t
-        JOIN listing_analysis a ON a.item_id=t.item_id AND a.status='ok' JOIN listings l ON l.item_id=t.item_id
+        JOIN listings l ON l.item_id=t.item_id
         JOIN matches m ON m.item_id=t.item_id WHERE t.status='ok' AND COALESCE(t.listing_text,'')<>''""").fetchall()
     added, done = 0, set()
     for item_id, text, title, wardrobe_id in rows:
@@ -1596,8 +1596,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--report-only', action='store_true', help='No search; with --analyze-images, only analyse')
     parser.add_argument('--restore-text-readings', action='store_true',
-                        help='Add back the seller\'s measurements from the text check that an earlier DeepSeek analysis '
-                             'replaced (no API calls; scoped by --only). Run once after updating')
+                        help='Read the stored seller texts again and add measurements that are missing, such as '
+                             'trouser measurements from before the text check read them (no API calls; scoped by --only). Run once after updating')
     parser.add_argument('--source', choices=('all', 'ebay', 'tradera'), default='all',
                         help='Where to search (default: every source with keys in .env)')
     parser.add_argument('--limit-per-query', type=int, default=40)
@@ -1756,7 +1756,7 @@ def main():
                   + (f" of {EBAY_CALLS['max']}" if EBAY_CALLS['max'] else ''))
         if args.restore_text_readings:
             scope = {item['id'] for item in wardrobe} if args.only else None
-            print('Seller measurements added back from the text check:', restore_text_readings(conn, scope))
+            print('Seller measurements added from the stored texts:', restore_text_readings(conn, scope))
         if args.analyze_images or args.text_check or args.fill_to:
             if access_token is None and ebay_configured():
                 try:
