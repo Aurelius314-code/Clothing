@@ -102,7 +102,8 @@ def discovery_rank(kind, readings, targets, official):
     key = set(fit.KEY.get(kind, ())) & wanted.keys()
     grades = {}
     for name, value, confidence, status in readings:
-        if name in wanted and confidence in ('high', 'medium') and status in ('human_verified', 'seller_unverified'):
+        if (name in wanted and confidence in ('high', 'medium') and status in ('human_verified', 'seller_unverified')
+                and fit.comparable(kind, name, value, *wanted[name])):
             grades[name] = fit.judge_reading(kind, name, value, *wanted[name])[0]
     if fit.RED in grades.values():
         return 6  # still visible: the seller's number may be wrong

@@ -5,6 +5,7 @@ thumb for vintage clothes; adjust them here if your tailor tells you otherwise.
 """
 from collections import namedtuple
 
+import body
 import measure
 
 GREEN, YELLOW, RED, GREY = 'green', 'yellow', 'red', 'grey'
@@ -61,9 +62,10 @@ RULES = {
     'scarf': {'length': HARD(3)},
 }
 
-# These must be known (and not wrong) before a listing can be green.
+# These must be known (and not wrong) before a listing can be green. A shirt's collar is judged when it is known,
+# but not required: sellers rarely state it, and requiring it would leave no shirts at all.
 KEY = {'jacket': ('pit_to_pit', 'shoulders'), 'coat': ('pit_to_pit', 'shoulders'), 'waistcoat': ('pit_to_pit',),
-       'trousers': ('waist', 'front_rise'), 'shorts': ('waist', 'inseam'), 'knitwear': ('pit_to_pit', 'length'), 'shirt': ('collar', 'pit_to_pit'),
+       'trousers': ('waist', 'front_rise'), 'shorts': ('waist', 'inseam'), 'knitwear': ('pit_to_pit', 'length'), 'shirt': ('pit_to_pit',),
        'scarf': ('length',)}
 
 _WORDS = {'shoulders': ('for bred', 'for smal'), 'collar': ('for vid', 'for trang')}
@@ -71,6 +73,11 @@ for _name in measure.WIDTHS:
     _WORDS[_name] = ('for vid', 'for trang')
 for _name in ('sleeve', 'back_length', 'inseam', 'length', 'front_rise', 'back_rise'):
     _WORDS[_name] = ('for lang', 'for kort')
+
+# A sleeve on these can be short, or measured from the centre back (raglan, dress shirts). A number this far
+# outside your range is another kind of sleeve, not one that fits badly, so it is not judged.
+OTHER_SLEEVE_TYPES = {'coat', 'knitwear', 'shirt'}
+OTHER_SLEEVE_CM = 12
 
 Verdict = namedtuple('Verdict', 'colour reasons per_reading')  # per_reading: name -> (colour, text)
 
@@ -86,6 +93,14 @@ def rule_hint(garment_type, name):
     if rule.fix_small:
         parts.append(f'{_WORDS[name][1]}: {rule.how_small} (inntil {rule.fix_small:g} cm)')
     return ' · '.join(parts)
+
+
+def comparable(garment_type, name, value_cm, low=None, high=None):
+    """False for a sleeve that is clearly not a long sleeve measured from the shoulder seam."""
+    if name != 'sleeve' or garment_type not in OTHER_SLEEVE_TYPES or value_cm is None:
+        return True
+    return not ((low is not None and value_cm < low - OTHER_SLEEVE_CM)
+                or (high is not None and value_cm > high + OTHER_SLEEVE_CM))
 
 
 def judge_reading(garment_type, name, value_cm, low=None, high=None):
@@ -119,7 +134,7 @@ def judge_listing(garment_type, readings, targets):
         return Verdict(GREY, [f'ingen mål satt for {measure.TYPE_LABELS[garment_type].lower()} under Mine mål'], {})
     per_reading, confident = {}, {}
     for name, value_cm, confidence, verification_status in readings:
-        if name not in wanted:
+        if name not in wanted or not comparable(garment_type, name, value_cm, *wanted[name]):
             continue
         if verification_status != 'human_verified':
             # Still grey, but say what the reading would give, so you know which listings are worth checking.
@@ -147,17 +162,23 @@ def judge_listing(garment_type, readings, targets):
 
 
 def load_targets(conn):
-    targets = {}
+    """{garment_type: {name: (low, high)}}: your body measurements plus ease (body.garment_ranges), where a
+    range you saved yourself replaces the default. A saved row with neither limit means "don't judge this"."""
+    targets = body.garment_ranges(conn)
     for kind, name, low, high in conn.execute('SELECT garment_type,name,min_cm,max_cm FROM fit_targets'):
         if kind in RULES and name in RULES[kind]:
             targets.setdefault(kind, {})[name] = (low, high)
-    return targets
+    return {kind: kept for kind, ranges in targets.items()
+            if (kept := {name: r for name, r in ranges.items() if r != (None, None)})}
 
 
 def save_targets(conn, garment_type, ranges):
-    """ranges: {name: (low, high)}; a measurement with neither is removed (not judged)."""
+    """ranges: {name: (low, high)}; a measurement with neither is not judged.
+
+    A range equal to the default from your body measurements is not stored, so it keeps following them."""
+    defaults = body.garment_ranges(conn).get(garment_type, {})
     for name, (low, high) in ranges.items():
-        if low is None and high is None:
+        if (low, high) == defaults.get(name, (None, None)):
             conn.execute('DELETE FROM fit_targets WHERE garment_type=? AND name=?', (garment_type, name))
         else:
             conn.execute('''INSERT INTO fit_targets(garment_type,name,min_cm,max_cm) VALUES(?,?,?,?)

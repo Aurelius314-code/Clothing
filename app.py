@@ -360,12 +360,14 @@ with connect() as conn:
 
     with tab_targets:
         st.header('Mine mål')
-        st.caption('Områdene her avgjør trafikklyset på annonsene. Skriv inn flate mål i cm fra målearket, for eksempel '
-                   '1–2 cm på hver side av et plagg som passer deg. La et felt stå tomt hvis målet ikke skal vurderes.')
+        st.caption('Områdene her avgjør trafikklyset på annonsene. De er fylt ut fra kroppsmålene nederst på siden, pluss '
+                   'bevegelsesvidde for hver type plagg, og følger med når du endrer kroppsmålene. Skriver du et annet tall '
+                   '(flate mål i cm), gjelder det i stedet for standarden. Tøm begge feltene hvis målet ikke skal vurderes.')
         if st.session_state.pop('targets_saved', None):
             st.success('Målene er lagret, og trafikklysene er oppdatert.')
         kind = st.selectbox('Type plagg', list(measure.TYPE_LABELS), format_func=measure.TYPE_LABELS.get, key='target_kind')
         current = fit.load_targets(conn).get(kind, {})
+        defaults = body.garment_ranges(conn).get(kind, {})
         with st.form(f'targets_{kind}'):
             entered = {}
             for name in measure.MEASUREMENTS[kind]:
@@ -374,6 +376,10 @@ with connect() as conn:
                 info, low_col, high_col = st.columns([3, 1, 1])
                 info.markdown(f'**{label}**')
                 info.caption(f'{measure.help_for(kind, name)}. {fit.rule_hint(kind, name)}.{must}')
+                if name in defaults:
+                    standard = f'{defaults[name][0]:g}–{defaults[name][1]:g} cm'
+                    info.caption(f'Fra kroppsmålene: {standard}' if current.get(name) == defaults[name]
+                                 else f'Eget område. Kroppsmålene gir {standard}')
                 # The fields start empty (value=None) and are filled from the saved targets, because a
                 # field that starts with a number can't be emptied again in the browser.
                 for key, saved in zip((f't_{kind}_{name}_lo', f't_{kind}_{name}_hi'), current.get(name, (None, None))):
@@ -396,9 +402,8 @@ with connect() as conn:
 
         st.divider()
         st.subheader('Kroppsmål fra skredderen')
-        st.caption('Mål av kroppen din, ikke av et plagg. De lagres bare i den lokale databasen, aldri i repoet, og '
-                   'påvirker ikke trafikklyset: et plagg trenger bevegelsesvidde i tillegg, og hvor mye avhenger av '
-                   'plagget og hvordan det skal sitte. Bruk dem som støtte når du setter områdene over. Omkrets er '
+        st.caption('Mål av kroppen din, ikke av et plagg. De lagres bare i den lokale databasen, aldri i repoet, og er '
+                   'grunnlaget for områdene over: appen legger til bevegelsesvidde for hver type plagg. Omkrets er '
                    'hele veien rundt. La et felt stå tomt hvis målet mangler.')
         if st.session_state.pop('body_saved', None):
             st.success('Kroppsmålene er lagret lokalt.')
@@ -428,10 +433,13 @@ with connect() as conn:
                     st.error(str(exc))
                 else:
                     st.session_state['body_saved'] = True
+                    # The range fields above keep their old numbers otherwise, and saving them would store those.
+                    for key in [k for k in st.session_state if str(k).startswith('t_')]:
+                        del st.session_state[key]
                     st.rerun()
         if saved_body:
             st.caption('«Flatt, uten vidde» er halve omkretsen: et plagg må være bredere enn dette flatt, '
-                       'men hvor mye bredere avgjør du selv i områdene over.')
+                       'og områdene over legger til vidden.')
             st.dataframe([{'Mål': body.LABELS[n], 'cm': saved_body[n]['value_cm'],
                            'Flatt, uten vidde': body.flat_equivalent(n, saved_body[n]['value_cm']),
                            'Målt av': saved_body[n]['source'], 'Dato': saved_body[n]['measured_on']}

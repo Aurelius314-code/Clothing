@@ -80,7 +80,8 @@ def status(kind, readings, targets):
         return UNKNOWN  # no range set for the key measurements: nothing to count against
     grades = {}
     for name, value, confidence, _status in readings:
-        if name in wanted and confidence in ('high', 'medium') and value is not None:
+        if (name in wanted and confidence in ('high', 'medium') and value is not None
+                and fit.comparable(kind, name, value, *wanted[name])):
             grades[name] = grade(kind, name, value, *wanted[name])
     if 'miss' in grades.values():
         return MISS
