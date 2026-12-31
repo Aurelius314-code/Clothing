@@ -91,11 +91,14 @@ def hard_miss(garment_type, readings, targets):
     text with name and unit) that is outside your range by more than a tailor can fix and more than a seller's
     tape is usually off (fill.grade 'miss'), else None. Used to set such a listing aside for good after the
     text check, at your request: reading it again every day only to discard it again wastes eBay calls.
+    A sleeve never sets a coat, shirt or jumper aside: sellers measure those in several ways.
     readings: dicts from readings_from_text()."""
     wanted = {n: rng for n, rng in targets.get(garment_type, {}).items()
               if n in fit.RULES.get(garment_type, {}) and any(v is not None for v in rng)}
     for reading in readings:
         name = reading['name']
+        if name == 'sleeve' and garment_type in fit.OTHER_SLEEVE_TYPES:
+            continue
         if name in wanted and reading.get('confidence') == 'high' and reading.get('value_cm') is not None:
             if fill.grade(garment_type, name, reading['value_cm'], *wanted[name]) == 'miss':
                 return f"{name} {reading['value_cm']:g} cm"

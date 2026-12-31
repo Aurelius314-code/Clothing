@@ -6,6 +6,7 @@ import pytest
 
 import body
 import fit
+import triage
 import watcher
 
 
@@ -68,13 +69,58 @@ def test_flat_equivalent_is_half_a_circumference_and_none_for_lengths():
     assert body.flat_equivalent('chest', None) is None
 
 
-def test_body_measurements_never_change_the_traffic_light(tmp_path, monkeypatch):
+def _database(tmp_path, monkeypatch):
     monkeypatch.setattr(watcher, 'DB', tmp_path / 'test.sqlite3')
-    with watcher.connect() as conn:
-        body.save(conn, {name: 50.0 for name in body.ORDER}, 'Skredder')
-        assert fit.load_targets(conn) == {}  # no garment range is derived from body measurements
-        assert fit.judge_listing('jacket', [('pit_to_pit', 60.0, 'high', 'human_verified')], {}).colour == fit.GREY
+    return watcher.connect()
 
+
+def test_body_measurements_are_the_default_ranges_for_every_garment(tmp_path, monkeypatch):
+    with _database(tmp_path, monkeypatch) as conn:
+        assert fit.load_targets(conn) == {}  # nothing is guessed without body measurements
+        body.save(conn, {'chest': 100.0, 'shoulder_width': 45.0, 'arm_length': 60.0, 'neck': 38.0}, 'Skredder')
+        targets = fit.load_targets(conn)
+        assert targets['jacket'] == {'pit_to_pit': (54.5, 56.5), 'shoulders': (44.0, 46.0), 'sleeve': (59.0, 61.0)}
+        assert targets['coat'] == {'pit_to_pit': (57.5, 59.5), 'shoulders': (45.0, 49.0), 'sleeve': (60.0, 63.0)}
+        assert targets['shirt']['collar'] == (39.0, 40.0)
+        assert 'length' not in targets['knitwear'] and 'trousers' not in targets  # those body values are unknown
+        assert fit.judge_listing('coat', [('shoulders', 40.0, 'high', 'human_verified')], targets).colour == fit.RED
+
+
+def test_every_derived_measurement_can_be_judged():
+    for kind, rules in body.EASE.items():
+        for name, (key, _, low, high) in rules.items():
+            assert name in fit.RULES[kind] and key in body.LABELS and low <= high
+
+
+def test_own_range_wins_and_a_default_follows_the_body(tmp_path, monkeypatch):
+    with _database(tmp_path, monkeypatch) as conn:
+        body.save(conn, {'chest': 100.0, 'neck': 38.0, 'arm_length': 60.0})
+        # The form saves every field: one changed, one left at the default, one emptied.
+        fit.save_targets(conn, 'shirt', {'pit_to_pit': (55.0, 58.0), 'collar': (39.0, 40.0), 'sleeve': (None, None),
+                                         'back_length': (None, None)})
+        assert fit.load_targets(conn)['shirt'] == {'pit_to_pit': (55.0, 58.0), 'collar': (39.0, 40.0)}
+        body.save(conn, {'chest': 110.0, 'neck': 40.0})
+        assert fit.load_targets(conn)['shirt'] == {'pit_to_pit': (55.0, 58.0), 'collar': (41.0, 42.0)}
+        fit.save_targets(conn, 'shirt', {'pit_to_pit': (57.5, 59.5), 'sleeve': (60.0, 63.0)})  # back to the defaults
+        assert conn.execute('SELECT COUNT(*) FROM fit_targets').fetchone()[0] == 0
+
+
+def test_a_shirt_can_pass_without_a_stated_collar_but_not_with_a_wrong_one():
+    targets = {'shirt': {'collar': (39.0, 40.0), 'pit_to_pit': (54.0, 56.0)}}
+    chest = ('pit_to_pit', 55.0, 'high', 'human_verified')
+    assert fit.judge_listing('shirt', [chest], targets).colour == fit.GREEN
+    assert fit.judge_listing('shirt', [chest, ('collar', 45.0, 'high', 'human_verified')], targets).colour == fit.RED
+
+
+def test_short_and_centre_back_sleeves_are_not_judged_as_long_sleeves():
+    targets = {'shirt': {'sleeve': (60.0, 63.0), 'pit_to_pit': (54.0, 56.0)}, 'jacket': {'sleeve': (60.0, 63.0)}}
+    for value in (25.0, 86.0):
+        assert fit.judge_listing('shirt', [('sleeve', value, 'high', 'human_verified')], targets).colour == fit.GREY
+        assert fit.judge_listing('jacket', [('sleeve', value, 'high', 'human_verified')], targets).colour == fit.RED
+    assert fit.judge_listing('shirt', [('sleeve', 55.0, 'high', 'human_verified')], targets).colour == fit.RED
+    reading = {'name': 'sleeve', 'value_cm': 55.0, 'confidence': 'high'}
+    assert triage.hard_miss('shirt', [reading], targets) is None  # never set aside for good on a sleeve
+    assert triage.hard_miss('jacket', [reading], targets) == 'sleeve 55 cm'
 
 def test_every_measurement_has_a_label_and_a_kind():
     assert len(body.ORDER) == len(set(body.ORDER))

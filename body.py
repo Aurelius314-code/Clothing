@@ -1,9 +1,9 @@
 """Body measurements from a tailor, kept only in your local database.
 
-These are measurements of your body, not of a garment. They are stored apart from the garment
-ranges under Mine mål and are never compared directly with a listing: a garment needs ease on top
-of a body measurement, and how much depends on the garment, the layer and the silhouette you want.
-The traffic light keeps using only the garment ranges you set yourself.
+These are measurements of your body, not of a garment, so they are never compared directly with a
+listing. They are the default basis for every garment range under Mine mål: garment_ranges() adds the
+ease in EASE to each body measurement. A range you type in yourself for one garment type replaces the
+default for that measurement (fit.load_targets).
 
 The values live in the body_measurements table of wardrobe.sqlite3, which is not in the repository.
 Nothing here is sent anywhere, and no real measurements belong in this file or in the tests.
@@ -46,6 +46,50 @@ ORDER = list(LABELS)
 
 MAX_CM = 300.0
 
+# Garment range = body measurement (halved for a flat width) + ease, per garment type:
+# garment measurement -> (body measurement, divide by, least ease, most ease), in cm.
+# Rules of thumb for classic menswear; adjust them here, or set a range under Mine mål for one garment.
+# Not derived, since the body doesn't decide them: the length of a coat or waistcoat, the inseam of shorts,
+# leg openings, scarves, and the shoulders of knitwear (often dropped).
+_TROUSERS = {
+    'waist': ('trouser_waist', 2, 1, 2),
+    'seat': ('trouser_hips', 2, 1.5, 3.5),
+    'front_rise': ('front_rise', 1, -2, 0),
+    'back_rise': ('back_rise', 1, -2, 2),
+    'thigh': ('thigh', 2, 2.5, 4.5),
+}
+EASE = {
+    'jacket': {
+        'pit_to_pit': ('chest', 2, 4.5, 6.5),
+        'shoulders': ('shoulder_width', 1, -1, 1),
+        'sleeve': ('arm_length', 1, -1, 1),
+        'back_length': ('back_length', 1, -2, 1),
+        'waist': ('waist', 2, 3, 7),
+    },
+    'coat': {  # worn over a jacket
+        'pit_to_pit': ('chest', 2, 7.5, 9.5),
+        'shoulders': ('shoulder_width', 1, 0, 4),
+        'sleeve': ('arm_length', 1, 0, 3),
+    },
+    'waistcoat': {
+        'pit_to_pit': ('chest', 2, 1.5, 3.5),
+        'waist': ('waist', 2, 1, 5),
+    },
+    'shirt': {
+        'collar': ('neck', 1, 1, 2),
+        'pit_to_pit': ('chest', 2, 2.5, 4.5),
+        'sleeve': ('arm_length', 1, 0, 3),
+        'back_length': ('back_length', 1, -4, 6),
+    },
+    'knitwear': {
+        'pit_to_pit': ('chest', 2, 0.5, 3.5),
+        'length': ('back_length', 1, -12, -8),
+        'sleeve': ('arm_length', 1, 0, 4),
+    },
+    'trousers': {**_TROUSERS, 'inseam': ('inseam', 1, 0, 8)},
+    'shorts': dict(_TROUSERS),
+}
+
 SCHEMA = '''CREATE TABLE IF NOT EXISTS body_measurements (
     name TEXT PRIMARY KEY, value_cm REAL NOT NULL, source TEXT DEFAULT '',
     measured_on TEXT DEFAULT '', notes TEXT DEFAULT '')'''
@@ -66,6 +110,17 @@ def load(conn):
             saved[name] = {'value_cm': value, 'source': source or '', 'measured_on': measured_on or '',
                            'notes': notes or ''}
     return saved
+
+
+def garment_ranges(conn):
+    """{garment_type: {name: (low, high)}} derived from the saved body measurements plus EASE.
+
+    A body measurement that is missing gives no range: nothing is guessed."""
+    saved = load(conn)
+    return {kind: ranges for kind, rules in EASE.items()
+            if (ranges := {name: (round(saved[key]['value_cm'] / divide + low, 1),
+                                  round(saved[key]['value_cm'] / divide + high, 1))
+                           for name, (key, divide, low, high) in rules.items() if key in saved})}
 
 
 def _date_text(measured_on):
