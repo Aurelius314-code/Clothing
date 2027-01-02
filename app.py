@@ -386,8 +386,8 @@ with connect() as conn:
                     if key not in st.session_state:
                         st.session_state[key] = saved
                 entered[name] = (
-                    low_col.number_input('Fra (cm)', min_value=0.0, max_value=200.0, value=None, step=0.5, format='%.1f', key=f't_{kind}_{name}_lo'),
-                    high_col.number_input('Til (cm)', min_value=0.0, max_value=200.0, value=None, step=0.5, format='%.1f', key=f't_{kind}_{name}_hi'))
+                    low_col.number_input('Fra (cm)', min_value=0.0, max_value=measure.MAX_INPUT_CM, value=None, step=0.5, format='%.1f', key=f't_{kind}_{name}_lo'),
+                    high_col.number_input('Til (cm)', min_value=0.0, max_value=measure.MAX_INPUT_CM, value=None, step=0.5, format='%.1f', key=f't_{kind}_{name}_hi'))
             if st.form_submit_button('Lagre mine mål'):
                 wrong = [measure.LABELS[n] for n, (lo, hi) in entered.items() if lo is not None and hi is not None and lo > hi]
                 if wrong:
@@ -652,7 +652,7 @@ with connect() as conn:
                                     row = by_name.get(name)
                                     label = measure.LABELS[name] + (' (flatt)' if name in measure.WIDTHS else '')
                                     value_col, check_col = st.columns([3, 1], vertical_alignment='bottom')
-                                    value = value_col.number_input(label, min_value=0.0, max_value=200.0, value=float(row[1]) if row else None,
+                                    value = value_col.number_input(label, min_value=0.0, max_value=measure.MAX_INPUT_CM, value=float(row[1]) if row else None,
                                                                    step=0.5, format='%.1f', key=f'cv_{iid}_{name}')
                                     checked = check_col.checkbox('Kontrollert', value=bool(row and row[8] == 'human_verified'),
                                                                  key=f'cc_{iid}_{name}', disabled=row is None)
