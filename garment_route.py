@@ -27,8 +27,8 @@ COATS = (
     (r'wax(?:ed)? jacket|vaxjacka|vaxad jacka|bedale|beaufort|wachsjacke|veste cir[ée]e|giacca cerata', 'W003'),
 )
 OPT_IN = {'PC001', 'UL001', 'RL001', 'BN001', 'SP001', 'SS001', 'SB001', 'SH001',
-          'SJ001'}  # targets added by an opt-in installer (peacoat.py, ulster.py,
-# ralph_lauren.py, winter_accessories.py, summer.py), not in the repository's wardrobe.json; a coat target here is only routed to when it is in the plan
+          'SJ001', 'IV001'}  # targets added by an opt-in installer (peacoat.py, ulster.py,
+# ralph_lauren.py, winter_accessories.py, summer.py, inverallan.py), not in the repository's wardrobe.json; a coat target here is only routed to when it is in the plan
 # Outerwear with no target of its own. "jacka" and "kappa" are Swedish for jacket and coat; a blazer
 # is "kavaj". \b keeps KappAhl (a Swedish shop that also sells blazers) out.
 OUTERWEAR = (r'parka|pea ?coat|pea jacket|caban|bomber|field jacket|fältjacka|utility|workwear|chore jacket|'

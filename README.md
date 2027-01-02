@@ -103,6 +103,7 @@ python peacoat.py --apply                     # append PC001 (pea coat) the same
 python ulster.py --apply                      # append UL001 (wool overcoat with an ulster collar)
 python summer.py --apply                      # append SP001, SS001, SB001, SH001, SJ001 (spring and summer clothes)
 python ralph_lauren.py --apply                # append RL001 (vintage Ralph Lauren sport coats) the same way
+python inverallan.py --apply                  # append IV001 (Inverallan cardigans) and a W044 search term
 python winter_accessories.py --apply          # append BN001 (beanie), more hat/scarf/glove terms
 python watcher.py --only BN001,W026,W028,W029,W030,W031 --source ebay
 ```
@@ -112,6 +113,8 @@ For subsequent monitoring runs, add `--newly-listed` to the same command (eBay's
 `peacoat.py` works the same way for a pea coat target, PC001 (Outerwear, judged by your coat ranges), with its own `wardrobe.json.before-peacoat.bak`. Once it is in the plan, pea coats that a blazer search finds are moved to it instead of being left out as outerwear, and Tradera uses its Swedish words from `tradera.json`. Without it nothing changes.
 
 `ulster.py` adds UL001 (Outerwear, judged by your coat ranges): a heavy wool overcoat with an ulster collar, searched on eBay UK, Germany, France and Italy and on Tradera. A title must say ulster (ulstermantel, ulsterrock) and name a coat, and none of the excluded words (women's and children's clothes, Ulster Rugby merchandise), so an "Ulster" tweed jacket is left out. With `"collect_stored": true`, overcoats already stored that say ulster are added to UL001 on the next run, including `--report-only`, and also stay under the overcoat target. Ulster coats that a blazer search finds go to UL001. The trade-off: a coat with an ulster collar whose title doesn't say ulster is not found; check the collar in the photos. Backup: `wardrobe.json.before-ulster.bak`.
+
+`inverallan.py` adds IV001 (Knitwear, judged by your knitwear ranges): hand-knitted aran cardigans from Inverallan, searched on eBay UK, Germany, France and Italy and on Tradera. A title must say Inverallan (or the misspelling Inverallen), and women's and children's clothes and accessories are left out. The shawl-collar cardigan target W044 also gets an Inverallan search term if it is in your plan. With `"collect_stored": true`, Inverallan knitwear already stored is added to IV001 on the next run and also stays where it was. These cardigans are thick outer layers, so a knitwear range meant for fine pullovers may be too narrow. Backup: `wardrobe.json.before-inverallan.bak`.
 
 `summer.py` adds five spring and summer targets: SP001 knitted cotton or linen polo shirts (judged by your knitwear ranges), SS001 linen, oxford, seersucker and madras shirts, SB001 linen and light cotton trousers, SH001 shorts and SJ001 light blazers. A title must name both the garment and the cloth (or, for the polos, a knitwear maker), and titles that name a synthetic fibre are left out, so a polo whose title only says "polo shirt" is not found. A trouser target whose name says shorts has the garment type *Shorts*: set the waist and the inside leg under **Mine mål → Shorts**, or shorts are never counted as finds. Backup: `wardrobe.json.before-summer.bak`.
 
