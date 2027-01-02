@@ -62,6 +62,7 @@
         "SB001": ["Leinenhose Herren Bundfalten", "Chino Herren beige Bundfalten"],
         "SH001": ["Leinenshorts Herren", "Bermuda Herren Baumwolle Bundfalten"],
         "SJ001": ["Leinensakko Herren", "Seersucker Sakko Herren", "Baumwolle Sakko Herren"],
+        "IV001": ["Inverallan"],
         "UL001": ["Ulster Mantel Herren", "Ulstermantel Herren Wolle"]
       }
     },
@@ -124,6 +125,7 @@
         "SB001": ["pantalon lin homme pinces"],
         "SH001": ["bermuda lin homme", "bermuda chino homme coton"],
         "SJ001": ["veste lin homme", "blazer coton homme", "veste seersucker homme"],
+        "IV001": ["Inverallan"],
         "UL001": ["manteau ulster homme", "pardessus col ulster"]
       }
     },
@@ -186,6 +188,7 @@
         "SB001": ["pantaloni lino uomo pinces"],
         "SH001": ["bermuda lino uomo", "bermuda cotone uomo pinces"],
         "SJ001": ["giacca lino uomo", "giacca cotone uomo sfoderata", "giacca seersucker uomo"],
+        "IV001": ["Inverallan"],
         "UL001": ["cappotto ulster uomo", "cappotto collo ulster"]
       }
     }

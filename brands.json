@@ -938,6 +938,13 @@
       "categories": ["knitwear"],
       "suggested": true
     },
+    "inverallan": {
+      "names": ["Inverallan", "Inverallen"],
+      "tier": "A",
+      "origin": "GB",
+      "categories": ["knitwear"],
+      "note": "Tykke håndstrikkede aran- og sjalkragecardiganer, ytterplagg. «Inverallen» er en vanlig feilstaving."
+    },
     "inis_meain": {
       "names": ["Inis Meáin", "Inis Meain"],
       "tier": "A",
